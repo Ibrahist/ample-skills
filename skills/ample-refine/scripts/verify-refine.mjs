@@ -11,7 +11,7 @@ import { existsSync as existsSync3 } from "node:fs";
 
 // src/refine/verify.ts
 import { readdirSync as readdirSync2, readFileSync as readFileSync4, statSync as statSync2 } from "node:fs";
-import { extname as extname2, join as join3, resolve as resolve3 } from "node:path";
+import { extname as extname2, join as join3, relative as relative2, resolve as resolve3 } from "node:path";
 
 // src/audit/scanner.ts
 import { readdirSync, readFileSync as readFileSync3, statSync } from "node:fs";
@@ -4718,15 +4718,175 @@ function scanTarget(target) {
   };
 }
 
+// src/refine/markup-parser.ts
+function parseMarkupTags(source) {
+  const tags = [];
+  const len = source.length;
+  let i = 0;
+  while (i < len) {
+    if (source.startsWith("<!--", i)) {
+      const end = source.indexOf("-->", i + 4);
+      i = end === -1 ? len : end + 3;
+      continue;
+    }
+    if (source.startsWith("{/*", i)) {
+      const end = source.indexOf("*/}", i + 3);
+      i = end === -1 ? len : end + 3;
+      continue;
+    }
+    if (source[i] !== "<") {
+      i++;
+      continue;
+    }
+    const nextChar = source[i + 1];
+    if (!nextChar || !/[A-Za-z]/.test(nextChar)) {
+      i++;
+      continue;
+    }
+    const prevNonSpaceIdx = i - 1;
+    if (prevNonSpaceIdx >= 0 && /[A-Za-z0-9_$]/.test(source[prevNonSpaceIdx])) {
+      i++;
+      continue;
+    }
+    let j = i + 1;
+    while (j < len && /[A-Za-z0-9_.:-]/.test(source[j])) {
+      j++;
+    }
+    const tagName = source.slice(i + 1, j);
+    const lowerTag = tagName.toLowerCase();
+    const attributes = [];
+    let aborted = false;
+    while (j < len) {
+      while (j < len && /\s/.test(source[j])) j++;
+      if (j >= len) {
+        aborted = true;
+        break;
+      }
+      if (source[j] === ">") {
+        j++;
+        break;
+      }
+      if (source[j] === "/" && source[j + 1] === ">") {
+        j += 2;
+        break;
+      }
+      if (source[j] === "{") {
+        let depth = 1;
+        j++;
+        while (j < len && depth > 0) {
+          const ch = source[j];
+          if (ch === '"' || ch === "'" || ch === "`") {
+            j = skipStringLiteral(source, j);
+            continue;
+          }
+          if (ch === "{") depth++;
+          else if (ch === "}") depth--;
+          j++;
+        }
+        continue;
+      }
+      if (!/[A-Za-z0-9_:@.-]/.test(source[j])) {
+        aborted = true;
+        break;
+      }
+      const nameStart = j;
+      while (j < len && /[A-Za-z0-9_:@.-]/.test(source[j])) j++;
+      const attrName = source.slice(nameStart, j);
+      while (j < len && /\s/.test(source[j])) j++;
+      let attrValue = "";
+      if (source[j] === "=") {
+        j++;
+        while (j < len && /\s/.test(source[j])) j++;
+        if (j < len && (source[j] === '"' || source[j] === "'")) {
+          const quote = source[j];
+          j++;
+          const valStart = j;
+          while (j < len && source[j] !== quote) {
+            if (source[j] === "\\" && j + 1 < len) j += 2;
+            else j++;
+          }
+          attrValue = source.slice(valStart, j);
+          if (j < len) j++;
+        } else if (j < len && source[j] === "{") {
+          const valStart = j;
+          let depth = 1;
+          j++;
+          while (j < len && depth > 0) {
+            const ch = source[j];
+            if (ch === '"' || ch === "'" || ch === "`") {
+              j = skipStringLiteral(source, j);
+              continue;
+            }
+            if (ch === "{") depth++;
+            else if (ch === "}") depth--;
+            j++;
+          }
+          attrValue = source.slice(valStart, j).replace(/\s+/g, " ").trim();
+        } else {
+          const valStart = j;
+          while (j < len && !/[\s>]/.test(source[j])) j++;
+          attrValue = source.slice(valStart, j);
+        }
+      }
+      if (attrName) {
+        attributes.push({ name: attrName, value: attrValue });
+      }
+    }
+    if (aborted) {
+      i++;
+      continue;
+    }
+    tags.push({ name: tagName, attributes });
+    i = j;
+    if (lowerTag === "style" || lowerTag === "script") {
+      const closeRegex = new RegExp(`</${lowerTag}\\s*>`, "i");
+      const rest = source.slice(i);
+      const closeMatch = rest.match(closeRegex);
+      if (closeMatch && closeMatch.index !== void 0) {
+        i += closeMatch.index + closeMatch[0].length;
+      }
+    }
+  }
+  return tags;
+}
+function skipStringLiteral(source, start) {
+  const quote = source[start];
+  let i = start + 1;
+  while (i < source.length) {
+    if (source[i] === "\\" && i + 1 < source.length) {
+      i += 2;
+      continue;
+    }
+    if (source[i] === quote) {
+      return i + 1;
+    }
+    i++;
+  }
+  return source.length;
+}
+
 // src/refine/verify.ts
 var MARKUP_EXTS = /* @__PURE__ */ new Set([".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro"]);
-function collectMarkupContent(target) {
+var LANDMARK_TAGS = ["header", "nav", "main", "footer"];
+var STRICT_COUNT_ELEMENTS = [
+  "a",
+  "button",
+  "form",
+  "input",
+  "select",
+  "textarea",
+  "h1"
+];
+function collectMarkupFiles(target) {
   const abs = resolve3(target);
   const st = statSync2(abs);
+  const files = /* @__PURE__ */ new Map();
   if (st.isFile()) {
-    return MARKUP_EXTS.has(extname2(abs).toLowerCase()) ? readFileSync4(abs, "utf8") : "";
+    if (MARKUP_EXTS.has(extname2(abs).toLowerCase())) {
+      files.set("(file)", readFileSync4(abs, "utf8"));
+    }
+    return files;
   }
-  const chunks = [];
   const walk = (dir) => {
     for (const entry of readdirSync2(dir)) {
       if (entry === "node_modules" || entry === ".git" || entry === "dist") continue;
@@ -4734,46 +4894,89 @@ function collectMarkupContent(target) {
       const entryStat = statSync2(full);
       if (entryStat.isDirectory()) walk(full);
       else if (MARKUP_EXTS.has(extname2(full).toLowerCase())) {
-        chunks.push(readFileSync4(full, "utf8"));
+        const rel = relative2(abs, full).replace(/\\/g, "/");
+        files.set(rel, readFileSync4(full, "utf8"));
       }
     }
   };
   walk(abs);
-  return chunks.join("\n");
+  return files;
 }
-function extractAttrValues(html, tagPattern, attr) {
-  const regex = new RegExp(
-    `<${tagPattern}\\b[^>]*\\b${attr}\\s*=\\s*["']([^"']+)["']`,
-    "gi"
-  );
-  const values = /* @__PURE__ */ new Set();
-  let m;
-  while ((m = regex.exec(html)) !== null) {
-    if (m[1]) values.add(m[1].trim());
-  }
-  return [...values].sort();
+function inc(map, key) {
+  map[key] = (map[key] ?? 0) + 1;
+}
+function isEventHandlerAttr(attrName) {
+  return /^on[A-Z][A-Za-z0-9]*$/.test(attrName) || /^on(?:click|submit|change|input|keydown|keyup|focus|blur|mousedown|mouseup)$/i.test(attrName) || /^@[a-zA-Z]/.test(attrName) || /^v-on:[a-zA-Z]/.test(attrName) || /^on:[a-zA-Z]/.test(attrName);
 }
 function extractFingerprint(markup) {
-  const hrefs = extractAttrValues(markup, "a", "href");
-  const formActions = extractAttrValues(markup, "form", "action");
-  const inputNames = extractAttrValues(markup, "(?:input|select|textarea)", "name");
-  const buttonCount = (markup.match(/<button\b/gi) ?? []).length;
-  const h1Count = (markup.match(/<h1\b/gi) ?? []).length;
-  const landmarkTags = ["header", "nav", "main", "footer"];
-  const landmarks = landmarkTags.filter(
-    (tag) => new RegExp(`<${tag}\\b`, "i").test(markup)
-  );
-  const handlerMatches = markup.match(/\bon[A-Z][a-zA-Z]+\s*=|\bon(?:click|submit|change|input)\s*=/g) ?? [];
-  const eventHandlers = [...new Set(handlerMatches.map((h) => h.replace(/\s*=$/, "")))].sort();
-  return {
-    hrefs,
-    formActions,
-    inputNames,
-    buttonCount,
-    h1Count,
-    landmarks,
-    eventHandlers
+  const tags = parseMarkupTags(markup);
+  const hrefCounts = {};
+  const formActionCounts = {};
+  const inputNameCounts = {};
+  const idCounts = {};
+  const eventHandlerCounts = {};
+  const elementCounts = {
+    a: 0,
+    button: 0,
+    form: 0,
+    input: 0,
+    select: 0,
+    textarea: 0,
+    h1: 0,
+    header: 0,
+    nav: 0,
+    main: 0,
+    footer: 0
   };
+  for (const tag of tags) {
+    const lower = tag.name.toLowerCase();
+    if (lower in elementCounts) {
+      elementCounts[lower]++;
+    }
+    for (const attr of tag.attributes) {
+      const attrLower = attr.name.toLowerCase();
+      const val = attr.value.trim();
+      if (attrLower === "href" && val.length > 0 && (lower === "a" || lower === "link" || tag.name === "Link")) {
+        inc(hrefCounts, val);
+      } else if (attrLower === "action" && val.length > 0 && lower === "form") {
+        inc(formActionCounts, val);
+      } else if (attrLower === "name" && val.length > 0 && (lower === "input" || lower === "select" || lower === "textarea")) {
+        inc(inputNameCounts, val);
+      } else if (attrLower === "id" && val.length > 0) {
+        inc(idCounts, val);
+      }
+      if (isEventHandlerAttr(attr.name)) {
+        inc(eventHandlerCounts, attr.name);
+      }
+    }
+  }
+  const landmarks = LANDMARK_TAGS.filter((t) => elementCounts[t] > 0);
+  return {
+    hrefs: Object.keys(hrefCounts).sort(),
+    hrefCounts,
+    formActions: Object.keys(formActionCounts).sort(),
+    formActionCounts,
+    inputNames: Object.keys(inputNameCounts).sort(),
+    inputNameCounts,
+    ids: Object.keys(idCounts).sort(),
+    idCounts,
+    buttonCount: elementCounts.button,
+    h1Count: elementCounts.h1,
+    landmarks,
+    eventHandlers: Object.keys(eventHandlerCounts).sort(),
+    eventHandlerCounts,
+    elementCounts
+  };
+}
+function diffCountMaps(before, after) {
+  const missing = [];
+  for (const [key, bCount] of Object.entries(before)) {
+    const aCount = after[key] ?? 0;
+    if (aCount < bCount) {
+      missing.push(bCount === 1 && aCount === 0 ? key : `${key} (${bCount} -> ${aCount})`);
+    }
+  }
+  return missing.sort();
 }
 function verifyRefinement(beforePath, afterPath) {
   const auditBefore = scanTarget(beforePath);
@@ -4781,20 +4984,93 @@ function verifyRefinement(beforePath, afterPath) {
   const beforeRuleIds = new Set(auditBefore.findings.map((f) => f.ruleId));
   const afterRuleIds = new Set(auditAfter.findings.map((f) => f.ruleId));
   const newRuleRegressions = [...afterRuleIds].filter((id) => !beforeRuleIds.has(id));
-  const fpBefore = extractFingerprint(collectMarkupContent(beforePath));
-  const fpAfter = extractFingerprint(collectMarkupContent(afterPath));
-  const afterHrefs = new Set(fpAfter.hrefs);
-  const afterActions = new Set(fpAfter.formActions);
-  const afterInputs = new Set(fpAfter.inputNames);
-  const afterHandlers = new Set(fpAfter.eventHandlers);
-  const afterLandmarks = new Set(fpAfter.landmarks);
-  const missingHrefs = fpBefore.hrefs.filter((h) => !afterHrefs.has(h));
-  const missingFormActions = fpBefore.formActions.filter((a) => !afterActions.has(a));
-  const missingInputNames = fpBefore.inputNames.filter((n) => !afterInputs.has(n));
-  const missingEventHandlers = fpBefore.eventHandlers.filter((e) => !afterHandlers.has(e));
-  const missingLandmarks = fpBefore.landmarks.filter((l) => !afterLandmarks.has(l));
-  const h1Preserved = fpBefore.h1Count === 0 || fpAfter.h1Count >= 1;
-  const behaviorPreserved = missingHrefs.length === 0 && missingFormActions.length === 0 && missingInputNames.length === 0 && missingEventHandlers.length === 0 && missingLandmarks.length === 0 && h1Preserved;
+  const beforeFiles = collectMarkupFiles(beforePath);
+  const afterFiles = collectMarkupFiles(afterPath);
+  const fileDiffs = [];
+  const allMissingHrefs = [];
+  const allMissingFormActions = [];
+  const allMissingInputNames = [];
+  const allMissingIds = [];
+  const allMissingEventHandlers = [];
+  const allMissingLandmarks = [];
+  const allElementCountDrops = [];
+  let h1Preserved = true;
+  for (const [relFile, beforeContent] of beforeFiles.entries()) {
+    const afterContent = afterFiles.get(relFile);
+    const fpBefore = extractFingerprint(beforeContent);
+    if (afterContent === void 0) {
+      const diff = {
+        file: relFile,
+        missingFile: true,
+        missingHrefs: fpBefore.hrefs,
+        missingFormActions: fpBefore.formActions,
+        missingInputNames: fpBefore.inputNames,
+        missingIds: fpBefore.ids,
+        missingEventHandlers: fpBefore.eventHandlers,
+        missingLandmarks: fpBefore.landmarks,
+        elementCountDrops: STRICT_COUNT_ELEMENTS.filter((el) => fpBefore.elementCounts[el] > 0).map(
+          (el) => ({ element: el, before: fpBefore.elementCounts[el], after: 0 })
+        )
+      };
+      fileDiffs.push(diff);
+      allMissingHrefs.push(...diff.missingHrefs);
+      allMissingFormActions.push(...diff.missingFormActions);
+      allMissingInputNames.push(...diff.missingInputNames);
+      allMissingIds.push(...diff.missingIds);
+      allMissingEventHandlers.push(...diff.missingEventHandlers);
+      allMissingLandmarks.push(...diff.missingLandmarks);
+      for (const drop of diff.elementCountDrops) {
+        allElementCountDrops.push({ file: relFile, ...drop });
+      }
+      if (fpBefore.h1Count > 0) h1Preserved = false;
+      continue;
+    }
+    const fpAfter = extractFingerprint(afterContent);
+    const missingHrefs = diffCountMaps(fpBefore.hrefCounts, fpAfter.hrefCounts);
+    const missingFormActions = diffCountMaps(fpBefore.formActionCounts, fpAfter.formActionCounts);
+    const missingInputNames = diffCountMaps(fpBefore.inputNameCounts, fpAfter.inputNameCounts);
+    const missingIds = diffCountMaps(fpBefore.idCounts, fpAfter.idCounts);
+    const missingEventHandlers = diffCountMaps(
+      fpBefore.eventHandlerCounts,
+      fpAfter.eventHandlerCounts
+    );
+    const missingLandmarks = fpBefore.landmarks.filter(
+      (l) => !fpAfter.landmarks.includes(l)
+    );
+    const elementCountDrops = [];
+    for (const el of STRICT_COUNT_ELEMENTS) {
+      const bVal = fpBefore.elementCounts[el];
+      const aVal = fpAfter.elementCounts[el];
+      if (aVal < bVal) {
+        elementCountDrops.push({ element: el, before: bVal, after: aVal });
+        allElementCountDrops.push({ file: relFile, element: el, before: bVal, after: aVal });
+      }
+    }
+    if (fpBefore.h1Count > 0 && fpAfter.h1Count < fpBefore.h1Count) {
+      h1Preserved = false;
+    }
+    const hasFileIssues = missingHrefs.length > 0 || missingFormActions.length > 0 || missingInputNames.length > 0 || missingIds.length > 0 || missingEventHandlers.length > 0 || missingLandmarks.length > 0 || elementCountDrops.length > 0;
+    if (hasFileIssues) {
+      fileDiffs.push({
+        file: relFile,
+        missingFile: false,
+        missingHrefs,
+        missingFormActions,
+        missingInputNames,
+        missingIds,
+        missingEventHandlers,
+        missingLandmarks,
+        elementCountDrops
+      });
+    }
+    allMissingHrefs.push(...missingHrefs);
+    allMissingFormActions.push(...missingFormActions);
+    allMissingInputNames.push(...missingInputNames);
+    allMissingIds.push(...missingIds);
+    allMissingEventHandlers.push(...missingEventHandlers);
+    allMissingLandmarks.push(...missingLandmarks);
+  }
+  const behaviorPreserved = fileDiffs.length === 0 && allMissingHrefs.length === 0 && allMissingFormActions.length === 0 && allMissingInputNames.length === 0 && allMissingIds.length === 0 && allMissingEventHandlers.length === 0 && allMissingLandmarks.length === 0 && allElementCountDrops.length === 0 && h1Preserved;
   const auditImproved = auditAfter.summary.total < auditBefore.summary.total && newRuleRegressions.length === 0;
   return {
     beforePath: resolve3(beforePath),
@@ -4803,11 +5079,14 @@ function verifyRefinement(beforePath, afterPath) {
     auditAfterCount: auditAfter.summary.total,
     auditImproved,
     newRuleRegressions,
-    missingHrefs,
-    missingFormActions,
-    missingInputNames,
-    missingEventHandlers,
-    missingLandmarks,
+    missingHrefs: allMissingHrefs,
+    missingFormActions: allMissingFormActions,
+    missingInputNames: allMissingInputNames,
+    missingIds: allMissingIds,
+    missingEventHandlers: allMissingEventHandlers,
+    missingLandmarks: allMissingLandmarks,
+    elementCountDrops: allElementCountDrops,
+    fileDiffs,
     h1Preserved,
     behaviorPreserved,
     pass: auditImproved && behaviorPreserved
@@ -4898,8 +5177,13 @@ function main() {
       if (report.missingHrefs.length) console.log(`  Missing links: ${report.missingHrefs.join(", ")}`);
       if (report.missingFormActions.length) console.log(`  Missing form actions: ${report.missingFormActions.join(", ")}`);
       if (report.missingInputNames.length) console.log(`  Missing input names: ${report.missingInputNames.join(", ")}`);
+      if (report.missingIds.length) console.log(`  Missing IDs: ${report.missingIds.join(", ")}`);
       if (report.missingEventHandlers.length) console.log(`  Missing handlers: ${report.missingEventHandlers.join(", ")}`);
       if (report.missingLandmarks.length) console.log(`  Missing landmarks: ${report.missingLandmarks.join(", ")}`);
+      if (report.elementCountDrops.length) {
+        const formatted = report.elementCountDrops.map((d) => `${d.file}: <${d.element}> ${d.before} -> ${d.after}`).join(", ");
+        console.log(`  Dropped elements: ${formatted}`);
+      }
       if (!report.h1Preserved) console.log("  Missing top-level <h1> heading");
     }
   }

@@ -1,15 +1,49 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, resolve } from 'node:path';
+import { extname, join, relative, resolve } from 'node:path';
 import { scanTarget } from '../audit/scanner.js';
+import { parseMarkupTags } from './markup-parser.js';
+
+export interface ElementCounts {
+  a: number;
+  button: number;
+  form: number;
+  input: number;
+  select: number;
+  textarea: number;
+  h1: number;
+  header: number;
+  nav: number;
+  main: number;
+  footer: number;
+}
 
 export interface BehavioralFingerprint {
   hrefs: string[];
+  hrefCounts: Record<string, number>;
   formActions: string[];
+  formActionCounts: Record<string, number>;
   inputNames: string[];
+  inputNameCounts: Record<string, number>;
+  ids: string[];
+  idCounts: Record<string, number>;
   buttonCount: number;
   h1Count: number;
   landmarks: string[];
   eventHandlers: string[];
+  eventHandlerCounts: Record<string, number>;
+  elementCounts: ElementCounts;
+}
+
+export interface FileBehaviorDiff {
+  file: string;
+  missingFile: boolean;
+  missingHrefs: string[];
+  missingFormActions: string[];
+  missingInputNames: string[];
+  missingIds: string[];
+  missingEventHandlers: string[];
+  missingLandmarks: string[];
+  elementCountDrops: Array<{ element: keyof ElementCounts; before: number; after: number }>;
 }
 
 export interface RefineVerificationReport {
@@ -22,22 +56,43 @@ export interface RefineVerificationReport {
   missingHrefs: string[];
   missingFormActions: string[];
   missingInputNames: string[];
+  missingIds: string[];
   missingEventHandlers: string[];
   missingLandmarks: string[];
+  elementCountDrops: Array<{
+    file: string;
+    element: keyof ElementCounts;
+    before: number;
+    after: number;
+  }>;
+  fileDiffs: FileBehaviorDiff[];
   h1Preserved: boolean;
   behaviorPreserved: boolean;
   pass: boolean;
 }
 
 const MARKUP_EXTS = new Set(['.html', '.htm', '.jsx', '.tsx', '.vue', '.svelte', '.astro']);
+const LANDMARK_TAGS = ['header', 'nav', 'main', 'footer'] as const;
+const STRICT_COUNT_ELEMENTS: Array<keyof ElementCounts> = [
+  'a',
+  'button',
+  'form',
+  'input',
+  'select',
+  'textarea',
+  'h1'
+];
 
-function collectMarkupContent(target: string): string {
+function collectMarkupFiles(target: string): Map<string, string> {
   const abs = resolve(target);
   const st = statSync(abs);
+  const files = new Map<string, string>();
   if (st.isFile()) {
-    return MARKUP_EXTS.has(extname(abs).toLowerCase()) ? readFileSync(abs, 'utf8') : '';
+    if (MARKUP_EXTS.has(extname(abs).toLowerCase())) {
+      files.set('(file)', readFileSync(abs, 'utf8'));
+    }
+    return files;
   }
-  const chunks: string[] = [];
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir)) {
       if (entry === 'node_modules' || entry === '.git' || entry === 'dist') continue;
@@ -45,51 +100,112 @@ function collectMarkupContent(target: string): string {
       const entryStat = statSync(full);
       if (entryStat.isDirectory()) walk(full);
       else if (MARKUP_EXTS.has(extname(full).toLowerCase())) {
-        chunks.push(readFileSync(full, 'utf8'));
+        const rel = relative(abs, full).replace(/\\/g, '/');
+        files.set(rel, readFileSync(full, 'utf8'));
       }
     }
   };
   walk(abs);
-  return chunks.join('\n');
+  return files;
 }
 
-function extractAttrValues(html: string, tagPattern: string, attr: string): string[] {
-  const regex = new RegExp(
-    `<${tagPattern}\\b[^>]*\\b${attr}\\s*=\\s*["']([^"']+)["']`,
-    'gi'
+function inc(map: Record<string, number>, key: string): void {
+  map[key] = (map[key] ?? 0) + 1;
+}
+
+function isEventHandlerAttr(attrName: string): boolean {
+  return (
+    /^on[A-Z][A-Za-z0-9]*$/.test(attrName) ||
+    /^on(?:click|submit|change|input|keydown|keyup|focus|blur|mousedown|mouseup)$/i.test(attrName) ||
+    /^@[a-zA-Z]/.test(attrName) ||
+    /^v-on:[a-zA-Z]/.test(attrName) ||
+    /^on:[a-zA-Z]/.test(attrName)
   );
-  const values = new Set<string>();
-  let m: RegExpExecArray | null;
-  while ((m = regex.exec(html)) !== null) {
-    if (m[1]) values.add(m[1].trim());
-  }
-  return [...values].sort();
 }
 
 export function extractFingerprint(markup: string): BehavioralFingerprint {
-  const hrefs = extractAttrValues(markup, 'a', 'href');
-  const formActions = extractAttrValues(markup, 'form', 'action');
-  const inputNames = extractAttrValues(markup, '(?:input|select|textarea)', 'name');
-  const buttonCount = (markup.match(/<button\b/gi) ?? []).length;
-  const h1Count = (markup.match(/<h1\b/gi) ?? []).length;
+  const tags = parseMarkupTags(markup);
+  const hrefCounts: Record<string, number> = {};
+  const formActionCounts: Record<string, number> = {};
+  const inputNameCounts: Record<string, number> = {};
+  const idCounts: Record<string, number> = {};
+  const eventHandlerCounts: Record<string, number> = {};
+  const elementCounts: ElementCounts = {
+    a: 0,
+    button: 0,
+    form: 0,
+    input: 0,
+    select: 0,
+    textarea: 0,
+    h1: 0,
+    header: 0,
+    nav: 0,
+    main: 0,
+    footer: 0
+  };
 
-  const landmarkTags = ['header', 'nav', 'main', 'footer'];
-  const landmarks = landmarkTags.filter((tag) =>
-    new RegExp(`<${tag}\\b`, 'i').test(markup)
-  );
+  for (const tag of tags) {
+    const lower = tag.name.toLowerCase();
+    if (lower in elementCounts) {
+      elementCounts[lower as keyof ElementCounts]++;
+    }
 
-  const handlerMatches = markup.match(/\bon[A-Z][a-zA-Z]+\s*=|\bon(?:click|submit|change|input)\s*=/g) ?? [];
-  const eventHandlers = [...new Set(handlerMatches.map((h) => h.replace(/\s*=$/, '')))].sort();
+    for (const attr of tag.attributes) {
+      const attrLower = attr.name.toLowerCase();
+      const val = attr.value.trim();
+
+      if (attrLower === 'href' && val.length > 0 && (lower === 'a' || lower === 'link' || tag.name === 'Link')) {
+        inc(hrefCounts, val);
+      } else if (attrLower === 'action' && val.length > 0 && lower === 'form') {
+        inc(formActionCounts, val);
+      } else if (
+        attrLower === 'name' &&
+        val.length > 0 &&
+        (lower === 'input' || lower === 'select' || lower === 'textarea')
+      ) {
+        inc(inputNameCounts, val);
+      } else if (attrLower === 'id' && val.length > 0) {
+        inc(idCounts, val);
+      }
+
+      if (isEventHandlerAttr(attr.name)) {
+        inc(eventHandlerCounts, attr.name);
+      }
+    }
+  }
+
+  const landmarks = LANDMARK_TAGS.filter((t) => elementCounts[t] > 0);
 
   return {
-    hrefs,
-    formActions,
-    inputNames,
-    buttonCount,
-    h1Count,
+    hrefs: Object.keys(hrefCounts).sort(),
+    hrefCounts,
+    formActions: Object.keys(formActionCounts).sort(),
+    formActionCounts,
+    inputNames: Object.keys(inputNameCounts).sort(),
+    inputNameCounts,
+    ids: Object.keys(idCounts).sort(),
+    idCounts,
+    buttonCount: elementCounts.button,
+    h1Count: elementCounts.h1,
     landmarks,
-    eventHandlers
+    eventHandlers: Object.keys(eventHandlerCounts).sort(),
+    eventHandlerCounts,
+    elementCounts
   };
+}
+
+function diffCountMaps(
+  before: Record<string, number>,
+  after: Record<string, number>
+): string[] {
+  const missing: string[] = [];
+  for (const [key, bCount] of Object.entries(before)) {
+    const aCount = after[key] ?? 0;
+    if (aCount < bCount) {
+      missing.push(bCount === 1 && aCount === 0 ? key : `${key} (${bCount} -> ${aCount})`);
+    }
+  }
+  return missing.sort();
 }
 
 export function verifyRefinement(
@@ -103,28 +219,128 @@ export function verifyRefinement(
   const afterRuleIds = new Set(auditAfter.findings.map((f) => f.ruleId));
   const newRuleRegressions = [...afterRuleIds].filter((id) => !beforeRuleIds.has(id));
 
-  const fpBefore = extractFingerprint(collectMarkupContent(beforePath));
-  const fpAfter = extractFingerprint(collectMarkupContent(afterPath));
+  const beforeFiles = collectMarkupFiles(beforePath);
+  const afterFiles = collectMarkupFiles(afterPath);
 
-  const afterHrefs = new Set(fpAfter.hrefs);
-  const afterActions = new Set(fpAfter.formActions);
-  const afterInputs = new Set(fpAfter.inputNames);
-  const afterHandlers = new Set(fpAfter.eventHandlers);
-  const afterLandmarks = new Set(fpAfter.landmarks);
+  const fileDiffs: FileBehaviorDiff[] = [];
+  const allMissingHrefs: string[] = [];
+  const allMissingFormActions: string[] = [];
+  const allMissingInputNames: string[] = [];
+  const allMissingIds: string[] = [];
+  const allMissingEventHandlers: string[] = [];
+  const allMissingLandmarks: string[] = [];
+  const allElementCountDrops: Array<{
+    file: string;
+    element: keyof ElementCounts;
+    before: number;
+    after: number;
+  }> = [];
+  let h1Preserved = true;
 
-  const missingHrefs = fpBefore.hrefs.filter((h) => !afterHrefs.has(h));
-  const missingFormActions = fpBefore.formActions.filter((a) => !afterActions.has(a));
-  const missingInputNames = fpBefore.inputNames.filter((n) => !afterInputs.has(n));
-  const missingEventHandlers = fpBefore.eventHandlers.filter((e) => !afterHandlers.has(e));
-  const missingLandmarks = fpBefore.landmarks.filter((l) => !afterLandmarks.has(l));
-  const h1Preserved = fpBefore.h1Count === 0 || fpAfter.h1Count >= 1;
+  for (const [relFile, beforeContent] of beforeFiles.entries()) {
+    const afterContent = afterFiles.get(relFile);
+    const fpBefore = extractFingerprint(beforeContent);
+
+    if (afterContent === undefined) {
+      const diff: FileBehaviorDiff = {
+        file: relFile,
+        missingFile: true,
+        missingHrefs: fpBefore.hrefs,
+        missingFormActions: fpBefore.formActions,
+        missingInputNames: fpBefore.inputNames,
+        missingIds: fpBefore.ids,
+        missingEventHandlers: fpBefore.eventHandlers,
+        missingLandmarks: fpBefore.landmarks,
+        elementCountDrops: STRICT_COUNT_ELEMENTS.filter((el) => fpBefore.elementCounts[el] > 0).map(
+          (el) => ({ element: el, before: fpBefore.elementCounts[el], after: 0 })
+        )
+      };
+      fileDiffs.push(diff);
+      allMissingHrefs.push(...diff.missingHrefs);
+      allMissingFormActions.push(...diff.missingFormActions);
+      allMissingInputNames.push(...diff.missingInputNames);
+      allMissingIds.push(...diff.missingIds);
+      allMissingEventHandlers.push(...diff.missingEventHandlers);
+      allMissingLandmarks.push(...diff.missingLandmarks);
+      for (const drop of diff.elementCountDrops) {
+        allElementCountDrops.push({ file: relFile, ...drop });
+      }
+      if (fpBefore.h1Count > 0) h1Preserved = false;
+      continue;
+    }
+
+    const fpAfter = extractFingerprint(afterContent);
+    const missingHrefs = diffCountMaps(fpBefore.hrefCounts, fpAfter.hrefCounts);
+    const missingFormActions = diffCountMaps(fpBefore.formActionCounts, fpAfter.formActionCounts);
+    const missingInputNames = diffCountMaps(fpBefore.inputNameCounts, fpAfter.inputNameCounts);
+    const missingIds = diffCountMaps(fpBefore.idCounts, fpAfter.idCounts);
+    const missingEventHandlers = diffCountMaps(
+      fpBefore.eventHandlerCounts,
+      fpAfter.eventHandlerCounts
+    );
+    const missingLandmarks = fpBefore.landmarks.filter(
+      (l) => !fpAfter.landmarks.includes(l)
+    );
+
+    const elementCountDrops: Array<{
+      element: keyof ElementCounts;
+      before: number;
+      after: number;
+    }> = [];
+
+    for (const el of STRICT_COUNT_ELEMENTS) {
+      const bVal = fpBefore.elementCounts[el];
+      const aVal = fpAfter.elementCounts[el];
+      if (aVal < bVal) {
+        elementCountDrops.push({ element: el, before: bVal, after: aVal });
+        allElementCountDrops.push({ file: relFile, element: el, before: bVal, after: aVal });
+      }
+    }
+
+    if (fpBefore.h1Count > 0 && fpAfter.h1Count < fpBefore.h1Count) {
+      h1Preserved = false;
+    }
+
+    const hasFileIssues =
+      missingHrefs.length > 0 ||
+      missingFormActions.length > 0 ||
+      missingInputNames.length > 0 ||
+      missingIds.length > 0 ||
+      missingEventHandlers.length > 0 ||
+      missingLandmarks.length > 0 ||
+      elementCountDrops.length > 0;
+
+    if (hasFileIssues) {
+      fileDiffs.push({
+        file: relFile,
+        missingFile: false,
+        missingHrefs,
+        missingFormActions,
+        missingInputNames,
+        missingIds,
+        missingEventHandlers,
+        missingLandmarks,
+        elementCountDrops
+      });
+    }
+
+    allMissingHrefs.push(...missingHrefs);
+    allMissingFormActions.push(...missingFormActions);
+    allMissingInputNames.push(...missingInputNames);
+    allMissingIds.push(...missingIds);
+    allMissingEventHandlers.push(...missingEventHandlers);
+    allMissingLandmarks.push(...missingLandmarks);
+  }
 
   const behaviorPreserved =
-    missingHrefs.length === 0 &&
-    missingFormActions.length === 0 &&
-    missingInputNames.length === 0 &&
-    missingEventHandlers.length === 0 &&
-    missingLandmarks.length === 0 &&
+    fileDiffs.length === 0 &&
+    allMissingHrefs.length === 0 &&
+    allMissingFormActions.length === 0 &&
+    allMissingInputNames.length === 0 &&
+    allMissingIds.length === 0 &&
+    allMissingEventHandlers.length === 0 &&
+    allMissingLandmarks.length === 0 &&
+    allElementCountDrops.length === 0 &&
     h1Preserved;
 
   const auditImproved =
@@ -138,11 +354,14 @@ export function verifyRefinement(
     auditAfterCount: auditAfter.summary.total,
     auditImproved,
     newRuleRegressions,
-    missingHrefs,
-    missingFormActions,
-    missingInputNames,
-    missingEventHandlers,
-    missingLandmarks,
+    missingHrefs: allMissingHrefs,
+    missingFormActions: allMissingFormActions,
+    missingInputNames: allMissingInputNames,
+    missingIds: allMissingIds,
+    missingEventHandlers: allMissingEventHandlers,
+    missingLandmarks: allMissingLandmarks,
+    elementCountDrops: allElementCountDrops,
+    fileDiffs,
     h1Preserved,
     behaviorPreserved,
     pass: auditImproved && behaviorPreserved

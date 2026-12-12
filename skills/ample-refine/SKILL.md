@@ -55,3 +55,14 @@ Report a concise diff summary listing:
 - Each approved finding resolved (with file & line)
 - Any deferred items or `ample-ignore` exceptions left untouched
 - Verification results (audit count before → after, behavioral parity status, WCAG 2.2 AA contrast status).
+
+## Verification Limitations
+
+`scripts/verify-refine.mjs` performs static markup parsing per file (comparing links including JSX `href={...}`, form actions, input names, element IDs, event handler counts, button/control counts, landmarks, and `<h1>` count). It **cannot** statically verify:
+
+- Runtime JavaScript logic inside event handler implementations or hooks
+- Dynamically rendered routes, conditional UI states, or elements injected at runtime
+- CSS rules that visually hide interactive controls (`display: none`, `pointer-events: none`, z-index overlap)
+- Visual layout fidelity across viewports
+
+Always run the project's own unit/E2E tests and visually inspect refined pages in a browser after running `verify-refine.mjs`.

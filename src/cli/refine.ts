@@ -73,8 +73,15 @@ function main(): void {
       if (report.missingHrefs.length) console.log(`  Missing links: ${report.missingHrefs.join(', ')}`);
       if (report.missingFormActions.length) console.log(`  Missing form actions: ${report.missingFormActions.join(', ')}`);
       if (report.missingInputNames.length) console.log(`  Missing input names: ${report.missingInputNames.join(', ')}`);
+      if (report.missingIds.length) console.log(`  Missing IDs: ${report.missingIds.join(', ')}`);
       if (report.missingEventHandlers.length) console.log(`  Missing handlers: ${report.missingEventHandlers.join(', ')}`);
       if (report.missingLandmarks.length) console.log(`  Missing landmarks: ${report.missingLandmarks.join(', ')}`);
+      if (report.elementCountDrops.length) {
+        const formatted = report.elementCountDrops
+          .map((d) => `${d.file}: <${d.element}> ${d.before} -> ${d.after}`)
+          .join(', ');
+        console.log(`  Dropped elements: ${formatted}`);
+      }
       if (!report.h1Preserved) console.log('  Missing top-level <h1> heading');
     }
   }
