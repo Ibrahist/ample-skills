@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { scanTarget, type AuditReport } from '../audit/scanner.js';
+import { resolveUserPath } from '../utils/paths.js';
 
 function formatTextReport(report: AuditReport): string {
   const lines: string[] = [];
@@ -48,7 +49,7 @@ function main(): void {
     }
   }
 
-  const report = scanTarget(target);
+  const report = scanTarget(resolveUserPath(target));
   if (asJson) {
     console.log(JSON.stringify(report, null, 2));
   } else {

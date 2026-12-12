@@ -4252,6 +4252,16 @@ function getDataPath(filename) {
   }
   return resolve(getRepoRoot(), "data", filename);
 }
+function getUserCwd() {
+  const initCwd = process.env["INIT_CWD"];
+  if (initCwd && initCwd.trim().length > 0) {
+    return initCwd;
+  }
+  return process.cwd();
+}
+function resolveUserPath(inputPath) {
+  return resolve(getUserCwd(), inputPath);
+}
 
 // src/audit/rules.ts
 var cachedRules = null;
@@ -4821,7 +4831,7 @@ function main() {
     console.error("Usage: ample-refine --before <path> --after <path> [--json]");
     process.exit(1);
   }
-  const report = verifyRefinement(beforePath, afterPath);
+  const report = verifyRefinement(resolveUserPath(beforePath), resolveUserPath(afterPath));
   if (asJson) {
     console.log(JSON.stringify(report, null, 2));
   } else {

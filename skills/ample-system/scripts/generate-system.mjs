@@ -8,7 +8,7 @@ var __export = (target, all) => {
 
 // src/cli/system.ts
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join, resolve as resolve2 } from "node:path";
+import { join } from "node:path";
 
 // src/system/contrast.ts
 var OKLCH_PARSE_REGEX = /^oklch\(\s*(0(?:\.\d+)?|1(?:\.0+)?|\d{1,3}(?:\.\d+)?%)\s+(0(?:\.\d+)?)\s+(\d{1,3}(?:\.\d+)?)(?:\s*\/\s*(0(?:\.\d+)?|1(?:\.0+)?|\d{1,3}%))?\s*\)$/;
@@ -4770,6 +4770,16 @@ function getDataPath(filename) {
   }
   return resolve(getRepoRoot(), "data", filename);
 }
+function getUserCwd() {
+  const initCwd = process.env["INIT_CWD"];
+  if (initCwd && initCwd.trim().length > 0) {
+    return initCwd;
+  }
+  return process.cwd();
+}
+function resolveUserPath(inputPath) {
+  return resolve(getUserCwd(), inputPath);
+}
 
 // src/system/catalogs.ts
 function readJson(filename) {
@@ -5049,7 +5059,7 @@ function main() {
   const tailwind = exportTailwindTheme(bundle);
   const json = exportDesignTokensJson(bundle);
   if (outDir) {
-    const absOut = resolve2(outDir);
+    const absOut = resolveUserPath(outDir);
     mkdirSync(absOut, { recursive: true });
     if (format === "css" || format === "all") {
       writeFileSync(join(absOut, "tokens.css"), css, "utf8");

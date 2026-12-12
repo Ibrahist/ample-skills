@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { verifyRefinement } from '../refine/verify.js';
+import { resolveUserPath } from '../utils/paths.js';
 
 function main(): void {
   const args = process.argv.slice(2);
@@ -26,7 +27,7 @@ function main(): void {
     process.exit(1);
   }
 
-  const report = verifyRefinement(beforePath, afterPath);
+  const report = verifyRefinement(resolveUserPath(beforePath), resolveUserPath(afterPath));
 
   if (asJson) {
     console.log(JSON.stringify(report, null, 2));

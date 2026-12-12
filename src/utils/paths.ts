@@ -41,3 +41,20 @@ export function getDataPath(filename: string): string {
 export function getSkillsRoot(): string {
   return resolve(getRepoRoot(), 'skills');
 }
+
+/**
+ * Returns the caller's working directory. Respects INIT_CWD (set by pnpm/npm when invoked
+ * with --dir or from a subdirectory) so relative CLI arguments always resolve against the
+ * user's current directory rather than the repository root.
+ */
+export function getUserCwd(): string {
+  const initCwd = process.env['INIT_CWD'];
+  if (initCwd && initCwd.trim().length > 0) {
+    return initCwd;
+  }
+  return process.cwd();
+}
+
+export function resolveUserPath(inputPath: string): string {
+  return resolve(getUserCwd(), inputPath);
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import type { IndustryTag, ToneTag } from '../schemas/common.js';
 import { checkPaletteContrast } from '../system/contrast.js';
 import {
@@ -9,6 +9,7 @@ import {
   exportTailwindTheme
 } from '../system/exporters.js';
 import { selectSystemBundle } from '../system/selector.js';
+import { resolveUserPath } from '../utils/paths.js';
 
 function main(): void {
   const args = process.argv.slice(2);
@@ -115,7 +116,7 @@ function main(): void {
   const json = exportDesignTokensJson(bundle);
 
   if (outDir) {
-    const absOut = resolve(outDir);
+    const absOut = resolveUserPath(outDir);
     mkdirSync(absOut, { recursive: true });
     if (format === 'css' || format === 'all') {
       writeFileSync(join(absOut, 'tokens.css'), css, 'utf8');
