@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a scanner false positive, false negative, contrast calculation bug, or broken skill instruction.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly, including which skill or script was involved.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction snippet
+      description: Paste the HTML, CSS, JSX, or CLI command that reproduces the issue.
+      render: html
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Node.js & Agent Environment
+      placeholder: "Node 22.x, pnpm 10.x, Agent name"

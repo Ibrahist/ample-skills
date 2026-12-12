@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-test-contrast:
+    name: Typecheck, Lint, Tests & WCAG 2.2 AA Contrast
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Build TypeScript
+        run: pnpm run build
+
+      - name: Validate Zod data catalogs
+        run: pnpm run check:data
+
+      - name: Check WCAG 2.2 AA contrast on every palette
+        run: pnpm run check:contrast
+
+      - name: Run local Agent Skills validator
+        run: pnpm run check:skills
+
+      - name: Run Vitest suite
+        run: pnpm run test
+
+  skills-ref-validate:
+    name: Agent Skills Spec Validation (skills-ref)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install skills-ref and validate all skills
+        run: |
+          uv venv .venv
+          source .venv/bin/activate
+          uv pip install git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref
+          for dir in skills/ample-*; do
+            echo "Validating $dir..."
+            skills-ref validate "$dir"
+          done

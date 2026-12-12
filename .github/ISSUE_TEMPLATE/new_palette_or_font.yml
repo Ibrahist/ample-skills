@@ -1,0 +1,29 @@
+name: Propose a Palette or Font Pairing
+description: Suggest a new OKLCH WCAG 2.2 AA palette or openly licensed font pairing for data/.
+title: "[Catalog]: "
+labels: ["catalog"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Submission Type
+      options:
+        - OKLCH Palette (light & dark)
+        - Open-Licensed Font Pairing
+        - Icon Set or Button Preset
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Product & Audience Fit
+      description: What industries, tones, and languages does this fill a gap for?
+    validations:
+      required: true
+  - type: textarea
+    id: license_and_spec
+    attributes:
+      label: Specification & Open License Proof
+      description: Provide OKLCH values or font license URLs (OFL-1.1, Apache-2.0, MIT, UFL-1.0 only) and supported scripts.
+    validations:
+      required: true

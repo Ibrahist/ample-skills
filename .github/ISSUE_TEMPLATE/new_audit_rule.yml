@@ -1,0 +1,26 @@
+name: Propose an Audit Rule
+description: Suggest a new deterministic rule for ample-audit.
+title: "[Audit Rule]: "
+labels: ["audit-rule"]
+body:
+  - type: input
+    id: rule_id
+    attributes:
+      label: Proposed kebab-case rule ID
+      placeholder: "e.g., generic-blob-background"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters & brief exception
+      description: Explain how this pattern degrades clarity, accessibility, or distinctiveness, and when a brief should allow it.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Positive (should trigger) and negative (should NOT trigger) fixtures
+      render: html
+    validations:
+      required: true
