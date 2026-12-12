@@ -1,12 +1,17 @@
-<p align="left">
+<div align="center">
+  <br />
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/ample-skills-logo-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/ample-skills-logo.svg" />
-    <img alt="ample-skills" src="docs/assets/ample-skills-logo.svg" width="340" />
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/ample-skills-c-logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/ample-skills-c-logo.svg" />
+    <img alt="ample-skills" src="docs/assets/ample-skills-c-logo.svg" width="380" />
   </picture>
-</p>
+  <br /><br />
+  <p>
+    An open-source collection of <a href="https://agentskills.io/specification">Agent Skills</a> that helps front-end developers build websites that look <strong>deliberately designed, not AI-generated</strong>.
+  </p>
+</div>
 
-An open-source collection of [Agent Skills](https://agentskills.io/specification) that helps front-end developers build websites that look **deliberately designed, not AI-generated**.
+<br />
 
 Built for developers working without a designer—or with only a partial brand kit (a logo, one brand color, or a rough mockup). Every skill follows the vendor-neutral Agent Skills specification, runs deterministic checks completely offline, sends zero telemetry, and puts accessibility and designer intent ahead of style.
 
