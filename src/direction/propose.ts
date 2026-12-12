@@ -136,9 +136,19 @@ export function proposeDirections(brief: DirectionBrief): DirectionProposal[] {
     usedPalettes.add(chosenPalette.id);
     usedTemperatures.add(chosenPalette.temperature);
 
-    // Pick a font pairing not yet used, preferring varied heading categories (serif/sans/display)
+    // Pick a font pairing not yet used, preferring varied heading categories (serif/sans/display).
+    // Only consider display headings when they match the user's brief (industry or tones),
+    // unless no other unused script-compatible pairings remain.
     const availFonts = fontPool.filter((f) => !usedFonts.has(f.id));
-    const fontCandidates = availFonts.length > 0 ? availFonts : fontPool;
+    const baseFontCandidates = availFonts.length > 0 ? availFonts : fontPool;
+    const briefAppropriateFonts = baseFontCandidates.filter(
+      (f) =>
+        f.heading.category !== 'display' ||
+        f.industries.includes(brief.industry) ||
+        brief.tones.some((t) => f.tones.includes(t))
+    );
+    const fontCandidates =
+      briefAppropriateFonts.length > 0 ? briefAppropriateFonts : baseFontCandidates;
     const chosenFont = [...fontCandidates].sort((a, b) => {
       const aCatBonus = usedHeadingCategories.has(a.heading.category) ? 0 : 3;
       const bCatBonus = usedHeadingCategories.has(b.heading.category) ? 0 : 3;

@@ -4617,7 +4617,11 @@ function proposeDirections(brief) {
     usedPalettes.add(chosenPalette.id);
     usedTemperatures.add(chosenPalette.temperature);
     const availFonts = fontPool.filter((f) => !usedFonts.has(f.id));
-    const fontCandidates = availFonts.length > 0 ? availFonts : fontPool;
+    const baseFontCandidates = availFonts.length > 0 ? availFonts : fontPool;
+    const briefAppropriateFonts = baseFontCandidates.filter(
+      (f) => f.heading.category !== "display" || f.industries.includes(brief.industry) || brief.tones.some((t) => f.tones.includes(t))
+    );
+    const fontCandidates = briefAppropriateFonts.length > 0 ? briefAppropriateFonts : baseFontCandidates;
     const chosenFont = [...fontCandidates].sort((a, b) => {
       const aCatBonus = usedHeadingCategories.has(a.heading.category) ? 0 : 3;
       const bCatBonus = usedHeadingCategories.has(b.heading.category) ? 0 : 3;

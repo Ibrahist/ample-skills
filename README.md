@@ -74,7 +74,7 @@ Every skill follows the open [Agent Skills specification](https://agentskills.io
 | Skill | Purpose | Key Features |
 | :--- | :--- | :--- |
 | 🎨 [`ample-direction`](skills/ample-direction/SKILL.md) | Establish visual direction before writing UI code. | Asks at most 4 questions and proposes 3 distinct design directions with reasons tied to the product and audience. |
-| 🎭 [`ample-system`](skills/ample-system/SKILL.md) | Turn a design direction into accessible design tokens. | 32 OKLCH palettes, 51 open-licensed font pairings, button presets, icon sets, and spacing, radius, shadow, and motion scales. |
+| 🎭 [`ample-system`](skills/ample-system/SKILL.md) | Turn a design direction into accessible design tokens. | 32 OKLCH palettes, 54 open-licensed font pairings, button presets, icon sets, and spacing, radius, shadow, and motion scales. |
 | 🔍 [`ample-audit`](skills/ample-audit/SKILL.md) | Detect generic AI-generated design patterns in existing codebases. | 10 deterministic rules with file locations, line numbers, severity, rationale, suggested fixes, and `ample-ignore` support. |
 | 🛠️ [`ample-refine`](skills/ample-refine/SKILL.md) | Safely apply approved audit fixes. | Small diffs with offline verification for links, JSX props, forms, IDs, buttons, event handlers, and landmarks. |
 
@@ -539,7 +539,7 @@ The skills follow five core design principles:
 
 2. **Every recommendation ties back to product and audience.** No generic advice disconnected from real users.
 
-3. **Never replace one default with another.** Catalogs ship with 32 OKLCH palettes and 51 open-licensed font pairings tagged by industry, tone, and Unicode scripts, with seeded non-alphabetical tie-breaking and exclusion flags to prevent repeating favorites.
+3. **Never replace one default with another.** Catalogs ship with 32 OKLCH palettes and 54 open-licensed font pairings tagged by industry, tone, and Unicode scripts, with seeded non-alphabetical tie-breaking and exclusion flags to prevent repeating favorites.
 
 4. **Intentional exceptions are supported.** Use `ample-ignore-next-line`, `ample-ignore-file`, or `.ampleignore.json` whenever the brief explicitly calls for a flagged motif.
 
@@ -618,7 +618,7 @@ It cannot verify JavaScript runtime logic inside handler implementations, CSS vi
 
 ### Font Script Coverage
 
-The 51 curated pairings cover:
+The 54 curated pairings cover:
 
 - Latin and Latin-Ext
 - Cyrillic
@@ -654,7 +654,7 @@ ample-skills/
 │   ├── ample-system/      # Self-contained skill (SKILL.md + bundled scripts + data assets)
 │   ├── ample-audit/       # Self-contained skill (SKILL.md + bundled script + data assets)
 │   └── ample-refine/      # Self-contained skill (SKILL.md + bundled script + data assets)
-├── data/                  # Source Zod-validated JSON catalogs (32 palettes, 51 fonts, buttons, icons, scales, 10 rules)
+├── data/                  # Source Zod-validated JSON catalogs (32 palettes, 54 fonts, buttons, icons, scales, 10 rules)
 ├── src/                   # TypeScript schemas, contrast engine, scanner, markup parser, exporters, CLIs
 ├── tests/                 # Vitest suites, rule fixtures, standalone skill tests, and E2E sample verification
 ├── examples/              # SaaS, restaurant, and portfolio before/after sites with self-hosted fonts
