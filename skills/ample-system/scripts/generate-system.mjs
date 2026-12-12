@@ -260,21 +260,12 @@ function fontSlug(family) {
 }
 function collectCatalogFonts(bundle) {
   const map = /* @__PURE__ */ new Map();
-  const candidates = [
-    {
-      spec: bundle.font.heading,
-      isDesignerSupplied: Boolean(bundle.designerOverrides.headingFont)
-    },
-    {
-      spec: bundle.font.body,
-      isDesignerSupplied: Boolean(bundle.designerOverrides.bodyFont)
-    }
-  ];
+  const candidates = [bundle.font.heading, bundle.font.body];
   if (bundle.font.mono) {
-    candidates.push({ spec: bundle.font.mono, isDesignerSupplied: false });
+    candidates.push(bundle.font.mono);
   }
-  for (const { spec, isDesignerSupplied } of candidates) {
-    if (isDesignerSupplied) continue;
+  for (const spec of candidates) {
+    if (spec.suppliedByDesigner) continue;
     const existing = map.get(spec.family);
     if (existing) {
       const merged = /* @__PURE__ */ new Set([...existing.weights, ...spec.weights]);
@@ -5052,6 +5043,7 @@ function loadAllCatalogs() {
 }
 
 // src/system/selector.ts
+var DESIGNER_FONT_UNKNOWN = "unknown, supplied by designer";
 var LANGUAGE_TO_SCRIPTS = {
   en: ["latin"],
   es: ["latin", "latin-ext"],
@@ -5189,18 +5181,43 @@ function selectSystemBundle(request) {
       `[Suggestion] Selected font pairing "${font.name}" (${font.id}, licenses: ${font.heading.license}/${font.body.license}) covering scripts [${requiredScripts.join(", ")}].`
     );
   }
+  let resolvedFont = structuredClone(font);
   if (overrides.headingFont) {
-    font.heading.family = overrides.headingFont;
-    font.heading.fallbackStack = `"${overrides.headingFont}", ${font.heading.fallbackStack}`;
+    const genericFallback = resolvedFont.heading.category === "serif" ? 'Georgia, "Times New Roman", serif' : '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    resolvedFont = {
+      ...resolvedFont,
+      heading: {
+        ...resolvedFont.heading,
+        family: overrides.headingFont,
+        fallbackStack: `"${overrides.headingFont}", ${genericFallback}`,
+        license: DESIGNER_FONT_UNKNOWN,
+        licenseUrl: null,
+        sourceUrl: null,
+        scripts: [DESIGNER_FONT_UNKNOWN],
+        suppliedByDesigner: true
+      }
+    };
     suggestionsNote.push(
-      `[Designer Asset Preserved] Kept designer-provided heading font "${overrides.headingFont}".`
+      `[Designer Asset Preserved] Kept designer-provided heading font "${overrides.headingFont}" (license & script coverage: ${DESIGNER_FONT_UNKNOWN}).`
     );
   }
   if (overrides.bodyFont) {
-    font.body.family = overrides.bodyFont;
-    font.body.fallbackStack = `"${overrides.bodyFont}", ${font.body.fallbackStack}`;
+    const genericFallback = resolvedFont.body.category === "serif" ? 'Georgia, "Times New Roman", serif' : '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    resolvedFont = {
+      ...resolvedFont,
+      body: {
+        ...resolvedFont.body,
+        family: overrides.bodyFont,
+        fallbackStack: `"${overrides.bodyFont}", ${genericFallback}`,
+        license: DESIGNER_FONT_UNKNOWN,
+        licenseUrl: null,
+        sourceUrl: null,
+        scripts: [DESIGNER_FONT_UNKNOWN],
+        suppliedByDesigner: true
+      }
+    };
     suggestionsNote.push(
-      `[Designer Asset Preserved] Kept designer-provided body font "${overrides.bodyFont}".`
+      `[Designer Asset Preserved] Kept designer-provided body font "${overrides.bodyFont}" (license & script coverage: ${DESIGNER_FONT_UNKNOWN}).`
     );
   }
   const button = request.buttonId ? catalogs.buttons.find((b) => b.id === request.buttonId) : [...catalogs.buttons].sort(
@@ -5218,7 +5235,7 @@ function selectSystemBundle(request) {
   if (!scale) throw new Error(`Unknown scale preset id: "${request.scaleId}"`);
   return {
     palette,
-    font,
+    font: resolvedFont,
     button,
     icon,
     scale,

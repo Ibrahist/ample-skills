@@ -1,7 +1,6 @@
-import type { FontSpec } from '../schemas/font.js';
 import type { SemanticColorSet } from '../schemas/palette.js';
 import { checkPaletteContrast, oklchToHex } from './contrast.js';
-import type { SystemBundle } from './selector.js';
+import type { ResolvedFontSpec, SystemBundle } from './selector.js';
 
 export type FontLoadingMode = 'self-hosted' | 'cdn' | 'none';
 
@@ -17,28 +16,19 @@ export function fontSlug(family: string): string {
 }
 
 interface UniqueFontEntry {
-  spec: FontSpec;
+  spec: ResolvedFontSpec;
   weights: number[];
 }
 
 function collectCatalogFonts(bundle: SystemBundle): UniqueFontEntry[] {
   const map = new Map<string, UniqueFontEntry>();
-  const candidates: Array<{ spec: FontSpec; isDesignerSupplied: boolean }> = [
-    {
-      spec: bundle.font.heading,
-      isDesignerSupplied: Boolean(bundle.designerOverrides.headingFont)
-    },
-    {
-      spec: bundle.font.body,
-      isDesignerSupplied: Boolean(bundle.designerOverrides.bodyFont)
-    }
-  ];
+  const candidates: ResolvedFontSpec[] = [bundle.font.heading, bundle.font.body];
   if (bundle.font.mono) {
-    candidates.push({ spec: bundle.font.mono, isDesignerSupplied: false });
+    candidates.push(bundle.font.mono);
   }
 
-  for (const { spec, isDesignerSupplied } of candidates) {
-    if (isDesignerSupplied) continue;
+  for (const spec of candidates) {
+    if (spec.suppliedByDesigner) continue;
     const existing = map.get(spec.family);
     if (existing) {
       const merged = new Set([...existing.weights, ...spec.weights]);
