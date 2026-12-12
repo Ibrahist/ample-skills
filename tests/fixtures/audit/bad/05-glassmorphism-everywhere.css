@@ -1,0 +1,12 @@
+.nav-bar {
+  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.1);
+}
+.pricing-card {
+  backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.08);
+}
+.testimonial-box {
+  backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.08);
+}

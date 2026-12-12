@@ -1,0 +1,6 @@
+/* ample-ignore-file missing-reduced-motion-guard */
+@keyframes pulseSlow {
+  0% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+.loader { animation: pulseSlow 2s infinite; }

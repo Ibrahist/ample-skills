@@ -1,0 +1,12 @@
+.nav-bar {
+  backdrop-filter: blur(10px);
+  background: oklch(0.98 0.005 90 / 0.92);
+}
+.pricing-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.testimonial-box {
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+}

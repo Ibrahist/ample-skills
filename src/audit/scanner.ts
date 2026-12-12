@@ -1,0 +1,588 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, relative, resolve } from 'node:path';
+import type { AuditRule, Severity } from '../schemas/audit-rule.js';
+import {
+  isIgnored,
+  loadConfigAllowedRules,
+  parseIgnoreDirectives
+} from './ignore.js';
+import { getAuditRuleMap } from './rules.js';
+
+export interface AuditFinding {
+  ruleId: string;
+  ruleName: string;
+  severity: Severity;
+  category: AuditRule['category'];
+  file: string;
+  line: number;
+  snippet: string;
+  why: string;
+  fix: string;
+}
+
+export interface AuditReport {
+  target: string;
+  filesScanned: number;
+  suppressedCount: number;
+  findings: AuditFinding[];
+  summary: {
+    high: number;
+    medium: number;
+    low: number;
+    total: number;
+  };
+}
+
+interface RawMatch {
+  ruleId: string;
+  line: number;
+  snippet: string;
+  detail?: string;
+}
+
+const SKIP_DIRS = new Set([
+  'node_modules',
+  '.git',
+  'dist',
+  'build',
+  '.next',
+  '.nuxt',
+  'coverage',
+  '.venv'
+]);
+
+const SUPPORTED_EXTENSIONS = new Set([
+  '.html',
+  '.htm',
+  '.jsx',
+  '.tsx',
+  '.vue',
+  '.svelte',
+  '.astro',
+  '.css',
+  '.scss',
+  '.mdx'
+]);
+
+const MARKUP_EXTENSIONS = new Set([
+  '.html',
+  '.htm',
+  '.jsx',
+  '.tsx',
+  '.vue',
+  '.svelte',
+  '.astro',
+  '.mdx'
+]);
+
+const STYLE_EXTENSIONS = new Set(['.css', '.scss']);
+
+function trimSnippet(line: string, maxLen = 110): string {
+  const clean = line.trim().replace(/\s+/g, ' ');
+  return clean.length > maxLen ? `${clean.slice(0, maxLen - 1)}…` : clean;
+}
+
+function isCommentLine(line: string): boolean {
+  const t = line.trim();
+  return (
+    t.startsWith('//') ||
+    t.startsWith('/*') ||
+    t.startsWith('*') ||
+    t.startsWith('<!--') ||
+    t.startsWith('{/*')
+  );
+}
+
+// 1. Unprompted purple-to-blue gradients
+function detectPurpleBlueGradient(lines: string[]): RawMatch[] {
+  const matches: RawMatch[] = [];
+  const twPurple = /\b(?:from|via|to)-(?:purple|violet|fuchsia|indigo)-(?:[1-9]00)\b/i;
+  const twBlue = /\b(?:from|via|to)-(?:blue|cyan|sky|indigo)-(?:[1-9]00)\b/i;
+  const twGrad = /\bbg-(?:gradient|linear)-to-[a-z]+\b/i;
+
+  const cssPurpleHex =
+    /#(?:6366f1|4f46e5|7c3aed|8b5cf6|9333ea|a855f7|c026d3|6d28d9|5b21b6|7e22ce|667eea|764ba2)\b|\b(?:purple|blueviolet|indigo|mediumpurple|rebeccapurple)\b/i;
+  const cssBlueHex =
+    /#(?:3b82f6|2563eb|1d4ed8|06b6d4|0ea5e9|38bdf8|60a5fa|0284c7|4facfe|00f2fe)\b|\b(?:blue|royalblue|dodgerblue|deepskyblue|cyan)\b/i;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? '';
+    if (isCommentLine(line)) continue;
+
+    if (twGrad.test(line) && twPurple.test(line) && twBlue.test(line)) {
+      const purpleMatch = line.match(twPurple)?.[0] ?? '';
+      const blueMatch = line.match(twBlue)?.[0] ?? '';
+      if (purpleMatch !== blueMatch) {
+        matches.push({
+          ruleId: 'unprompted-purple-blue-gradient',
+          line: i + 1,
+          snippet: trimSnippet(line)
+        });
+        continue;
+      }
+    }
+
+    if (/(?:linear|radial|conic)-gradient\(/i.test(line)) {
+      const windowText = [lines[i], lines[i + 1] ?? '', lines[i + 2] ?? ''].join(' ');
+      if (cssPurpleHex.test(windowText) && cssBlueHex.test(windowText)) {
+        matches.push({
+          ruleId: 'unprompted-purple-blue-gradient',
+          line: i + 1,
+          snippet: trimSnippet(line)
+        });
+      }
+    }
+  }
+  return matches;
+}
+
+// 2. Gradient-clipped headline text
+function detectGradientHeadlineText(lines: string[], ext: string): RawMatch[] {
+  const matches: RawMatch[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? '';
+    if (isCommentLine(line)) continue;
+
+    if (
+      /\bbg-clip-text\b/.test(line) &&
+      (/\btext-transparent\b/.test(line) || /\b(?:from|to)-/.test(line))
+    ) {
+      const context = [lines[i - 1] ?? '', line, lines[i + 1] ?? ''].join(' ');
+      if (/<h[1-4]\b|heading|title|hero|display/i.test(context)) {
+        matches.push({
+          ruleId: 'gradient-headline-text',
+          line: i + 1,
+          snippet: trimSnippet(line)
+        });
+      }
+    }
+
+    if (
+      (STYLE_EXTENSIONS.has(ext) || ext === '.html' || ext === '.vue' || ext === '.svelte') &&
+      /(?:-webkit-)?background-clip\s*:\s*text/i.test(line)
+    ) {
+      matches.push({
+        ruleId: 'gradient-headline-text',
+        line: i + 1,
+        snippet: trimSnippet(line)
+      });
+    }
+  }
+  return matches;
+}
+
+// 3. Identical three-card feature row
+function detectIdenticalThreeCardRow(content: string, lines: string[], ext: string): RawMatch[] {
+  if (!MARKUP_EXTENSIONS.has(ext) || ext === '.mdx') return [];
+  const matches: RawMatch[] = [];
+
+  const gridLineRegex =
+    /(?:grid-cols-3|features-grid|feature-cards|three-cards|repeat\(\s*3\s*,)/i;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? '';
+    if (isCommentLine(line)) continue;
+    if (!gridLineRegex.test(line)) continue;
+
+    // Exclude genuine pricing tiers or explicit menu/comparison tables
+    if (/pricing|tier|plan|menu-columns|comparison/i.test(line)) continue;
+
+    // Inspect the children inside the grid block for 3 uniform cards
+    const blockLines = lines.slice(i + 1, Math.min(lines.length, i + 55));
+    const blockText = blockLines.join('\n');
+
+    const cardTagMatches = blockText.match(
+      /<(?:div|article|li)\b[^>]*class(?:Name)?=["'][^"']*(?:\bcard\b|\bfeature(?:-[a-z]+)?\b|\bp-[4-8]\b|\brounded-)[^"']*["'][^>]*>/gi
+    );
+    const headingCount = (blockText.match(/<h[2-4]\b/gi) ?? []).length;
+    const paraCount = (blockText.match(/<p\b/gi) ?? []).length;
+
+    if ((cardTagMatches?.length ?? 0) === 3 && headingCount === 3 && paraCount >= 3) {
+      // Check whether the 3 opening tags have identical class strings (strong signal of cloned cards)
+      const classStrings = (cardTagMatches ?? []).map((tag) => {
+        const m = tag.match(/class(?:Name)?=["']([^"']+)["']/i);
+        return m ? m[1] : '';
+      });
+      const uniqueClasses = new Set(classStrings);
+      if (uniqueClasses.size === 1) {
+        matches.push({
+          ruleId: 'identical-three-card-row',
+          line: i + 1,
+          snippet: trimSnippet(line)
+        });
+      }
+    }
+  }
+
+  // Also catch explicit CSS 3-column feature-grid class referenced in HTML if inline class wasn't grid-cols-3
+  if (matches.length === 0 && /class(?:Name)?=["'][^"']*\bfeatures\b[^"']*["']/i.test(content)) {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i] ?? '';
+      if (!/class(?:Name)?=["'][^"']*\bfeatures\b[^"']*["']/i.test(line)) continue;
+      const blockText = lines.slice(i, Math.min(lines.length, i + 45)).join('\n');
+      const cardMatches = blockText.match(/<(?:div|article)\b[^>]*class(?:Name)?=["'][^"']*\bfeature-card\b[^"']*["']/gi);
+      if ((cardMatches?.length ?? 0) === 3) {
+        matches.push({
+          ruleId: 'identical-three-card-row',
+          line: i + 1,
+          snippet: trimSnippet(line)
+        });
+      }
+    }
+  }
+
+  return matches;
+}
+
+// 4. Emoji used as UI icon
+function detectEmojiAsUiIcon(lines: string[], ext: string): RawMatch[] {
+  if (!MARKUP_EXTENSIONS.has(ext) || ext === '.mdx') return [];
+  const matches: RawMatch[] = [];
+
+  // Common UI-substitute emojis (pictographs & dingbats commonly dropped into buttons/cards/nav)
+  const uiEmojiRegex =
+    /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+  const uiChromeTagRegex =
+    /<(?:button|a|h[1-4]|nav|li|span|div)\b[^>]*>[^<]*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? '';
+    if (isCommentLine(line)) continue;
+    if (/data-user-content|chat-reaction|emoji-picker/i.test(line)) continue;
+
+    if (uiChromeTagRegex.test(line)) {
+      matches.push({
+        ruleId: 'emoji-as-ui-icon',
+        line: i + 1,
+        snippet: trimSnippet(line)
+      });
+    } else if (
+      uiEmojiRegex.test(line) &&
+      i > 0 &&
+      /<(?:button|a|h[1-4]|span[^>]*icon|div[^>]*icon)\b/i.test(lines[i - 1] ?? '')
+    ) {
+      matches.push({
+        ruleId: 'emoji-as-ui-icon',
+        line: i + 1,
+        snippet: trimSnippet(line)
+      });
+    }
+  }
+  return matches;
+}
+
+// 5. Glassmorphism everywhere
+function detectGlassmorphismEverywhere(lines: string[]): RawMatch[] {
+  const glassLines: number[] = [];
+  const glassRegex =
+    /\bbackdrop-blur(?:-[a-z0-9]+)?\b|(?:-webkit-)?backdrop-filter\s*:\s*blur\(/i;
+  const glassClassUsage = /\bclass(?:Name)?=["'][^"']*\bglass(?:-card|-panel)?\b[^"']*["']/i;
+
+  let glassClassCount = 0;
+  let firstGlassClassLine = -1;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? '';
+    if (isCommentLine(line)) continue;
+
+    if (glassRegex.test(line)) {
+      glassLines.push(i + 1);
+    }
+    if (glassClassUsage.test(line)) {
+      glassClassCount++;
+      if (firstGlassClassLine === -1) firstGlassClassLine = i + 1;
+    }
+  }
+
+  const matches: RawMatch[] = [];
+  if (glassLines.length >= 2) {
+    const firstLine = glassLines[0]!;
+    matches.push({
+      ruleId: 'glassmorphism-everywhere',
+      line: firstLine,
+      snippet: `${trimSnippet(lines[firstLine - 1] ?? '')} (${glassLines.length} blurred surfaces in file)`
+    });
+  } else if (glassClassCount >= 3 && firstGlassClassLine > 0) {
+    matches.push({
+      ruleId: 'glassmorphism-everywhere',
+      line: firstGlassClassLine,
+      snippet: `${trimSnippet(lines[firstGlassClassLine - 1] ?? '')} (${glassClassCount} glass surfaces in file)`
+    });
+  }
+  return matches;
+}
+
+// 6. Same large radius on everything
+function detectUniformLargeRadius(lines: string[]): RawMatch[] {
+  const largeRadiusLines: number[] = [];
+  let hasVariedSmallRadius = false;
+
+  const largeTwRadius = /\brounded-(?:2xl|3xl)\b/;
+  const largeCssRadius = /border-radius\s*:\s*(?:(?:2[0-9]|3[0-9]|4[0-9])px|(?:1\.[5-9]|[2-9](?:\.\d+)?)rem)/i;
+  const smallRadius = /\brounded-(?:none|sm|md)\b|--radius-sm|border-radius\s*:\s*(?:[0-8]px|0\.[1-5]rem)/i;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? '';
+    if (isCommentLine(line)) continue;
+
+    if (smallRadius.test(line)) {
+      hasVariedSmallRadius = true;
+    }
+    if (largeTwRadius.test(line) || largeCssRadius.test(line)) {
+      largeRadiusLines.push(i + 1);
+    }
+  }
+
+  if (largeRadiusLines.length >= 4 && !hasVariedSmallRadius) {
+    const firstLine = largeRadiusLines[0]!;
+    return [
+      {
+        ruleId: 'uniform-large-radius',
+        line: firstLine,
+        snippet: `${trimSnippet(lines[firstLine - 1] ?? '')} (${largeRadiusLines.length} elements share large radius with no scale hierarchy)`
+      }
+    ];
+  }
+  return [];
+}
+
+// 7. Centered-everything layout
+function detectCenteredEverything(lines: string[]): RawMatch[] {
+  const centerLines: number[] = [];
+  let leftAlignedCount = 0;
+
+  const centerRegex = /\btext-center\b|text-align\s*:\s*center\b/i;
+  const leftRegex = /\btext-left\b|text-align\s*:\s*left\b/i;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? '';
+    if (isCommentLine(line)) continue;
+
+    if (centerRegex.test(line)) {
+      centerLines.push(i + 1);
+    }
+    if (leftRegex.test(line)) {
+      leftAlignedCount++;
+    }
+  }
+
+  if (centerLines.length >= 4 && leftAlignedCount === 0) {
+    const firstLine = centerLines[0]!;
+    return [
+      {
+        ruleId: 'centered-everything-layout',
+        line: firstLine,
+        snippet: `${trimSnippet(lines[firstLine - 1] ?? '')} (${centerLines.length} centered blocks with no left reading rail)`
+      }
+    ];
+  }
+  return [];
+}
+
+// 8. Vague AI buzzword hero copy
+function detectVagueHeroCopy(lines: string[], ext: string): RawMatch[] {
+  if (!MARKUP_EXTENSIONS.has(ext)) return [];
+  const matches: RawMatch[] = [];
+
+  const buzzwordRegex =
+    /\b(?:unlock the power of|revolutionize your|supercharge your|next-generation (?:platform|solution|experience|workflow)|elevate your (?:brand|workflow|experience|business|digital|dining|presence)|seamless(?:ly)? (?:experience|workflow|solution|integration)|unleash (?:the full potential|your potential|the power)|transform the way you|reimagine (?:the future|your workflow|what's possible)|ai-powered future|cutting-edge solution)\b/i;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? '';
+    if (isCommentLine(line)) continue;
+
+    if (buzzwordRegex.test(line)) {
+      matches.push({
+        ruleId: 'vague-hero-copy',
+        line: i + 1,
+        snippet: trimSnippet(line)
+      });
+    }
+  }
+  return matches;
+}
+
+// 9. Invented testimonials or fabricated stats
+function detectInventedTestimonialsOrStats(lines: string[], ext: string): RawMatch[] {
+  if (!MARKUP_EXTENSIONS.has(ext)) return [];
+  const matches: RawMatch[] = [];
+
+  const patterns = [
+    /\btrusted by (?:10,000|50,000|100,000|10k|50k|100k)\+\s*(?:teams|companies|developers|users|businesses|brands)\b/i,
+    /\b99\.99?%\s*(?:customer\s+)?satisfaction\b/i,
+    /\b(?:10x|100x)\s+faster\b/i,
+    /\b(?:Sarah Chen|Alex Rivera|Marcus Vance|Elena Rostova|John Doe|Jane Doe|Emily Carter|David Kim)\b[^\n]{0,40}\b(?:CEO|CTO|VP|Founder|Head of|Director)\b/i,
+    /\b(?:TechCorp|Acme Corp|InnovateCo|FutureStack|Synergy Labs|Cloudify Inc)\b/i,
+    /completely transformed our workflow/i,
+    /\bgame[- ]changer for our (?:entire )?team\b/i
+  ];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? '';
+    if (isCommentLine(line)) continue;
+
+    for (const pattern of patterns) {
+      if (pattern.test(line)) {
+        matches.push({
+          ruleId: 'invented-testimonials-or-stats',
+          line: i + 1,
+          snippet: trimSnippet(line)
+        });
+        break;
+      }
+    }
+  }
+  return matches;
+}
+
+// 10. Missing reduced-motion guard
+function detectMissingReducedMotion(content: string, lines: string[], ext: string): RawMatch[] {
+  const matches: RawMatch[] = [];
+  const hasMediaReducedMotion = /prefers-reduced-motion/i.test(content);
+
+  if (STYLE_EXTENSIONS.has(ext) || /<style\b/i.test(content)) {
+    if (!hasMediaReducedMotion) {
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i] ?? '';
+        if (isCommentLine(line)) continue;
+        if (/@keyframes\b|\banimation\s*:/i.test(line)) {
+          matches.push({
+            ruleId: 'missing-reduced-motion-guard',
+            line: i + 1,
+            snippet: trimSnippet(line)
+          });
+          break; // Report once per stylesheet/style block
+        }
+      }
+    }
+  }
+
+  if (MARKUP_EXTENSIONS.has(ext)) {
+    const twAnimRegex = /\banimate-(?:bounce|pulse|ping|spin)\b/;
+    const twMotionGuard = /\b(?:motion-reduce:|motion-safe:)/;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i] ?? '';
+      if (isCommentLine(line)) continue;
+      if (twAnimRegex.test(line) && !twMotionGuard.test(line) && !hasMediaReducedMotion) {
+        matches.push({
+          ruleId: 'missing-reduced-motion-guard',
+          line: i + 1,
+          snippet: trimSnippet(line)
+        });
+      }
+    }
+  }
+
+  return matches;
+}
+
+function collectFiles(targetPath: string): string[] {
+  const stat = statSync(targetPath);
+  if (stat.isFile()) {
+    return SUPPORTED_EXTENSIONS.has(extname(targetPath).toLowerCase())
+      ? [targetPath]
+      : [];
+  }
+
+  const results: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir)) {
+      if (SKIP_DIRS.has(entry)) continue;
+      const full = join(dir, entry);
+      const entryStat = statSync(full);
+      if (entryStat.isDirectory()) {
+        walk(full);
+      } else if (SUPPORTED_EXTENSIONS.has(extname(full).toLowerCase())) {
+        results.push(full);
+      }
+    }
+  };
+  walk(targetPath);
+  return results.sort();
+}
+
+export function scanFile(
+  filePath: string,
+  rootDir: string,
+  configAllowedRules: Set<string> = new Set()
+): { findings: AuditFinding[]; suppressedCount: number } {
+  const content = readFileSync(filePath, 'utf8');
+  const lines = content.split(/\r?\n/);
+  const ext = extname(filePath).toLowerCase();
+  const directives = parseIgnoreDirectives(content, configAllowedRules);
+  const ruleMap = getAuditRuleMap();
+
+  const rawMatches: RawMatch[] = [
+    ...detectPurpleBlueGradient(lines),
+    ...detectGradientHeadlineText(lines, ext),
+    ...detectIdenticalThreeCardRow(content, lines, ext),
+    ...detectEmojiAsUiIcon(lines, ext),
+    ...detectGlassmorphismEverywhere(lines),
+    ...detectUniformLargeRadius(lines),
+    ...detectCenteredEverything(lines),
+    ...detectVagueHeroCopy(lines, ext),
+    ...detectInventedTestimonialsOrStats(lines, ext),
+    ...detectMissingReducedMotion(content, lines, ext)
+  ];
+
+  const findings: AuditFinding[] = [];
+  let suppressedCount = 0;
+  const relFile = relative(rootDir, filePath).replace(/\\/g, '/') || filePath;
+
+  for (const match of rawMatches) {
+    if (isIgnored(directives, match.ruleId, match.line)) {
+      suppressedCount++;
+      continue;
+    }
+    const rule = ruleMap.get(match.ruleId);
+    if (!rule) continue;
+    findings.push({
+      ruleId: rule.id,
+      ruleName: rule.name,
+      severity: rule.severity,
+      category: rule.category,
+      file: relFile,
+      line: match.line,
+      snippet: match.snippet,
+      why: rule.whyItMatters,
+      fix: rule.fixGuidance
+    });
+  }
+
+  findings.sort((a, b) => a.line - b.line || a.ruleId.localeCompare(b.ruleId));
+  return { findings, suppressedCount };
+}
+
+export function scanTarget(target: string): AuditReport {
+  const absTarget = resolve(target);
+  const rootDir = statSync(absTarget).isDirectory()
+    ? absTarget
+    : resolve(absTarget, '..');
+  const configAllowedRules = loadConfigAllowedRules(rootDir);
+  const files = collectFiles(absTarget);
+
+  const allFindings: AuditFinding[] = [];
+  let suppressedCount = 0;
+
+  for (const file of files) {
+    const result = scanFile(file, rootDir, configAllowedRules);
+    allFindings.push(...result.findings);
+    suppressedCount += result.suppressedCount;
+  }
+
+  const summary = {
+    high: allFindings.filter((f) => f.severity === 'high').length,
+    medium: allFindings.filter((f) => f.severity === 'medium').length,
+    low: allFindings.filter((f) => f.severity === 'low').length,
+    total: allFindings.length
+  };
+
+  return {
+    target: absTarget,
+    filesScanned: files.length,
+    suppressedCount,
+    findings: allFindings,
+    summary
+  };
+}

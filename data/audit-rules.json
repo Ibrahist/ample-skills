@@ -1,0 +1,152 @@
+[
+  {
+    "id": "unprompted-purple-blue-gradient",
+    "name": "Unprompted Purple-to-Blue Gradient",
+    "category": "color",
+    "severity": "high",
+    "summary": "Detects generic purple/indigo-to-blue/cyan gradients commonly produced as default AI styling.",
+    "whyItMatters": "Purple-to-blue gradients have become the single most recognizable cliché of unguided AI-generated landing pages. Unless purple and blue belong to the product's actual brand identity, this motif immediately signals a generic template.",
+    "fixGuidance": "Replace the gradient with a deliberate solid surface or subtle tonal shift grounded in the product's OKLCH semantic palette (--color-bg, --color-surface, --color-primary). If the brand explicitly specifies purple/blue gradients, document it with an ample-ignore comment.",
+    "briefException": "Allowed when the client brief or brand guidelines explicitly specify a purple-to-blue gradient.",
+    "fileExtensions": [".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro", ".css", ".scss"],
+    "examples": {
+      "bad": "<section class=\"bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600\">",
+      "good": "<section class=\"bg-[var(--color-surface)] border-b border-[var(--color-border)]\">"
+    }
+  },
+  {
+    "id": "gradient-headline-text",
+    "name": "Gradient-Clipped Headline Text",
+    "category": "typography",
+    "severity": "high",
+    "summary": "Detects bg-clip-text / -webkit-background-clip: text gradients applied to headings.",
+    "whyItMatters": "Gradient-filled display headings reduce contrast predictability across letterforms (often failing WCAG 2.2 AA on light or mid-tone stops), hurt scannability, and read as decorative boilerplate.",
+    "fixGuidance": "Render headlines in solid high-contrast foreground color (--color-text) and create emphasis through type scale, weight, font pairing, or a single restrained accent word that still meets 4.5:1 / 3:1 AA contrast.",
+    "briefException": "Allowed for expressive campaign art direction when every gradient stop passes WCAG 2.2 AA contrast against the background.",
+    "fileExtensions": [".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro", ".css", ".scss"],
+    "examples": {
+      "bad": "<h1 class=\"bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent\">Ship Faster</h1>",
+      "good": "<h1 class=\"font-heading text-[var(--color-text)] tracking-tight\">Reconcile multi-currency accounts in minutes</h1>"
+    }
+  },
+  {
+    "id": "identical-three-card-row",
+    "name": "Identical Three-Card Feature Row",
+    "category": "layout",
+    "severity": "medium",
+    "summary": "Detects monotonous 3-column feature grids where every card repeats the exact same icon-heading-blurb formula.",
+    "whyItMatters": "Uniform three-card rows force unequal ideas into identical boxes, flatten visual hierarchy, and make every SaaS or portfolio section look cloned from the same prompt.",
+    "fixGuidance": "Vary information density to match content importance: use an asymmetric split (lead feature + two supporting notes), a numbered editorial list with hairline rules, or a real product preview alongside concise callouts.",
+    "briefException": "Allowed for genuine parallel comparisons such as three pricing tiers or three peer menu categories with structured data.",
+    "fileExtensions": [".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro"],
+    "examples": {
+      "bad": "<div class=\"grid grid-cols-3 gap-6\"><div class=\"card\">...</div><div class=\"card\">...</div><div class=\"card\">...</div></div>",
+      "good": "<div class=\"grid lg:grid-cols-12 gap-8\"><article class=\"lg:col-span-7\">...</article><aside class=\"lg:col-span-5\">...</aside></div>"
+    }
+  },
+  {
+    "id": "emoji-as-ui-icon",
+    "name": "Emoji Used as UI Icon",
+    "category": "iconography",
+    "severity": "medium",
+    "summary": "Detects Unicode emojis placed inside buttons, navigation items, feature badges, or headings as substitute UI icons.",
+    "whyItMatters": "System emojis render inconsistently across operating systems, clash with deliberate color palettes, lack consistent stroke weight, and announce awkwardly to screen readers unless carefully hidden.",
+    "fixGuidance": "Replace UI emojis with a single cohesive open-source icon set (such as Lucide, Phosphor, or Tabler) at a consistent size and stroke width, with aria-hidden=\"true\" when paired with visible text.",
+    "briefException": "Allowed inside user-generated content, chat reactions, or playful editorial copy where an emoji is intentionally part of the voice.",
+    "fileExtensions": [".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro"],
+    "examples": {
+      "bad": "<button>🚀 Launch Workspace</button>",
+      "good": "<button><svg aria-hidden=\"true\" width=\"18\" height=\"18\" ...></svg> Launch Workspace</button>"
+    }
+  },
+  {
+    "id": "glassmorphism-everywhere",
+    "name": "Pervasive Glassmorphism",
+    "category": "surface",
+    "severity": "medium",
+    "summary": "Detects repeated backdrop-blur / translucent frosted glass surfaces across multiple cards and containers.",
+    "whyItMatters": "Overusing backdrop-filter blur strains GPU compositing on lower-end devices, muddies text contrast over variable backgrounds, and flattens layer hierarchy when every element floats on frosted glass.",
+    "fixGuidance": "Use solid opaque surfaces (--color-surface, --color-surface-muted) with crisp borders for primary content. Reserve backdrop blur strictly for a single transient chrome layer like a sticky navigation bar or modal backdrop.",
+    "briefException": "Allowed when a single overlay control (such as a floating media bar) uses backdrop blur with an opaque fallback and verified AA contrast.",
+    "fileExtensions": [".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro", ".css", ".scss"],
+    "examples": {
+      "bad": "backdrop-filter: blur(16px); background: rgba(255, 255, 255, 0.08); /* repeated across 4+ cards */",
+      "good": "background: var(--color-surface); border: 1px solid var(--color-border);"
+    }
+  },
+  {
+    "id": "uniform-large-radius",
+    "name": "Same Large Radius on Everything",
+    "category": "surface",
+    "severity": "medium",
+    "summary": "Detects oversized border-radius (20px–32px / rounded-2xl / rounded-3xl) stamped indiscriminately onto cards, buttons, inputs, and containers.",
+    "whyItMatters": "Applying the same large pill-like radius everywhere breaks concentric nesting geometry (outer radius should exceed inner radius) and makes controls, inputs, and layout containers blur together visually.",
+    "fixGuidance": "Adopt a deliberate radius scale (--radius-sm for inputs/badges, --radius-md for buttons/controls, --radius-lg for outer panels) so nested elements follow concentric corner geometry.",
+    "briefException": "Allowed for explicitly soft, toy-like consumer brands where nested radii still step down mathematically.",
+    "fileExtensions": [".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro", ".css", ".scss"],
+    "examples": {
+      "bad": "<input class=\"rounded-3xl\" /><button class=\"rounded-3xl\" /><div class=\"rounded-3xl\">",
+      "good": "<div class=\"rounded-[var(--radius-lg)]\"><input class=\"rounded-[var(--radius-sm)]\" /><button class=\"rounded-[var(--radius-md)]\" /></div>"
+    }
+  },
+  {
+    "id": "centered-everything-layout",
+    "name": "Centered-Everything Layout",
+    "category": "layout",
+    "severity": "medium",
+    "summary": "Detects pervasive center alignment applied across heroes, feature copy, section headers, and body text.",
+    "whyItMatters": "Centering every section destroys a clean left reading rail, slows scanning of multi-line prose, and makes pages feel like stacked slide decks rather than purposeful web interfaces.",
+    "fixGuidance": "Establish a crisp left-aligned grid rail for section headings, body copy, and interactive forms. Reserve centered alignment for a single narrow editorial callout or compact confirmation state.",
+    "briefException": "Allowed for short single-screen invitation pages, monograms, or narrow ceremonial menu headers.",
+    "fileExtensions": [".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro", ".css", ".scss"],
+    "examples": {
+      "bad": "<section class=\"text-center\"><h2 class=\"text-center\">...</h2><p class=\"text-center mx-auto\">...</p></section>",
+      "good": "<section class=\"grid md:grid-cols-12\"><div class=\"md:col-span-5 text-left\">...</div></section>"
+    }
+  },
+  {
+    "id": "vague-hero-copy",
+    "name": "Vague AI Buzzword Hero Copy",
+    "category": "copy",
+    "severity": "high",
+    "summary": "Detects empty placeholder slogans such as 'Unlock the power of', 'Revolutionize your workflow', or 'Next-generation platform'.",
+    "whyItMatters": "Generic buzzwords tell visitors nothing about what the product actually does, who it serves, or why it is worth their time. Real design starts with honest, concrete language.",
+    "fixGuidance": "Replace vague hype with concrete product facts: state what the product does, for whom, and what specific outcome or craft distinguishes it. If copy is pending from the stakeholder, mark it clearly with a [TODO: real copy] placeholder instead of faux marketing fluff.",
+    "briefException": "Allowed only if the exact phrasing is an approved trademarked slogan provided by the client.",
+    "fileExtensions": [".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro", ".mdx"],
+    "examples": {
+      "bad": "<h1>Unlock the Power of Next-Generation Seamless Workflows</h1>",
+      "good": "<h1>Automated multi-currency ledger reconciliation for finance teams</h1>"
+    }
+  },
+  {
+    "id": "invented-testimonials-or-stats",
+    "name": "Invented Testimonials or Fabricated Stats",
+    "category": "trust",
+    "severity": "high",
+    "summary": "Detects cliché fabricated social proof ('Trusted by 10,000+ teams', '99.99% satisfaction', '10x faster', 'Sarah Chen, CEO at TechCorp').",
+    "whyItMatters": "Fabricated metrics and fake customer quotes destroy user trust and can violate advertising truth regulations. Never ship invented numbers or fictional personas as social proof.",
+    "fixGuidance": "Remove fabricated statistics and fictional quotes. Replace them with verifiable product specifics (real specs, transparent pricing, real menu provenance, concrete case work) or omit the testimonial band until real quotes exist.",
+    "briefException": "Allowed only when backed by verified, cited real customer metrics or documented testimonials provided by the owner.",
+    "fileExtensions": [".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro", ".mdx"],
+    "examples": {
+      "bad": "<p>Trusted by 10,000+ teams • 10x faster • \"Game changer!\" — Sarah Chen, CEO at Acme Corp</p>",
+      "good": "<p>Built for finance teams closing books in EUR, GBP, and USD with full double-entry audit trails.</p>"
+    }
+  },
+  {
+    "id": "missing-reduced-motion-guard",
+    "name": "Unrestrained Motion Without Reduced-Motion Guard",
+    "category": "accessibility",
+    "severity": "high",
+    "summary": "Detects CSS keyframe animations or utility loop animations (animate-bounce, animate-pulse, infinite @keyframes) without a prefers-reduced-motion safeguard.",
+    "whyItMatters": "Accessibility and performance outrank style. Continuous or large-amplitude animations trigger vestibular discomfort for users who enable OS reduced-motion preferences and waste battery on background loops.",
+    "fixGuidance": "Wrap animations in @media (prefers-reduced-motion: reduce) overrides (or Tailwind motion-reduce:animate-none / motion-safe:animate-*) and prefer subtle, purposeful state transitions under 250ms.",
+    "briefException": "Allowed for essential loading spinners when accompanied by clear status text and reduced-motion fallbacks.",
+    "fileExtensions": [".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro", ".css", ".scss"],
+    "examples": {
+      "bad": ".hero-orb { animation: float 4s ease-in-out infinite; }",
+      "good": "@media (prefers-reduced-motion: reduce) { .hero-orb { animation: none; } }"
+    }
+  }
+]

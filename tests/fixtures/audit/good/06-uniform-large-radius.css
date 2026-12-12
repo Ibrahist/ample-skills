@@ -1,0 +1,4 @@
+.panel { border-radius: var(--radius-lg, 14px); }
+.input { border-radius: var(--radius-sm, 4px); }
+.button { border-radius: var(--radius-md, 8px); }
+.badge { border-radius: var(--radius-sm, 4px); }
