@@ -1,0 +1,238 @@
+import type {
+  ButtonPreset,
+  FontPairing,
+  IconSet,
+  IndustryTag,
+  Palette,
+  ScalePreset,
+  ScriptTag,
+  ToneTag
+} from '../schemas/index.js';
+import { loadAllCatalogs } from './catalogs.js';
+
+export interface SelectionRequest {
+  industry?: IndustryTag;
+  tones?: ToneTag[];
+  languages?: string[];
+  paletteId?: string;
+  fontId?: string;
+  buttonId?: string;
+  iconId?: string;
+  scaleId?: string;
+  excludePaletteIds?: string[];
+  excludeFontIds?: string[];
+  designerOverrides?: {
+    primaryOklch?: string;
+    headingFont?: string;
+    bodyFont?: string;
+    iconSetId?: string;
+  };
+}
+
+export interface SystemBundle {
+  palette: Palette;
+  font: FontPairing;
+  button: ButtonPreset;
+  icon: IconSet;
+  scale: ScalePreset;
+  requiredScripts: ScriptTag[];
+  designerOverrides: NonNullable<SelectionRequest['designerOverrides']>;
+  suggestionsNote: string[];
+}
+
+const LANGUAGE_TO_SCRIPTS: Record<string, ScriptTag[]> = {
+  en: ['latin'],
+  es: ['latin', 'latin-ext'],
+  fr: ['latin', 'latin-ext'],
+  de: ['latin', 'latin-ext'],
+  it: ['latin', 'latin-ext'],
+  pt: ['latin', 'latin-ext'],
+  nl: ['latin', 'latin-ext'],
+  sv: ['latin', 'latin-ext'],
+  pl: ['latin', 'latin-ext'],
+  cs: ['latin', 'latin-ext'],
+  tr: ['latin', 'latin-ext'],
+  sw: ['latin'],
+  vi: ['latin', 'vietnamese'],
+  ru: ['cyrillic'],
+  uk: ['cyrillic'],
+  bg: ['cyrillic'],
+  sr: ['cyrillic'],
+  el: ['greek'],
+  ar: ['arabic'],
+  fa: ['arabic'],
+  he: ['hebrew'],
+  hi: ['devanagari'],
+  mr: ['devanagari'],
+  ne: ['devanagari'],
+  ja: ['cjk'],
+  zh: ['cjk'],
+  ko: ['cjk'],
+  th: ['thai']
+};
+
+export function resolveScriptsForLanguages(languages: string[] = ['en']): ScriptTag[] {
+  const scripts = new Set<ScriptTag>();
+  for (const rawLang of languages) {
+    const code = rawLang.trim().toLowerCase().split(/[-_]/)[0] ?? 'en';
+    const mapped = LANGUAGE_TO_SCRIPTS[code] ?? ['latin'];
+    for (const script of mapped) scripts.add(script);
+  }
+  if (scripts.size === 0) scripts.add('latin');
+  return [...scripts];
+}
+
+export function fontCoversScripts(
+  pairing: FontPairing,
+  requiredScripts: ScriptTag[]
+): boolean {
+  return requiredScripts.every(
+    (script) =>
+      pairing.heading.scripts.includes(script) &&
+      pairing.body.scripts.includes(script)
+  );
+}
+
+function scoreMatch(
+  itemIndustries: string[],
+  itemTones: string[],
+  industry?: string,
+  tones: string[] = []
+): number {
+  let score = 0;
+  if (industry && itemIndustries.includes(industry)) {
+    score += 4;
+  }
+  for (const tone of tones) {
+    if (itemTones.includes(tone)) {
+      score += 2;
+    }
+  }
+  return score;
+}
+
+export function selectSystemBundle(request: SelectionRequest): SystemBundle {
+  const catalogs = loadAllCatalogs();
+  const tones = request.tones ?? [];
+  const requiredScripts = resolveScriptsForLanguages(request.languages ?? ['en']);
+  const excludePalettes = new Set(request.excludePaletteIds ?? []);
+  const excludeFonts = new Set(request.excludeFontIds ?? []);
+  const overrides = request.designerOverrides ?? {};
+  const suggestionsNote: string[] = [];
+
+  // 1. Palette selection (with anti-repetition exclusion)
+  let palette: Palette;
+  if (request.paletteId) {
+    const found = catalogs.palettes.find((p) => p.id === request.paletteId);
+    if (!found) throw new Error(`Unknown palette id: "${request.paletteId}"`);
+    palette = structuredClone(found);
+  } else {
+    const candidates = catalogs.palettes.filter((p) => !excludePalettes.has(p.id));
+    const pool = candidates.length > 0 ? candidates : catalogs.palettes;
+    const ranked = [...pool].sort(
+      (a, b) =>
+        scoreMatch(b.industries, b.tones, request.industry, tones) -
+          scoreMatch(a.industries, a.tones, request.industry, tones) ||
+        a.id.localeCompare(b.id)
+    );
+    palette = structuredClone(ranked[0]!);
+    suggestionsNote.push(
+      `[Suggestion] Selected palette "${palette.name}" (${palette.id}) for industry="${request.industry ?? 'general'}" tones=[${tones.join(', ')}].`
+    );
+  }
+
+  if (overrides.primaryOklch) {
+    palette.light.primary = overrides.primaryOklch;
+    palette.dark.primary = overrides.primaryOklch;
+    suggestionsNote.push(
+      `[Designer Asset Preserved] Kept designer-provided primary color (${overrides.primaryOklch}); filled remaining semantic roles only.`
+    );
+  }
+
+  // 2. Font pairing selection (enforcing language/script coverage + anti-repetition)
+  let font: FontPairing;
+  if (request.fontId) {
+    const found = catalogs.fonts.find((f) => f.id === request.fontId);
+    if (!found) throw new Error(`Unknown font pairing id: "${request.fontId}"`);
+    font = structuredClone(found);
+  } else {
+    const scriptCompatible = catalogs.fonts.filter((f) =>
+      fontCoversScripts(f, requiredScripts)
+    );
+    const nonExcluded = scriptCompatible.filter((f) => !excludeFonts.has(f.id));
+    const pool =
+      nonExcluded.length > 0
+        ? nonExcluded
+        : scriptCompatible.length > 0
+          ? scriptCompatible
+          : catalogs.fonts;
+    const ranked = [...pool].sort(
+      (a, b) =>
+        scoreMatch(b.industries, b.tones, request.industry, tones) -
+          scoreMatch(a.industries, a.tones, request.industry, tones) ||
+        a.id.localeCompare(b.id)
+    );
+    font = structuredClone(ranked[0]!);
+    suggestionsNote.push(
+      `[Suggestion] Selected font pairing "${font.name}" (${font.id}, licenses: ${font.heading.license}/${font.body.license}) covering scripts [${requiredScripts.join(', ')}].`
+    );
+  }
+
+  if (overrides.headingFont) {
+    font.heading.family = overrides.headingFont;
+    font.heading.fallbackStack = `"${overrides.headingFont}", ${font.heading.fallbackStack}`;
+    suggestionsNote.push(
+      `[Designer Asset Preserved] Kept designer-provided heading font "${overrides.headingFont}".`
+    );
+  }
+  if (overrides.bodyFont) {
+    font.body.family = overrides.bodyFont;
+    font.body.fallbackStack = `"${overrides.bodyFont}", ${font.body.fallbackStack}`;
+    suggestionsNote.push(
+      `[Designer Asset Preserved] Kept designer-provided body font "${overrides.bodyFont}".`
+    );
+  }
+
+  // 3. Button preset
+  const button = request.buttonId
+    ? catalogs.buttons.find((b) => b.id === request.buttonId)
+    : [...catalogs.buttons].sort(
+        (a, b) =>
+          scoreMatch([], b.tones, undefined, tones) -
+            scoreMatch([], a.tones, undefined, tones) || a.id.localeCompare(b.id)
+      )[0];
+  if (!button) throw new Error(`Unknown button preset id: "${request.buttonId}"`);
+
+  // 4. Icon set (strictly ONE set per project)
+  const iconId = overrides.iconSetId ?? request.iconId;
+  const icon = iconId
+    ? catalogs.icons.find((ic) => ic.id === iconId)
+    : [...catalogs.icons].sort(
+        (a, b) =>
+          scoreMatch(b.industries, b.tones, request.industry, tones) -
+            scoreMatch(a.industries, a.tones, request.industry, tones) ||
+          a.id.localeCompare(b.id)
+      )[0];
+  if (!icon) throw new Error(`Unknown icon set id: "${iconId}"`);
+
+  // 5. Spacing, radius, shadow & motion scale
+  const scale = request.scaleId
+    ? catalogs.scales.find((s) => s.id === request.scaleId)
+    : [...catalogs.scales].sort(
+        (a, b) =>
+          scoreMatch([], b.tones, undefined, tones) -
+            scoreMatch([], a.tones, undefined, tones) || a.id.localeCompare(b.id)
+      )[0];
+  if (!scale) throw new Error(`Unknown scale preset id: "${request.scaleId}"`);
+
+  return {
+    palette,
+    font,
+    button,
+    icon,
+    scale,
+    requiredScripts,
+    designerOverrides: overrides,
+    suggestionsNote
+  };
+}

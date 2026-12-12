@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { getSkillsRoot } from '../utils/paths.js';
 
@@ -186,7 +187,12 @@ export function validateAllSkills(skillsRoot = getSkillsRoot()): {
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/')}`) {
+const isMain =
+  process.argv[1] !== undefined &&
+  resolve(fileURLToPath(import.meta.url)).toLowerCase() ===
+    resolve(process.argv[1]).toLowerCase();
+
+if (isMain) {
   const { skillsChecked, issues } = validateAllSkills();
   if (issues.length > 0) {
     for (const issue of issues) {
