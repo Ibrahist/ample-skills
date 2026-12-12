@@ -21,15 +21,18 @@ export interface IgnoreDirectives {
   configRules: Set<string>;
 }
 
-const DIRECTIVE_REGEX =
-  /ample-ignore(-file|-next-line)?(?:\s+([a-z0-9,-]+))?/i;
+const DIRECTIVE_REGEX = /ample-ignore(-file|-next-line)?([^\r\n]*)/i;
+const VALID_RULE_ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function parseRuleList(raw?: string): string[] {
   if (!raw) return [];
-  return raw
-    .split(',')
+  // Strip trailing HTML/CSS/JSX comment closers before tokenizing rule IDs
+  const cleaned = raw.replace(/(?:-->|\*\/\}|\*\/).*$/, '').trim();
+  if (!cleaned) return [];
+  return cleaned
+    .split(/[\s,]+/)
     .map((item) => item.trim().toLowerCase())
-    .filter((item) => item.length > 0 && item !== '-->' && item !== '*/');
+    .filter((item) => VALID_RULE_ID_REGEX.test(item));
 }
 
 export function loadConfigAllowedRules(rootDir: string): Set<string> {

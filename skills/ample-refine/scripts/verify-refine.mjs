@@ -4068,10 +4068,13 @@ var AmpleIgnoreConfigSchema = external_exports.object({
     })
   ).default([])
 });
-var DIRECTIVE_REGEX = /ample-ignore(-file|-next-line)?(?:\s+([a-z0-9,-]+))?/i;
+var DIRECTIVE_REGEX = /ample-ignore(-file|-next-line)?([^\r\n]*)/i;
+var VALID_RULE_ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function parseRuleList(raw) {
   if (!raw) return [];
-  return raw.split(",").map((item) => item.trim().toLowerCase()).filter((item) => item.length > 0 && item !== "-->" && item !== "*/");
+  const cleaned = raw.replace(/(?:-->|\*\/\}|\*\/).*$/, "").trim();
+  if (!cleaned) return [];
+  return cleaned.split(/[\s,]+/).map((item) => item.trim().toLowerCase()).filter((item) => VALID_RULE_ID_REGEX.test(item));
 }
 function loadConfigAllowedRules(rootDir) {
   const configPath = join(rootDir, ".ampleignore.json");
