@@ -4407,9 +4407,70 @@ function detectGradientHeadlineText(lines, ext) {
   }
   return matches;
 }
+function countStaticArrayElements(content, openBracketIndex) {
+  let i = openBracketIndex + 1;
+  const len = content.length;
+  let depth = 1;
+  let count = 0;
+  let hasContentInSlot = false;
+  while (i < len && depth > 0) {
+    const ch = content[i];
+    if (ch === '"' || ch === "'" || ch === "`") {
+      if (depth === 1) hasContentInSlot = true;
+      const quote = ch;
+      i++;
+      while (i < len && content[i] !== quote) {
+        if (content[i] === "\\" && i + 1 < len) i += 2;
+        else i++;
+      }
+      i++;
+      continue;
+    }
+    if (ch === "/" && content[i + 1] === "/") {
+      const nl = content.indexOf("\n", i + 2);
+      i = nl === -1 ? len : nl + 1;
+      continue;
+    }
+    if (ch === "/" && content[i + 1] === "*") {
+      const end = content.indexOf("*/", i + 2);
+      i = end === -1 ? len : end + 2;
+      continue;
+    }
+    if (ch === "[" || ch === "{" || ch === "(") {
+      if (depth === 1) hasContentInSlot = true;
+      depth++;
+    } else if (ch === "]" || ch === "}" || ch === ")") {
+      depth--;
+      if (depth === 0) {
+        if (hasContentInSlot) count++;
+        break;
+      }
+    } else if (ch === "," && depth === 1) {
+      if (hasContentInSlot) count++;
+      hasContentInSlot = false;
+    } else if (!/\s/.test(ch) && depth === 1) {
+      hasContentInSlot = true;
+    }
+    i++;
+  }
+  return count;
+}
+function findStaticArrayLengths(content) {
+  const lengths = /* @__PURE__ */ new Map();
+  const declRegex = /\b(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)(?:\s*:[^=]+)?\s*=\s*\[/g;
+  let m;
+  while ((m = declRegex.exec(content)) !== null) {
+    const name = m[1];
+    const bracketIndex = m.index + m[0].length - 1;
+    lengths.set(name, countStaticArrayElements(content, bracketIndex));
+  }
+  return lengths;
+}
 function detectIdenticalThreeCardRow(content, lines, ext) {
   if (!MARKUP_EXTENSIONS.has(ext) || ext === ".mdx") return [];
   const matches = [];
+  const staticArrayLengths = findStaticArrayLengths(content);
+  const nonFeatureListName = /^(?:products?|catalog|items?list|posts?|articles?|blogs?|plans?|tiers?|pricing|members?|team|orders?|photos?|gallery|images?|videos?|books?|movies?|tracks?|albums?|dishes?|recipes?)$/i;
   const gridLineRegex = /(?:grid-cols-3|features-grid|feature-cards|three-cards|repeat\(\s*3\s*,)/i;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? "";
@@ -4423,15 +4484,18 @@ function detectIdenticalThreeCardRow(content, lines, ext) {
     );
     const headingCount = (blockText.match(/<h[2-4]\b/gi) ?? []).length;
     const paraCount = (blockText.match(/<p\b/gi) ?? []).length;
-    if (/\.map\s*\(/.test(blockText)) {
+    const mapCallMatch = blockText.match(/([A-Za-z_$][A-Za-z0-9_$]*)\s*\.map\s*\(/);
+    if (mapCallMatch && mapCallMatch[1]) {
+      const arrayName = mapCallMatch[1];
+      const staticCount = staticArrayLengths.get(arrayName);
       const hasCardTemplate = /<(?:div|article|li)\b[^>]*class(?:Name)?=["'][^"']*(?:\bcard\b|\bfeature(?:-[a-z]+)?\b|\bp-[4-8]\b|\brounded-)[^"']*["'][^>]*>/i.test(
         blockText
       );
-      if (hasCardTemplate && headingCount >= 1 && paraCount >= 1) {
+      if (staticCount === 3 && !nonFeatureListName.test(arrayName) && hasCardTemplate && headingCount >= 1 && paraCount >= 1) {
         matches.push({
           ruleId: "identical-three-card-row",
           line: i + 1,
-          snippet: `${trimSnippet(line)} (uniform cards rendered via .map())`
+          snippet: `${trimSnippet(line)} (3 static items in "${arrayName}" rendered via .map())`
         });
         continue;
       }
