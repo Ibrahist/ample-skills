@@ -7,6 +7,22 @@
  * Scale:   Editorial Airy (editorial-airy)
  * ========================================================================== */
 
+/* Self-Hosted Font Loading (default — see ./fonts/FONT_LICENSES.txt) */
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("./fonts/fraunces-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+}
+
 :root {
   color-scheme: light dark;
 

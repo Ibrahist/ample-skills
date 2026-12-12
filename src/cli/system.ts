@@ -6,7 +6,9 @@ import { checkPaletteContrast } from '../system/contrast.js';
 import {
   exportCssVariables,
   exportDesignTokensJson,
-  exportTailwindTheme
+  exportFontLicenses,
+  exportTailwindTheme,
+  type FontLoadingMode
 } from '../system/exporters.js';
 import { selectSystemBundle } from '../system/selector.js';
 import { resolveUserPath } from '../utils/paths.js';
@@ -27,6 +29,7 @@ function main(): void {
   let headingFont: string | undefined;
   let bodyFont: string | undefined;
   let format: 'css' | 'tailwind' | 'json' | 'all' = 'css';
+  let fontLoading: FontLoadingMode = 'self-hosted';
   let outDir: string | undefined;
   let force = false;
 
@@ -75,6 +78,11 @@ function main(): void {
     } else if (arg === '--format' && next) {
       if (next === 'css' || next === 'tailwind' || next === 'json' || next === 'all') {
         format = next;
+      }
+      i++;
+    } else if (arg === '--font-loading' && next) {
+      if (next === 'self-hosted' || next === 'cdn' || next === 'none') {
+        fontLoading = next;
       }
       i++;
     } else if (arg === '--out' && next) {
@@ -127,7 +135,7 @@ function main(): void {
     process.exitCode = 1;
   }
 
-  const css = exportCssVariables(bundle);
+  const css = exportCssVariables(bundle, { fontLoading });
   const tailwind = exportTailwindTheme(bundle);
   const json = exportDesignTokensJson(bundle);
 
@@ -142,6 +150,11 @@ function main(): void {
     }
     if (format === 'json' || format === 'all') {
       writeFileSync(join(absOut, 'tokens.json'), json, 'utf8');
+    }
+    if (fontLoading === 'self-hosted') {
+      const fontsDir = join(absOut, 'fonts');
+      mkdirSync(fontsDir, { recursive: true });
+      writeFileSync(join(fontsDir, 'FONT_LICENSES.txt'), exportFontLicenses(bundle), 'utf8');
     }
     console.log(
       `[OK] Wrote ample-system tokens (${format}) to ${absOut} using palette=${bundle.palette.id}, font=${bundle.font.id}, button=${bundle.button.id}, icon=${bundle.icon.id}, scale=${bundle.scale.id}.`
