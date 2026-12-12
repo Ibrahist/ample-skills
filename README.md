@@ -58,7 +58,7 @@ Every skill follows the open [Agent Skills specification](https://agentskills.io
 - [🔍 Quick Start: Existing Project](#-quick-start-existing-project)
 - [🛠️ Managing Fixes](#️-managing-fixes)
 - [⌨️ Command Reference](#️-command-reference)
-- [🎯 Design Rules](#-design-rules)
+- [🎯 Design Rules](#-design-rules-enforced-across-all-skills)
 - [🔧 Troubleshooting](#-troubleshooting)
 - [❓ FAQ](#-faq)
 - [⚠️ Known Limitations](#️-known-limitations)

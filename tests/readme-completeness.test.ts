@@ -51,6 +51,20 @@ function parseHeadings(markdown: string): MarkdownHeading[] {
   return headings;
 }
 
+/**
+ * Replicates GitHub's Markdown heading anchor slug generation (`github-slugger` /
+ * GitHub `html-pipeline`): strips inline markdown emphasis/code, lowercases,
+ * removes Unicode punctuation/symbols except `-` and `_` (preserving `Mn` marks
+ * such as U+FE0F just as GitHub does), and maps spaces to `-`.
+ */
+function githubHeadingSlug(raw: string): string {
+  return raw
+    .replace(/[`*_~]/g, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '')
+    .replace(/ /g, '-');
+}
+
 function getSectionContent(markdown: string, level: number, titlePattern: RegExp): string {
   const lines = markdown.split(/\r?\n/);
   const headings = parseHeadings(markdown);
@@ -157,5 +171,32 @@ describe('README completeness and honesty (Item 13)', () => {
     const troubleSection = getSectionContent(text, 2, /^Troubleshooting$/i);
     expect(troubleSection.trim().length).toBeGreaterThan(0);
     expect(troubleSection).toMatch(/non-Latin|unicode-range|CJK/i);
+  });
+
+  it('has valid GitHub anchor links for every Table of Contents entry', () => {
+    const text = readme();
+    const headings = parseHeadings(text);
+    const seen = new Map<string, number>();
+    const validSlugs = new Set<string>();
+
+    for (const h of headings) {
+      const base = githubHeadingSlug(h.raw);
+      const count = seen.get(base) ?? 0;
+      seen.set(base, count + 1);
+      validSlugs.add(count === 0 ? base : `${base}-${count}`);
+    }
+
+    const tocSection = getSectionContent(text, 2, /^Table of Contents$/i);
+    expect(tocSection.trim().length).toBeGreaterThan(0);
+
+    const tocLinks = [...tocSection.matchAll(/\[[^\]]+\]\(#([^)]+)\)/g)].map((m) => m[1]!);
+    expect(tocLinks.length).toBeGreaterThan(0);
+
+    for (const anchor of tocLinks) {
+      expect(
+        validSlugs.has(anchor),
+        `Broken Table of Contents anchor "#${anchor}" does not match any README heading slug`
+      ).toBe(true);
+    }
   });
 });
