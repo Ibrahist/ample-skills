@@ -21,7 +21,7 @@ describe('ample-system selector, language coverage, and anti-repetition', () => 
     expect(fontCoversScripts(arBundle.font, ['arabic', 'latin'])).toBe(true);
 
     const jaBundle = selectSystemBundle({ industry: 'restaurant', languages: ['ja', 'en'] });
-    expect(fontCoversScripts(jaBundle.font, ['cjk', 'latin'])).toBe(true);
+    expect(fontCoversScripts(jaBundle.font, ['japanese', 'latin'])).toBe(true);
 
     const ruBundle = selectSystemBundle({ industry: 'editorial', languages: ['ru'] });
     expect(fontCoversScripts(ruBundle.font, ['cyrillic'])).toBe(true);

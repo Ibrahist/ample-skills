@@ -59,10 +59,28 @@ export const FONTSOURCE_SUBSETS: Record<
     subset: 'thai',
     unicodeRange: 'U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC'
   },
-  cjk: {
+  japanese: {
     subset: 'japanese',
     unicodeRange:
       'U+3000-303F, U+3040-309F, U+30A0-30FF, U+4E00-9FFF, U+FF00-FFEF',
+    isCjk: true
+  },
+  'chinese-simplified': {
+    subset: 'chinese-simplified',
+    unicodeRange:
+      'U+3000-303F, U+4E00-9FFF, U+FF00-FFEF',
+    isCjk: true
+  },
+  'chinese-traditional': {
+    subset: 'chinese-traditional',
+    unicodeRange:
+      'U+3000-303F, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF',
+    isCjk: true
+  },
+  korean: {
+    subset: 'korean',
+    unicodeRange:
+      'U+1100-11FF, U+3130-318F, U+AC00-D7AF, U+FF00-FFEF',
     isCjk: true
   }
 };

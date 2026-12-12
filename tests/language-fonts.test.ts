@@ -12,7 +12,10 @@ describe('Multi-script font coverage and language validation (Item 5)', () => {
     { lang: 'he', script: 'hebrew' as const },
     { lang: 'hi', script: 'devanagari' as const },
     { lang: 'th', script: 'thai' as const },
-    { lang: 'ja', script: 'cjk' as const }
+    { lang: 'ja', script: 'japanese' as const },
+    { lang: 'zh', script: 'chinese-simplified' as const },
+    { lang: 'zh-Hant', script: 'chinese-traditional' as const },
+    { lang: 'ko', script: 'korean' as const }
   ];
 
   for (const { lang, script } of REQUIRED_SCRIPTS) {

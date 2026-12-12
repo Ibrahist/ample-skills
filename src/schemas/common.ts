@@ -55,7 +55,10 @@ export const ScriptTagSchema = z.enum([
   'arabic',
   'hebrew',
   'devanagari',
-  'cjk',
+  'japanese',
+  'chinese-simplified',
+  'chinese-traditional',
+  'korean',
   'thai'
 ]);
 

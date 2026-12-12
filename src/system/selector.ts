@@ -90,9 +90,16 @@ const LANGUAGE_TO_SCRIPTS: Record<string, ScriptTag[]> = {
   hi: ['devanagari'],
   mr: ['devanagari'],
   ne: ['devanagari'],
-  ja: ['cjk'],
-  zh: ['cjk'],
-  ko: ['cjk'],
+  ja: ['japanese'],
+  zh: ['chinese-simplified'],
+  'zh-hans': ['chinese-simplified'],
+  'zh-cn': ['chinese-simplified'],
+  'zh-sg': ['chinese-simplified'],
+  'zh-hant': ['chinese-traditional'],
+  'zh-tw': ['chinese-traditional'],
+  'zh-hk': ['chinese-traditional'],
+  'zh-mo': ['chinese-traditional'],
+  ko: ['korean'],
   th: ['thai']
 };
 
@@ -103,10 +110,11 @@ export function resolveScriptsForLanguages(languages: string[] = ['en']): Script
   const unknown: string[] = [];
 
   for (const rawLang of languages) {
-    const trimmed = rawLang.trim().toLowerCase();
+    const trimmed = rawLang.trim().toLowerCase().replace(/_/g, '-');
     if (!trimmed) continue;
-    const code = trimmed.split(/[-_]/)[0] ?? '';
-    const mapped = LANGUAGE_TO_SCRIPTS[code];
+    // Check full normalized BCP-47 tag first (e.g. zh-hant, zh-tw, zh-hans) before falling back to primary subtag
+    const baseCode = trimmed.split('-')[0] ?? '';
+    const mapped = LANGUAGE_TO_SCRIPTS[trimmed] ?? LANGUAGE_TO_SCRIPTS[baseCode];
     if (!mapped) {
       unknown.push(rawLang.trim());
       continue;
@@ -140,7 +148,10 @@ export const DEDICATED_NON_LATIN_SCRIPTS = new Set<ScriptTag>([
   'hebrew',
   'devanagari',
   'thai',
-  'cjk'
+  'japanese',
+  'chinese-simplified',
+  'chinese-traditional',
+  'korean'
 ]);
 
 /**

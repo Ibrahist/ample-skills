@@ -4100,7 +4100,10 @@ var ScriptTagSchema = external_exports.enum([
   "arabic",
   "hebrew",
   "devanagari",
-  "cjk",
+  "japanese",
+  "chinese-simplified",
+  "chinese-traditional",
+  "korean",
   "thai"
 ]);
 var OpenFontLicenseSchema = external_exports.enum([
@@ -4446,9 +4449,16 @@ var LANGUAGE_TO_SCRIPTS = {
   hi: ["devanagari"],
   mr: ["devanagari"],
   ne: ["devanagari"],
-  ja: ["cjk"],
-  zh: ["cjk"],
-  ko: ["cjk"],
+  ja: ["japanese"],
+  zh: ["chinese-simplified"],
+  "zh-hans": ["chinese-simplified"],
+  "zh-cn": ["chinese-simplified"],
+  "zh-sg": ["chinese-simplified"],
+  "zh-hant": ["chinese-traditional"],
+  "zh-tw": ["chinese-traditional"],
+  "zh-hk": ["chinese-traditional"],
+  "zh-mo": ["chinese-traditional"],
+  ko: ["korean"],
   th: ["thai"]
 };
 var SUPPORTED_LANGUAGES = Object.keys(LANGUAGE_TO_SCRIPTS).sort();
@@ -4456,10 +4466,10 @@ function resolveScriptsForLanguages(languages = ["en"]) {
   const scripts = /* @__PURE__ */ new Set();
   const unknown = [];
   for (const rawLang of languages) {
-    const trimmed = rawLang.trim().toLowerCase();
+    const trimmed = rawLang.trim().toLowerCase().replace(/_/g, "-");
     if (!trimmed) continue;
-    const code = trimmed.split(/[-_]/)[0] ?? "";
-    const mapped = LANGUAGE_TO_SCRIPTS[code];
+    const baseCode = trimmed.split("-")[0] ?? "";
+    const mapped = LANGUAGE_TO_SCRIPTS[trimmed] ?? LANGUAGE_TO_SCRIPTS[baseCode];
     if (!mapped) {
       unknown.push(rawLang.trim());
       continue;
@@ -4484,7 +4494,10 @@ var DEDICATED_NON_LATIN_SCRIPTS = /* @__PURE__ */ new Set([
   "hebrew",
   "devanagari",
   "thai",
-  "cjk"
+  "japanese",
+  "chinese-simplified",
+  "chinese-traditional",
+  "korean"
 ]);
 function isDedicatedNonLatinPairing(pairing) {
   for (const script of DEDICATED_NON_LATIN_SCRIPTS) {

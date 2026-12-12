@@ -4100,7 +4100,10 @@ var ScriptTagSchema = external_exports.enum([
   "arabic",
   "hebrew",
   "devanagari",
-  "cjk",
+  "japanese",
+  "chinese-simplified",
+  "chinese-traditional",
+  "korean",
   "thai"
 ]);
 var OpenFontLicenseSchema = external_exports.enum([

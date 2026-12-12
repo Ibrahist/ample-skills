@@ -2303,7 +2303,7 @@
       "sourceUrl": "https://fonts.google.com/specimen/Noto+Serif+JP",
       "fallbackStack": "\"Noto Serif JP\", \"Hiragino Mincho ProN\", Georgia, serif",
       "scripts": [
-        "cjk",
+        "japanese",
         "latin"
       ],
       "variable": true
@@ -2321,7 +2321,7 @@
       "sourceUrl": "https://fonts.google.com/specimen/Noto+Sans+JP",
       "fallbackStack": "\"Noto Sans JP\", \"Hiragino Sans\", sans-serif",
       "scripts": [
-        "cjk",
+        "japanese",
         "latin"
       ],
       "variable": true
@@ -2990,7 +2990,7 @@
       "licenseUrl": "https://scripts.sil.org/OFL",
       "sourceUrl": "https://fonts.google.com/specimen/Shippori+Mincho",
       "fallbackStack": "\"Shippori Mincho\", \"Hiragino Mincho ProN\", Georgia, serif",
-      "scripts": ["cjk", "latin", "latin-ext"],
+      "scripts": ["japanese", "latin", "latin-ext"],
       "variable": false
     },
     "body": {
@@ -3001,7 +3001,7 @@
       "licenseUrl": "https://scripts.sil.org/OFL",
       "sourceUrl": "https://fonts.google.com/specimen/Zen+Kaku+Gothic+New",
       "fallbackStack": "\"Zen Kaku Gothic New\", \"Hiragino Sans\", sans-serif",
-      "scripts": ["cjk", "latin", "latin-ext", "cyrillic"],
+      "scripts": ["japanese", "latin", "latin-ext", "cyrillic"],
       "variable": false
     },
     "scale": {
@@ -3026,7 +3026,7 @@
       "licenseUrl": "https://scripts.sil.org/OFL",
       "sourceUrl": "https://fonts.google.com/specimen/BIZ+UDPMincho",
       "fallbackStack": "\"BIZ UDPMincho\", \"Hiragino Mincho ProN\", Georgia, serif",
-      "scripts": ["cjk", "latin", "latin-ext", "cyrillic", "greek"],
+      "scripts": ["japanese", "latin", "latin-ext", "cyrillic", "greek"],
       "variable": false
     },
     "body": {
@@ -3037,7 +3037,7 @@
       "licenseUrl": "https://scripts.sil.org/OFL",
       "sourceUrl": "https://fonts.google.com/specimen/M+PLUS+1p",
       "fallbackStack": "\"M PLUS 1p\", \"Hiragino Sans\", sans-serif",
-      "scripts": ["cjk", "latin", "latin-ext", "cyrillic"],
+      "scripts": ["japanese", "latin", "latin-ext", "cyrillic"],
       "variable": false
     },
     "scale": {
@@ -3047,5 +3047,329 @@
     },
     "lineHeights": { "tight": 1.28, "normal": 1.72, "relaxed": 1.9 },
     "letterSpacing": { "heading": "0.01em", "body": "0.01em", "eyebrow": "0.08em" }
+  },
+  {
+    "id": "noto-serif-sans-sc",
+    "name": "Noto Serif SC + Noto Sans SC",
+    "description": "Balanced Simplified Chinese editorial Song serif paired with clean Noto Sans SC for Chinese SaaS, publishing, and civic platforms.",
+    "industries": ["saas", "editorial", "education", "civic"],
+    "tones": ["editorial", "precise", "calm"],
+    "heading": {
+      "family": "Noto Serif SC",
+      "category": "serif",
+      "weights": [500, 600, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Serif+SC",
+      "fallbackStack": "\"Noto Serif SC\", \"Songti SC\", Georgia, serif",
+      "scripts": ["chinese-simplified", "latin", "latin-ext", "cyrillic", "vietnamese"],
+      "variable": false
+    },
+    "body": {
+      "family": "Noto Sans SC",
+      "category": "sans-serif",
+      "weights": [400, 500, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Sans+SC",
+      "fallbackStack": "\"Noto Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "scripts": ["chinese-simplified", "latin", "latin-ext", "cyrillic", "vietnamese"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.25rem", "xl": "1.5625rem", "2xl": "1.9375rem", "3xl": "2.4375rem", "4xl": "3.0625rem" }
+    },
+    "lineHeights": { "tight": 1.3, "normal": 1.75, "relaxed": 1.92 },
+    "letterSpacing": { "heading": "0.01em", "body": "0.01em", "eyebrow": "0.08em" }
+  },
+  {
+    "id": "zcool-xiaowei-noto-sc",
+    "name": "ZCOOL XiaoWei + Noto Sans SC",
+    "description": "High-contrast Simplified Chinese display serif paired with legible Noto Sans SC for hospitality, architecture, and craft brands.",
+    "industries": ["hospitality", "restaurant", "architecture", "craft"],
+    "tones": ["warm", "crafted", "luxurious"],
+    "heading": {
+      "family": "ZCOOL XiaoWei",
+      "category": "display",
+      "weights": [400],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/ZCOOL+XiaoWei",
+      "fallbackStack": "\"ZCOOL XiaoWei\", \"Songti SC\", Georgia, serif",
+      "scripts": ["chinese-simplified", "latin"],
+      "variable": false
+    },
+    "body": {
+      "family": "Noto Sans SC",
+      "category": "sans-serif",
+      "weights": [400, 500, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Sans+SC",
+      "fallbackStack": "\"Noto Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "scripts": ["chinese-simplified", "latin", "latin-ext", "cyrillic", "vietnamese"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.25rem", "xl": "1.5625rem", "2xl": "1.9375rem", "3xl": "2.4375rem", "4xl": "3.0625rem" }
+    },
+    "lineHeights": { "tight": 1.3, "normal": 1.74, "relaxed": 1.9 },
+    "letterSpacing": { "heading": "0.02em", "body": "0.01em", "eyebrow": "0.08em" }
+  },
+  {
+    "id": "ma-shan-zheng-noto-sc",
+    "name": "Ma Shan Zheng + Noto Sans SC",
+    "description": "Expressive brush-calligraphy Simplified Chinese headlines anchored by neutral Noto Sans SC for cultural media and artisan commerce.",
+    "industries": ["media", "portfolio", "ecommerce", "restaurant"],
+    "tones": ["bold", "avant-garde", "organic"],
+    "heading": {
+      "family": "Ma Shan Zheng",
+      "category": "sans-serif",
+      "weights": [400],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Ma+Shan+Zheng",
+      "fallbackStack": "\"Ma Shan Zheng\", \"Kaiti SC\", Georgia, serif",
+      "scripts": ["chinese-simplified", "latin"],
+      "variable": false
+    },
+    "body": {
+      "family": "Noto Sans SC",
+      "category": "sans-serif",
+      "weights": [400, 500, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Sans+SC",
+      "fallbackStack": "\"Noto Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "scripts": ["chinese-simplified", "latin", "latin-ext", "cyrillic", "vietnamese"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.25rem", "xl": "1.5625rem", "2xl": "1.9375rem", "3xl": "2.4375rem", "4xl": "3.0625rem" }
+    },
+    "lineHeights": { "tight": 1.32, "normal": 1.75, "relaxed": 1.92 },
+    "letterSpacing": { "heading": "0.02em", "body": "0.01em", "eyebrow": "0.08em" }
+  },
+  {
+    "id": "noto-serif-sans-tc",
+    "name": "Noto Serif TC + Noto Sans TC",
+    "description": "Structured Traditional Chinese editorial Ming serif paired with clean Noto Sans TC for Taiwanese and Hong Kong SaaS and publishing.",
+    "industries": ["saas", "editorial", "fintech", "civic"],
+    "tones": ["editorial", "precise", "authoritative"],
+    "heading": {
+      "family": "Noto Serif TC",
+      "category": "serif",
+      "weights": [500, 600, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Serif+TC",
+      "fallbackStack": "\"Noto Serif TC\", \"PMingLiU\", Georgia, serif",
+      "scripts": ["chinese-traditional", "latin", "latin-ext", "cyrillic", "vietnamese"],
+      "variable": false
+    },
+    "body": {
+      "family": "Noto Sans TC",
+      "category": "sans-serif",
+      "weights": [400, 500, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Sans+TC",
+      "fallbackStack": "\"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif",
+      "scripts": ["chinese-traditional", "latin", "latin-ext", "cyrillic", "vietnamese"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.25rem", "xl": "1.5625rem", "2xl": "1.9375rem", "3xl": "2.4375rem", "4xl": "3.0625rem" }
+    },
+    "lineHeights": { "tight": 1.3, "normal": 1.75, "relaxed": 1.92 },
+    "letterSpacing": { "heading": "0.01em", "body": "0.01em", "eyebrow": "0.08em" }
+  },
+  {
+    "id": "lxgw-wenkai-noto-tc",
+    "name": "LXGW WenKai TC + Noto Sans TC",
+    "description": "Warm humanist Kai-script Traditional Chinese headings paired with crisp Noto Sans TC for education, craft, and hospitality.",
+    "industries": ["education", "craft", "hospitality", "nonprofit"],
+    "tones": ["warm", "friendly", "crafted"],
+    "heading": {
+      "family": "LXGW WenKai TC",
+      "category": "display",
+      "weights": [400, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/LXGW+WenKai+TC",
+      "fallbackStack": "\"LXGW WenKai TC\", \"DFKai-SB\", Georgia, serif",
+      "scripts": ["chinese-traditional", "latin", "latin-ext", "cyrillic", "greek", "vietnamese"],
+      "variable": false
+    },
+    "body": {
+      "family": "Noto Sans TC",
+      "category": "sans-serif",
+      "weights": [400, 500, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Sans+TC",
+      "fallbackStack": "\"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif",
+      "scripts": ["chinese-traditional", "latin", "latin-ext", "cyrillic", "vietnamese"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.25rem", "xl": "1.5625rem", "2xl": "1.9375rem", "3xl": "2.4375rem", "4xl": "3.0625rem" }
+    },
+    "lineHeights": { "tight": 1.3, "normal": 1.75, "relaxed": 1.92 },
+    "letterSpacing": { "heading": "0.02em", "body": "0.01em", "eyebrow": "0.08em" }
+  },
+  {
+    "id": "cactus-chocolate-tc",
+    "name": "Cactus Classical Serif + Chocolate Classical Sans",
+    "description": "Classical Hong Kong and Taiwan book typography pairing for architecture, galleries, and refined editorial sites.",
+    "industries": ["architecture", "portfolio", "restaurant", "editorial"],
+    "tones": ["minimal", "luxurious", "calm"],
+    "heading": {
+      "family": "Cactus Classical Serif",
+      "category": "sans-serif",
+      "weights": [400],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Cactus+Classical+Serif",
+      "fallbackStack": "\"Cactus Classical Serif\", Georgia, serif",
+      "scripts": ["chinese-traditional", "latin", "latin-ext", "cyrillic", "vietnamese"],
+      "variable": false
+    },
+    "body": {
+      "family": "Chocolate Classical Sans",
+      "category": "sans-serif",
+      "weights": [400],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Chocolate+Classical+Sans",
+      "fallbackStack": "\"Chocolate Classical Sans\", \"PingFang TC\", sans-serif",
+      "scripts": ["chinese-traditional", "latin", "latin-ext", "cyrillic", "vietnamese"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.25rem", "xl": "1.5625rem", "2xl": "1.9375rem", "3xl": "2.4375rem", "4xl": "3.0625rem" }
+    },
+    "lineHeights": { "tight": 1.3, "normal": 1.75, "relaxed": 1.92 },
+    "letterSpacing": { "heading": "0.01em", "body": "0.01em", "eyebrow": "0.08em" }
+  },
+  {
+    "id": "noto-serif-sans-kr",
+    "name": "Noto Serif KR + Noto Sans KR",
+    "description": "Balanced Hangul Myeongjo editorial serif paired with crisp Noto Sans KR for Korean publishing, fintech, and civic portals.",
+    "industries": ["editorial", "fintech", "civic", "saas"],
+    "tones": ["editorial", "authoritative", "calm"],
+    "heading": {
+      "family": "Noto Serif KR",
+      "category": "serif",
+      "weights": [500, 600, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Serif+KR",
+      "fallbackStack": "\"Noto Serif KR\", \"Batang\", Georgia, serif",
+      "scripts": ["korean", "latin", "latin-ext", "cyrillic", "vietnamese"],
+      "variable": false
+    },
+    "body": {
+      "family": "Noto Sans KR",
+      "category": "sans-serif",
+      "weights": [400, 500, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Sans+KR",
+      "fallbackStack": "\"Noto Sans KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif",
+      "scripts": ["korean", "latin", "latin-ext", "cyrillic", "vietnamese"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.25rem", "xl": "1.5625rem", "2xl": "1.9375rem", "3xl": "2.4375rem", "4xl": "3.0625rem" }
+    },
+    "lineHeights": { "tight": 1.26, "normal": 1.7, "relaxed": 1.88 },
+    "letterSpacing": { "heading": "-0.01em", "body": "0em", "eyebrow": "0.06em" }
+  },
+  {
+    "id": "gowun-batang-dodum-kr",
+    "name": "Gowun Batang + Gowun Dodum",
+    "description": "Warm literary Hangul Batang serif paired with friendly humanist Gowun Dodum for Korean hospitality, studios, and craft commerce.",
+    "industries": ["hospitality", "restaurant", "craft", "portfolio"],
+    "tones": ["warm", "friendly", "crafted"],
+    "heading": {
+      "family": "Gowun Batang",
+      "category": "display",
+      "weights": [400, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Gowun+Batang",
+      "fallbackStack": "\"Gowun Batang\", \"Batang\", Georgia, serif",
+      "scripts": ["korean", "latin", "latin-ext", "vietnamese"],
+      "variable": false
+    },
+    "body": {
+      "family": "Gowun Dodum",
+      "category": "sans-serif",
+      "weights": [400],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Gowun+Dodum",
+      "fallbackStack": "\"Gowun Dodum\", \"Apple SD Gothic Neo\", sans-serif",
+      "scripts": ["korean", "latin", "latin-ext", "vietnamese"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.25rem", "xl": "1.5625rem", "2xl": "1.9375rem", "3xl": "2.4375rem", "4xl": "3.0625rem" }
+    },
+    "lineHeights": { "tight": 1.28, "normal": 1.72, "relaxed": 1.9 },
+    "letterSpacing": { "heading": "-0.01em", "body": "0em", "eyebrow": "0.06em" }
+  },
+  {
+    "id": "hahmlet-plex-kr",
+    "name": "Hahmlet + IBM Plex Sans KR",
+    "description": "Contemporary variable-inspired Hangul serif headings paired with engineered IBM Plex Sans KR for technical products and SaaS.",
+    "industries": ["saas", "developer-tools", "hardware", "agency"],
+    "tones": ["precise", "technical", "bold"],
+    "heading": {
+      "family": "Hahmlet",
+      "category": "sans-serif",
+      "weights": [500, 600, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Hahmlet",
+      "fallbackStack": "\"Hahmlet\", Georgia, serif",
+      "scripts": ["korean", "latin", "latin-ext", "vietnamese"],
+      "variable": false
+    },
+    "body": {
+      "family": "IBM Plex Sans KR",
+      "category": "sans-serif",
+      "weights": [400, 500, 600],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/IBM+Plex+Sans+KR",
+      "fallbackStack": "\"IBM Plex Sans KR\", \"Apple SD Gothic Neo\", sans-serif",
+      "scripts": ["korean", "latin", "latin-ext"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.1875rem", "xl": "1.4375rem", "2xl": "1.75rem", "3xl": "2.125rem", "4xl": "2.625rem" }
+    },
+    "lineHeights": { "tight": 1.24, "normal": 1.66, "relaxed": 1.84 },
+    "letterSpacing": { "heading": "-0.015em", "body": "0em", "eyebrow": "0.06em" }
   }
 ]

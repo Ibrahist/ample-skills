@@ -8,7 +8,10 @@ const NON_LATIN_SCRIPTS = new Set([
   'hebrew',
   'devanagari',
   'thai',
-  'cjk'
+  'japanese',
+  'chinese-simplified',
+  'chinese-traditional',
+  'korean'
 ]);
 
 function isScriptSpecificPairing(pairing: {
