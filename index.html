@@ -8,6 +8,8 @@
     name="description"
     content="An open-source collection of four self-contained Agent Skills that help front-end developers build websites that look deliberately designed, not AI-generated. Offline, zero telemetry, WCAG 2.2 AA."
   />
+  <meta name="theme-color" content="#0C0C0D" />
+  <link rel="icon" type="image/svg+xml" href="docs/assets/favicon.svg" />
   <style>
     /* =========================================================================
        Self-Hosted Inter Variable & JetBrains Mono Variable (OFL-1.1, offline)
@@ -356,13 +358,30 @@
     .brand-link {
       display: inline-flex;
       align-items: center;
+      gap: 0.6rem;
       text-decoration: none;
+      color: var(--ink);
       flex: none;
     }
 
-    .brand-logo {
-      height: 30px;
-      width: auto;
+    .brand-link:hover {
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: block;
+      flex: none;
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-sans);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--ink);
     }
 
     .site-nav {
@@ -1427,10 +1446,21 @@
       align-items: start;
     }
 
-    .footer-logo {
-      height: 30px;
-      width: auto;
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
       margin-bottom: 1rem;
+      color: var(--dark-ink);
+      text-decoration: none;
+    }
+
+    .footer-brand:hover {
+      color: var(--dark-ink);
+    }
+
+    .footer-brand .brand-wordmark {
+      color: var(--dark-ink);
     }
 
     .footer-desc {
@@ -1549,8 +1579,13 @@
         gap: 0.75rem;
       }
 
-      .brand-logo {
-        height: 25px;
+      .brand-mark {
+        width: 24px;
+        height: 24px;
+      }
+
+      .brand-wordmark {
+        font-size: 1.05rem;
       }
 
       .header-github-btn {
@@ -1792,13 +1827,13 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand-link" href="#top" aria-label="ample-skills home">
-        <img
-          class="brand-logo"
-          src="docs/assets/ample-skills-c-logo.svg"
-          alt="ample-skills"
-          width="172"
-          height="30"
-        />
+        <svg class="brand-mark" viewBox="0 0 200 200" aria-hidden="true">
+          <path d="M24 92V24L92 92Z" fill="#FF5500"/>
+          <rect x="108" y="24" width="68" height="68" fill="#0C0C0D"/>
+          <circle cx="58" cy="142" r="24" fill="none" stroke="#0C0C0D" stroke-width="20"/>
+          <path d="M108 108A68 68 0 0 1 176 176H108Z" fill="#0C0C0D"/>
+        </svg>
+        <span class="brand-wordmark">ample-skills</span>
       </a>
 
       <nav class="site-nav" aria-label="Primary navigation">
@@ -2933,13 +2968,15 @@ node .agents/skills/ample-refine/scripts/verify-refine.mjs \
     <div class="container">
       <div class="footer-grid">
         <div>
-          <img
-            class="footer-logo"
-            src="docs/assets/ample-skills-c-logo-dark.svg"
-            alt="ample-skills"
-            width="172"
-            height="30"
-          />
+          <a class="footer-brand" href="#top" aria-label="ample-skills top">
+            <svg class="brand-mark" viewBox="0 0 200 200" aria-hidden="true">
+              <path d="M24 92V24L92 92Z" fill="#FF6B2B"/>
+              <rect x="108" y="24" width="68" height="68" fill="#FFFFFF"/>
+              <circle cx="58" cy="142" r="24" fill="none" stroke="#FFFFFF" stroke-width="20"/>
+              <path d="M108 108A68 68 0 0 1 176 176H108Z" fill="#FFFFFF"/>
+            </svg>
+            <span class="brand-wordmark">ample-skills</span>
+          </a>
           <p class="footer-desc">
             Open-source Agent Skills for deliberate front-end design. Built with TypeScript,
             Zod, Vitest, OKLCH contrast checks, and self-hosted Inter Variable.

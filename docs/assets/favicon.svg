@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="ample-skills">
+  <style>
+    .accent { fill: #FF5500; }
+    .ink-fill { fill: #0C0C0D; }
+    .ink-stroke { stroke: #0C0C0D; }
+    @media (prefers-color-scheme: dark) {
+      .accent { fill: #FF6B2B; }
+      .ink-fill { fill: #FFFFFF; }
+      .ink-stroke { stroke: #FFFFFF; }
+    }
+  </style>
+  <path class="accent" d="M24 92V24L92 92Z"/>
+  <rect class="ink-fill" x="108" y="24" width="68" height="68"/>
+  <circle class="ink-stroke" cx="58" cy="142" r="24" fill="none" stroke-width="20"/>
+  <path class="ink-fill" d="M108 108A68 68 0 0 1 176 176H108Z"/>
+</svg>
