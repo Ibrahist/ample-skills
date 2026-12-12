@@ -51,5 +51,23 @@ describe('README completeness and honesty (Item 13)', () => {
     expect(text).toMatch(/## Tested Agents/i);
     expect(text).not.toMatch(/-\s+\*\*Claude Code\*\*:/);
     expect(text).not.toMatch(/-\s+\*\*Codex\s*\/\s*Cursor/);
+    // Must not list non-agents (Node CLI or skills-ref) as "Tested Agents"
+    const testedSection = text.split(/## Tested Agents/i)[1]?.split(/\n## /)[0] ?? '';
+    expect(testedSection).not.toMatch(/-\s+\*\*Standalone Node\.js/);
+    expect(testedSection).not.toMatch(/-\s+\*\*Agent Skills `skills-ref/);
+  });
+
+  it('keeps README sample output, non-Latin troubleshooting, and CJK script docs accurate (Item 8)', () => {
+    const text = readme();
+    // Sample output for English+German fintech must not propose a Hebrew font
+    expect(text).not.toContain('secular-plex-hebrew');
+    // Must not claim CJK means Japanese only
+    expect(text).not.toContain('CJK (Japanese)');
+    expect(text).toContain('Simplified Chinese');
+    expect(text).toContain('Traditional Chinese');
+    expect(text).toContain('Korean');
+    // Troubleshooting must cover non-Latin font subsets & CJK Fontsource packages
+    const troubleSection = text.split(/## Troubleshooting/i)[1]?.split(/\n## /)[0] ?? '';
+    expect(troubleSection).toMatch(/non-Latin|unicode-range|CJK/i);
   });
 });

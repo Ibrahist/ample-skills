@@ -39,7 +39,7 @@ Built for developers working without a designer—or with only a partial brand k
 | Skill | Purpose | Key Guarantees |
 | --- | --- | --- |
 | [`ample-direction`](skills/ample-direction/SKILL.md) | Set visual direction **before any UI code** | Asks at most 4 questions; proposes 3 clearly different directions with one-line reasons tied to product & audience |
-| [`ample-system`](skills/ample-system/SKILL.md) | Turn a direction into accessible design tokens | 32 OKLCH light/dark palettes (100% WCAG 2.2 AA), 42 open-licensed font pairings with script checks, 4-variant 6-state buttons, 1 icon set per project, spacing/radius/shadow/motion scales, self-hosted `@font-face` + licenses by default (opt-in CDN) |
+| [`ample-system`](skills/ample-system/SKILL.md) | Turn a direction into accessible design tokens | 32 OKLCH light/dark palettes (100% WCAG 2.2 AA), 51 open-licensed font pairings with script checks, 4-variant 6-state buttons, 1 icon set per project, spacing/radius/shadow/motion scales, self-hosted per-subset `@font-face` + licenses by default (opt-in CDN) |
 | [`ample-audit`](skills/ample-audit/SKILL.md) | Scan existing codebases for generic AI clichés | 10 deterministic rules with exact file, line, severity, rationale, fix, and `ample-ignore` comment support |
 | [`ample-refine`](skills/ample-refine/SKILL.md) | Apply approved audit fixes safely | Small diffs verified offline per file for links, JSX props, forms, IDs, buttons, event handlers, and landmarks |
 
@@ -70,13 +70,14 @@ Palette: `tokyo-vermilion` · Fonts: `Space Grotesk` + `IBM Plex Sans` + `JetBra
 
 ## Tested Agents
 
-`ample-skills` follows the vendor-neutral [Agent Skills specification](https://agentskills.io/specification). The environments below have been directly tested:
+`ample-skills` follows the vendor-neutral [Agent Skills specification](https://agentskills.io/specification).
 
-- **Antigravity** (skill discovery, YAML frontmatter validation, and bundled script execution)
-- **Standalone Node.js >= 20 CLI** (every skill folder copied alone into an empty directory with no `package.json` or `node_modules` — verified by [`tests/standalone-skills.test.ts`](tests/standalone-skills.test.ts))
-- **Agent Skills `skills-ref validate`** (validated in [GitHub Actions CI](.github/workflows/ci.yml))
+No external coding agent runtime has been formally recorded in an end-to-end install-and-invoke matrix yet. Pull requests adding verified agent test runs (agent name, exact version, and test date) are welcome.
 
-Other Agent Skills-compatible agents should work with `skills/ample-*`, but have not been directly tested yet—pull requests reporting verified compatibility are welcome.
+Non-agent verification currently automated on every commit (last run 2026-12-12):
+- Standalone bundled skill scripts executed in empty project directories on Node.js 26.14.0 (local) and Node.js 22 LTS (CI) via [`tests/standalone-skills.test.ts`](tests/standalone-skills.test.ts)
+- Agent Skills specification schema checks via `skills-ref validate` in [GitHub Actions CI](.github/workflows/ci.yml)
+- Self-hosted non-Latin `@font-face` rendering verified in headless Chrome across all 12 script groups (`ar`, `he`, `hi`, `th`, `ja`, `zh`, `zh-Hant`, `ko`, `ru`, `el`, `vi`, `de`)
 
 ## Installation, Updating, and Removal
 
@@ -165,9 +166,9 @@ Direction B: Mahogany Counsel — Editorial & Tactile
   Tokens:  palette=mahogany-counsel | font=spectral-plex (OFL-1.1) | button=editorial-hairline | icon=lucide | scale=editorial-airy
 
 Direction C: Obsidian & Brass — Expressive & Distinct
-  Reason:  [Suggestion] Pairs Obsidian & Brass (neutral) with Secular One + IBM Plex Sans Hebrew to give Meridian Ledger a expressive & distinct presence built for European finance controllers.
+  Reason:  [Suggestion] Pairs Obsidian & Brass (neutral) with Sora + Inter + Fira Code to give Meridian Ledger a expressive & distinct presence built for European finance controllers.
   Layout:  High-contrast graphic grid with bold scale shifts and decisive focal anchors
-  Tokens:  palette=obsidian-brass | font=secular-plex-hebrew (OFL-1.1) | button=tactile-hardware | icon=remixicon | scale=architectural-sharp
+  Tokens:  palette=obsidian-brass | font=sora-inter-fira (OFL-1.1) | button=tactile-hardware | icon=remixicon | scale=architectural-sharp
 ```
 
 ### Step 2: Generate Verified Design Tokens (`ample-system`)
@@ -274,7 +275,7 @@ All scripts resolve relative paths against your current working directory (inclu
 | `--audience <desc>` | Primary audience description | `its primary users` |
 | `--industry <tag>` | Validated industry tag (`saas`, `developer-tools`, `fintech`, `ecommerce`, `restaurant`, `hospitality`, `portfolio`, `agency`, `editorial`, `healthcare`, `education`, `climate`, `hardware`, `nonprofit`, `architecture`, `music`, `legal`, `craft`, `media`, `civic`) | `saas` |
 | `--tone <t1,t2>` | Comma-separated validated tone tags (`precise`, `warm`, `editorial`, `playful`, `minimal`, `brutalist`, `luxurious`, `technical`, `organic`, `bold`, `calm`, `utilitarian`, `crafted`, `authoritative`, `friendly`, `avant-garde`) | `precise` |
-| `--languages <l1,l2>` | Comma-separated ISO-639-1 codes (`en`, `es`, `fr`, `de`, `it`, `pt`, `nl`, `sv`, `pl`, `cs`, `tr`, `sw`, `vi`, `ru`, `uk`, `bg`, `sr`, `el`, `ar`, `fa`, `he`, `hi`, `mr`, `ne`, `ja`, `zh`, `ko`, `th`) | `en` |
+| `--languages <l1,l2>` | Comma-separated ISO-639-1 / BCP-47 codes (`en`, `es`, `fr`, `de`, `it`, `pt`, `nl`, `sv`, `pl`, `cs`, `tr`, `sw`, `vi`, `ru`, `uk`, `bg`, `sr`, `el`, `ar`, `fa`, `he`, `hi`, `mr`, `ne`, `ja`, `zh`, `zh-hans`, `zh-cn`, `zh-sg`, `zh-hant`, `zh-tw`, `zh-hk`, `zh-mo`, `ko`, `th`) | `en` |
 | `--exclude-palettes <id1,id2>` | Palette IDs to exclude so defaults aren't repeated | none |
 | `--exclude-fonts <id1,id2>` | Font pairing IDs to exclude | none |
 | `--json` | Emit machine-readable JSON | off |
@@ -329,7 +330,7 @@ Audits all 32 catalog palettes across both light and dark modes (1,408 color pai
 
 1. **A designer's choices always win.** Existing brand colors, fonts, logos, and mockups stay intact; skills fill only the gaps and label every proposal `[Suggestion]`.
 2. **Every recommendation ties back to product and audience.** No generic advice disconnected from real users.
-3. **Never replace one default with another.** Catalogs ship with 32 OKLCH palettes and 42 open-licensed font pairings tagged by industry, tone, and Unicode scripts, with exclusion flags to prevent repeating favorites.
+3. **Never replace one default with another.** Catalogs ship with 32 OKLCH palettes and 51 open-licensed font pairings tagged by industry, tone, and Unicode scripts, with seeded non-alphabetical tie-breaking and exclusion flags to prevent repeating favorites.
 4. **Intentional exceptions are supported.** Use `ample-ignore-next-line`, `ample-ignore-file`, or `.ampleignore.json` whenever the brief explicitly calls for a flagged motif.
 5. **Accessibility and performance outrank style.** Every catalog palette passes WCAG 2.2 AA across 44 light/dark pairs, every scale includes a `prefers-reduced-motion` guard, and self-hosted fonts are the default.
 
@@ -337,7 +338,8 @@ Audits all 32 catalog palettes across both light and dark modes (1,408 color pai
 
 - **`--brand-primary` failed with a WCAG 2.2 AA contrast violation and wrote no files:** Your exact brand color was not altered. Read the suggested accessible companion shade (`oklch(...)` / `#xxxxxx`) printed in the error, use it for light or dark interactive controls, or re-run with `--force` if you intend to use the brand color only as a decorative accent.
 - **`Unknown language code(s)` error:** Use ISO-639-1 codes supported by the font catalog (listed in the error message). If your site uses a script not yet covered by `data/fonts.json`, supply your own verified typeface via `--brand-heading-font` / `--brand-body-font` or open a catalog PR.
-- **Self-hosted `.woff2` fonts aren't showing up in the browser:** `generate-system.mjs` writes `@font-face` rules and `fonts/FONT_LICENSES.txt` offline without downloading binaries from the internet. Install the listed `@fontsource` / `@fontsource-variable` packages or copy the `.woff2` files listed in `fonts/FONT_LICENSES.txt` into `./fonts/`.
+- **Self-hosted `.woff2` fonts (including non-Latin & CJK subsets) aren't showing up in the browser:** `generate-system.mjs` emits per-subset `@font-face` rules with exact `unicode-range` values (`-arabic-`, `-hebrew-`, `-devanagari-`, `-thai-`, `-cyrillic-`, `-greek-`, `-vietnamese-`, `-latin-ext-`, `-japanese-`, `-chinese-simplified-`, `-chinese-traditional-`, `-korean-`) and lists every expected `.woff2` file and Fontsource package in `fonts/FONT_LICENSES.txt` without downloading binaries during generation. Install the listed `@fontsource` / `@fontsource-variable` packages and copy the listed subset files from `node_modules/<pkg>/files/` into `./fonts/`. For CJK sites (`ja`, `zh`, `zh-Hant`, `ko`) using a bundler (Vite, Next.js, Webpack), you can alternatively import `@fontsource/<slug>` directly to take advantage of Fontsource's ~120 unicode-range sliced chunks for smaller incremental downloads.
+- **Mistyped `ample-ignore` rule ID warning:** If `ample-audit` prints `[WARN] ... Unknown ignore rule ID "..."`, nothing was suppressed for that token—fix the kebab-case rule ID (e.g. `vague-hero-copy`, not `vague_hero_copy`) or leave the directive blank (`<!-- ample-ignore-next-line -->`) only if you intentionally want to suppress all rules on that line.
 - **`pnpm run check:bundles` fails in CI:** You edited `src/` or `data/` without updating the bundled self-contained skills. Run `pnpm run bundle:skills` and commit the updated files in `skills/ample-*/`.
 
 ## FAQ
@@ -350,8 +352,8 @@ Audits all 32 catalog palettes across both light and dark modes (1,408 color pai
 ## Known Limitations
 
 - **Static analysis bounds in `ample-audit`:** Rule detection operates on static source files (`.html`, `.htm`, `.jsx`, `.tsx`, `.vue`, `.svelte`, `.astro`, `.css`, `.scss`, `.mdx`). Dynamically constructed Tailwind class names (e.g. `from-${color}-600`), runtime CSS-in-JS styles, or cards abstracted behind custom wrapper components without grid classes may not be caught.
-- **Static parity bounds in `ample-refine`:** `verify-refine.mjs` checks per-file interactive element counts (`<a>`, `<button>`, `<form>`, `<input>`, `<select>`, `<textarea>`, `<h1>`), links (including JSX `href={...}`), form actions, input names, IDs, event handler counts, and page landmarks. It cannot verify JavaScript runtime behavior inside handlers, CSS visibility regressions, or responsive visual layout—always run your own unit/E2E tests and inspect pages in a browser.
-- **Script coverage bounds in `data/fonts.json`:** The 42 curated pairings cover Latin, Latin-Ext, Cyrillic, Greek, Vietnamese, Arabic, Hebrew, Devanagari, CJK (Japanese), and Thai. Scripts outside that set (such as Ethiopic/Amharic or Bengali) currently require designer-supplied fonts (`--brand-heading-font` / `--brand-body-font`) until catalog pairings are contributed.
+- **Static parity bounds in `ample-refine`:** `verify-refine.mjs` checks per-file interactive element counts (`<a>`, `<button>`, `<form>`, `<input>`, `<select>`, `<textarea>`, `<h1>`), links (including JSX `href={...}`), form actions, input names, IDs, behavioral attributes (`type`, `required`, `disabled`, `method`, `for`/`htmlFor`, `target`), event handler names + values (`onClick={save}`), and page landmarks. It cannot verify JavaScript runtime logic inside handler implementations, CSS visibility regressions, or responsive visual layout—always run your own unit/E2E tests and inspect pages in a browser.
+- **Script coverage bounds in `data/fonts.json`:** The 51 curated pairings cover Latin, Latin-Ext, Cyrillic, Greek, Vietnamese, Arabic, Hebrew, Devanagari, Japanese (`ja`), Simplified Chinese (`zh`, `zh-Hans`, `zh-CN`), Traditional Chinese (`zh-Hant`, `zh-TW`, `zh-HK`), Korean (`ko`), and Thai (`th`), with at least 3 distinct pairings per script. Scripts outside that set (such as Ethiopic/Amharic or Bengali) are rejected with an explicit error and require designer-supplied fonts (`--brand-heading-font` / `--brand-body-font`) until catalog pairings are contributed.
 - **Mixed-script combinations:** Requesting a combination of unrelated scripts that no single font pairing covers (e.g. `--languages ar,ja,th`) intentionally fails with an error rather than recommending an incompatible font; use language-specific `:lang(...)` font stacks for such sites.
 
 ## Repository Structure
@@ -363,7 +365,7 @@ ample-skills/
 │   ├── ample-system/      # Self-contained skill (SKILL.md + bundled scripts + data assets)
 │   ├── ample-audit/       # Self-contained skill (SKILL.md + bundled script + data assets)
 │   └── ample-refine/      # Self-contained skill (SKILL.md + bundled script + data assets)
-├── data/                  # Source Zod-validated JSON catalogs (32 palettes, 42 fonts, buttons, icons, scales, 10 rules)
+├── data/                  # Source Zod-validated JSON catalogs (32 palettes, 51 fonts, buttons, icons, scales, 10 rules)
 ├── src/                   # TypeScript schemas, contrast engine, scanner, markup parser, exporters, CLIs
 ├── tests/                 # Vitest suites, rule fixtures, standalone skill tests, and E2E sample verification
 ├── examples/              # SaaS, restaurant, and portfolio before/after sites with self-hosted fonts
