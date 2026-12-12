@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaito Takahashi — Industrial Hardware &amp; Firmware</title>
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav-bar container" aria-label="Primary">
+      <a class="brand mono" href="#top">KAITO TAKAHASHI // KYOTO</a>
+      <div class="nav-links">
+        <a href="#work">01 / Index</a>
+        <a href="#about">02 / Practice</a>
+        <a class="btn btn-primary btn-sm" href="#contact">Commission</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="hero-main text-left">
+        <p class="eyebrow mono">INDUSTRIAL DESIGN &middot; EMBEDDED RUST &middot; PCB LAYOUT</p>
+        <h1>Physical instruments engineered for ten-year field service.</h1>
+        <p class="lead">
+          Independent hardware designer building CNC-milled enclosures, low-power STM32 firmware, and tactile control interfaces for audio labs and environmental fieldwork.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-md" href="#contact">
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            Send Project Brief
+          </a>
+          <a class="btn btn-secondary btn-md" href="#work">Inspect Hardware Index</a>
+        </div>
+      </div>
+
+      <aside class="spec-plate mono text-left" aria-label="Workshop availability">
+        <div class="plate-row"><span>LOCATION</span><strong>KYOTO, JP (UTC+9)</strong></div>
+        <div class="plate-row"><span>NEXT WINDOW</span><strong>Q1 2027</strong></div>
+        <div class="plate-row"><span>CAD / EDA</span><strong>FREECAD &middot; KICAD 8</strong></div>
+        <div class="plate-row"><span>FIRMWARE</span><strong>RUST / EMBASSY</strong></div>
+      </aside>
+    </section>
+
+    <section id="work" class="index-section">
+      <div class="index-header text-left">
+        <p class="eyebrow mono">01 / SELECTED HARDWARE (2023&ndash;2026)</p>
+        <h2>Production &amp; prototype index</h2>
+      </div>
+
+      <ol class="project-index">
+        <li class="project-row">
+          <span class="index-num mono">01</span>
+          <div class="project-title text-left">
+            <h3>KT-04 Field Synthesizer</h3>
+            <p>Pocket 4-voice FM instrument machined from bead-blasted 6061 aluminum with tactile Kailh Choc switches.</p>
+          </div>
+          <div class="project-meta mono text-left">
+            <div>STM32H7 &middot; 24-bit DAC</div>
+            <div>118 &times; 64 &times; 14 mm</div>
+          </div>
+        </li>
+
+        <li class="project-row">
+          <span class="index-num mono">02</span>
+          <div class="project-title text-left">
+            <h3>Sora E-Ink Studio Timer</h3>
+            <p>Distraction-free darkroom and workshop interval timer with rotary detent ring and 14-month coin-cell runtime.</p>
+          </div>
+          <div class="project-meta mono text-left">
+            <div>nRF52840 &middot; 2.13" EPD</div>
+            <div>82 &times; 82 &times; 19 mm</div>
+          </div>
+        </li>
+
+        <li class="project-row">
+          <span class="index-num mono">03</span>
+          <div class="project-title text-left">
+            <h3>Kawa-2 LoRa Hydro Node</h3>
+            <p>IP67 solar river-level sensor deployed across 14 mountain watersheds with open KiCad schematics.</p>
+          </div>
+          <div class="project-meta mono text-left">
+            <div>SX1262 &middot; 920 MHz</div>
+            <div>IP67 &middot; -20&deg;C to 60&deg;C</div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="about" class="practice-section text-left">
+      <p class="eyebrow mono">02 / PRACTICE</p>
+      <p class="practice-copy">
+        Every commission ships with complete manufacturing files: STEP assemblies, DFM tolerance drawings, KiCad Gerber packages, and reproducible Rust firmware builds tested on real hardware rigs.
+      </p>
+    </section>
+
+    <section id="contact" class="contact-section">
+      <div class="text-left">
+        <p class="eyebrow mono">03 / INQUIRY</p>
+        <h2>Discuss a hardware build</h2>
+        <p class="contact-note">Share your timeline and target unit volume. I reply within two working days.</p>
+      </div>
+      <form class="contact-form" action="/api/inquiry" method="post">
+        <label class="sr-only" for="sender-email">Email address</label>
+        <input id="sender-email" class="form-input" type="email" name="sender_email" placeholder="engineer@lab.org" required />
+        <button class="btn btn-primary btn-md" type="submit">Send Brief</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer container mono">
+    <span>KT STUDIO &middot; HARDWARE &amp; FIRMWARE</span>
+    <div class="footer-links">
+      <a href="https://github.com/example">GitHub</a>
+      <a href="/colophon">Colophon</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Osteria Sorella — Roman Kitchen &amp; Wood Oven, Lisbon</title>
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav-bar container" aria-label="Primary">
+      <a class="brand" href="#top">Osteria Sorella</a>
+      <div class="nav-meta">Rua da Escola Polit&eacute;cnica 84 &middot; Tue&ndash;Sun 18:30&ndash;23:00</div>
+      <div class="nav-links">
+        <a href="#menu">Evening Menu</a>
+        <a href="#story">Kitchen Notes</a>
+        <a class="btn btn-primary btn-sm" href="#reserve">Reserve</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="hero-editorial text-left">
+        <p class="eyebrow">ROMAN TRATTORIA &middot; PR&Iacute;NCIPE REAL</p>
+        <h1>Hand-rolled tajarin, olive-wood hearth, and natural Lazio wines.</h1>
+        <p class="lead">
+          A thirty-eight-seat neighborhood dining room cooking seasonal Roman plates over holm-oak embers. Pasta is extruded every morning from stone-milled Senatore Cappelli wheat.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-md" href="#reserve">Book Evening Table</a>
+          <a class="btn btn-secondary btn-md" href="#menu">Read Tonight's Carte</a>
+        </div>
+      </div>
+
+      <aside class="service-card text-left" aria-label="Tonight's hearth status">
+        <p class="eyebrow">TONIGHT'S HEARTH</p>
+        <dl class="service-list">
+          <div>
+            <dt>Dough fermentation</dt>
+            <dd>48-hour cold proof</dd>
+          </div>
+          <div>
+            <dt>Catch from Set&uacute;bal</dt>
+            <dd>Line-caught sea bream</dd>
+          </div>
+          <div>
+            <dt>By the glass</dt>
+            <dd>Cesane di Affile 2022 &middot; &euro;9</dd>
+          </div>
+          <div>
+            <dt>Walk-in counter</dt>
+            <dd>8 seats held nightly at 18:30</dd>
+          </div>
+        </dl>
+      </aside>
+    </section>
+
+    <section id="menu" class="menu-section">
+      <div class="menu-header text-left">
+        <p class="eyebrow">AUTUMN CARTE &middot; SERVED 18:30&ndash;22:30</p>
+        <h2>From the pasta bench &amp; oak oven</h2>
+      </div>
+
+      <div class="menu-columns">
+        <div class="menu-group text-left">
+          <h3>Primi &amp; Pasta Fresca</h3>
+          <ul class="dish-list">
+            <li>
+              <div class="dish-row"><strong>Tonnarelli Cacio e Pepe</strong><span>&euro;16</span></div>
+              <p>24-month Pecorino Romano DOP, toasted Sarawak black pepper.</p>
+            </li>
+            <li>
+              <div class="dish-row"><strong>Tajarin al Rag&ugrave; Bianco</strong><span>&euro;19</span></div>
+              <p>40-yolk egg ribbons, slow-braised pork shoulder, rosemary, lemon peel.</p>
+            </li>
+            <li>
+              <div class="dish-row"><strong>Mezzi Rigatoni alla Gricia</strong><span>&euro;17</span></div>
+              <p>Cured Amatrice guanciale, Pecorino, crisp black pepper.</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="menu-group text-left">
+          <h3>Forno a Legna &amp; Contorni</h3>
+          <ul class="dish-list">
+            <li>
+              <div class="dish-row"><strong>Carciofi alla Brace</strong><span>&euro;13</span></div>
+              <p>Charred globe artichokes, mint oil, sea salt flakes.</p>
+            </li>
+            <li>
+              <div class="dish-row"><strong>Orata al Forno</strong><span>&euro;26</span></div>
+              <p>Whole roasted Set&uacute;bal bream, Taggiasca olives, roasted fennel.</p>
+            </li>
+            <li>
+              <div class="dish-row"><strong>Puntarelle &amp; Anchovy</strong><span>&euro;10</span></div>
+              <p>Crisp chicory shoots tossed in garlic-anchovy emulsion.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="story" class="story-band text-left">
+      <p class="eyebrow">PROVENANCE</p>
+      <p class="story-copy">
+        Olive oil arrives each November from Frantoio Cioccolini in Tuscia; cheeses are cut to order from small Lazio dairies; every bottle on our 45-label list is farmed organically.
+      </p>
+    </section>
+
+    <section id="reserve" class="reserve-section">
+      <div class="reserve-intro text-left">
+        <p class="eyebrow">RESERVATIONS</p>
+        <h2>Reserve a table</h2>
+        <p>For parties of 7 or more, call +351 21 555 0148 after 15:00.</p>
+      </div>
+
+      <form class="reserve-form" action="/api/reservations" method="post">
+        <div class="field">
+          <label for="guest-name">Guest name</label>
+          <input id="guest-name" class="form-input" type="text" name="guest_name" placeholder="Sofia Mendes" required />
+        </div>
+        <div class="field">
+          <label for="booking-date">Evening date</label>
+          <input id="booking-date" class="form-input" type="date" name="booking_date" required />
+        </div>
+        <button class="btn btn-primary btn-md" type="submit">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Confirm Table
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <span>Osteria Sorella &middot; Lisbon</span>
+    <div class="footer-links">
+      <a href="/hours">Hours &amp; Location</a>
+      <a href="/allergens">Allergens</a>
+    </div>
+  </footer>
+</body>
+</html>

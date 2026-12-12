@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian Ledger — Multi-Currency Treasury Reconciliation</title>
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav-bar container" aria-label="Primary">
+      <a class="brand" href="#top">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="20" x2="9" y2="10"/></svg>
+        Meridian Ledger
+      </a>
+      <div class="nav-links">
+        <a href="#features">Capabilities</a>
+        <a href="#pricing">Pricing</a>
+        <a class="btn btn-primary btn-sm" href="#demo">Book Demo</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero container">
+      <div class="hero-copy-col text-left">
+        <p class="eyebrow">EUR &middot; GBP &middot; USD DOUBLE-ENTRY TREASURY</p>
+        <h1>Reconcile multi-currency ledgers before the 5th business day.</h1>
+        <p class="lead">
+          Meridian ingests ISO 20022 bank statements, matches FX settlement legs automatically, and produces auditor-ready journal exports for European finance controllers.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-md" href="#demo">
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            Request Sandbox
+          </a>
+          <a class="btn btn-secondary btn-md" href="#features">Inspect Ledger Specs</a>
+        </div>
+      </div>
+
+      <aside class="ledger-preview" aria-label="Sample reconciliation ledger">
+        <div class="ledger-head">
+          <span>Close Run &middot; November 2026</span>
+          <span class="status-tag">Matched 148 / 150</span>
+        </div>
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>Entity</th>
+              <th>Currency</th>
+              <th class="num">Settlement</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Meridian GmbH</td>
+              <td class="mono">EUR</td>
+              <td class="mono num">412,890.00</td>
+              <td><span class="badge-ok">Cleared</span></td>
+            </tr>
+            <tr>
+              <td>Meridian UK Ltd</td>
+              <td class="mono">GBP</td>
+              <td class="mono num">189,420.50</td>
+              <td><span class="badge-ok">Cleared</span></td>
+            </tr>
+            <tr>
+              <td>Meridian US Inc</td>
+              <td class="mono">USD</td>
+              <td class="mono num">94,115.20</td>
+              <td><span class="badge-warn">FX Variance 12.40</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </aside>
+    </section>
+
+    <section id="features" class="section container">
+      <div class="section-grid">
+        <article class="lead-feature text-left">
+          <p class="eyebrow">CORE ENGINE</p>
+          <h2>Deterministic matching with zero spreadsheet macros.</h2>
+          <p>
+            Import camt.053 XML files from 40+ European banks or connect via read-only API keys. Every FX gain/loss entry links directly to the source bank statement line and ECB daily reference rate.
+          </p>
+          <ul class="spec-list">
+            <li>ISO 20022 camt.053 &amp; MT940 native parsers</li>
+            <li>Immutable SHA-256 hash chain on every closed period</li>
+            <li>One-click DATEV, Xero, and NetSuite CSV journals</li>
+          </ul>
+        </article>
+
+        <div class="supporting-specs text-left">
+          <div class="spec-block">
+            <div class="spec-title">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+              <h3>Granular CPA Permissions</h3>
+            </div>
+            <p>Assign read-only auditor seats with zero payout rights and full export logs.</p>
+          </div>
+          <div class="spec-block">
+            <div class="spec-title">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              <h3>Sub-Ledger Variance Trace</h3>
+            </div>
+            <p>Flag fee deductions and rate drifts above 0.15% before finalizing month-end close.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section container">
+      <div class="pricing-band">
+        <div class="text-left">
+          <p class="eyebrow">TRANSPARENT PRICING</p>
+          <h2>$49 per legal entity, flat.</h2>
+          <p>Unlimited bank connections, unlimited external CPA seats, and full API access included.</p>
+        </div>
+        <div class="pricing-facts mono">
+          <div>SOC 2 Type II &middot; EU Frankfurt Hosting</div>
+          <div>No per-seat markup &middot; Cancel anytime</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="section container">
+      <div class="demo-panel text-left">
+        <div>
+          <h2>Inspect a live sandbox with sample EUR/GBP statements</h2>
+          <p>We provision a clean test ledger with synthetic camt.053 feeds in under two minutes.</p>
+        </div>
+        <form class="demo-form" action="/api/demo" method="post">
+          <label class="sr-only" for="work-email">Work email</label>
+          <input id="work-email" class="form-input" type="email" name="work_email" placeholder="controller@company.eu" required />
+          <button class="btn btn-primary btn-md" type="submit">Request Access</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <span>&copy; 2026 Meridian Ledger GmbH</span>
+    <div class="footer-links">
+      <a href="/security">Security</a>
+      <a href="/privacy">Privacy</a>
+    </div>
+  </footer>
+</body>
+</html>

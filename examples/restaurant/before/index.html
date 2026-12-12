@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Osteria Sorella — Next-Generation Dining Experience</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header text-center">
+    <nav class="nav-bar">
+      <a class="brand" href="#top">🍕 Osteria Sorella</a>
+      <div class="nav-links">
+        <a href="#menu">Menu</a>
+        <a href="#story">Story</a>
+        <a href="#reserve">Reserve</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero text-center">
+      <span class="pill">✨ Award-Winning Dining</span>
+      <h1 class="gradient-title">Elevate Your Dining Experience With a Seamless Culinary Journey</h1>
+      <p class="hero-copy text-center">
+        Unlock the power of authentic Italian flavor reimagined for a next-generation experience.
+      </p>
+      <div class="cta-row">
+        <a class="btn-glow" href="#reserve">🍷 Book a Table</a>
+        <a class="btn-glass" href="#menu">🍽️ View Menu</a>
+      </div>
+    </section>
+
+    <section id="menu" class="section text-center">
+      <h2 class="text-center">Signature Highlights</h2>
+      <div class="grid grid-cols-3 gap-6">
+        <div class="feature-card p-6 rounded-3xl glass-card">
+          <div class="icon-bubble">🍝</div>
+          <h3>Artisan Pasta</h3>
+          <p>Hand-rolled pasta crafted daily with passion and flair.</p>
+        </div>
+        <div class="feature-card p-6 rounded-3xl glass-card">
+          <div class="icon-bubble">🔥</div>
+          <h3>Wood-Fired Oven</h3>
+          <p>Blistered crusts baked over glowing oak embers.</p>
+        </div>
+        <div class="feature-card p-6 rounded-3xl glass-card">
+          <div class="icon-bubble">🍷</div>
+          <h3>Curated Wine</h3>
+          <p>Small-producer Italian bottles paired to every dish.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="story" class="section text-center">
+      <h2 class="text-center">Trusted by 10,000+ users &middot; 99.99% satisfaction</h2>
+      <blockquote class="testimonial glass-card">
+        "Game-changer for our team! Best dinner in town."
+        <footer>— Alex Rivera, Director at Synergy Labs</footer>
+      </blockquote>
+    </section>
+
+    <section id="reserve" class="section text-center">
+      <h2>Reserve Your Evening</h2>
+      <form class="reserve-form glass-card" action="/api/reservations" method="post">
+        <input class="form-input" type="text" name="guest_name" placeholder="Your name" required />
+        <input class="form-input" type="date" name="booking_date" required />
+        <button class="btn-glow" type="submit">🎉 Confirm Table</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer text-center">
+    <a href="/hours">Hours &amp; Location</a>
+    <a href="/allergens">Allergens</a>
+  </footer>
+</body>
+</html>
