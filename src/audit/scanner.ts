@@ -25,6 +25,7 @@ export interface AuditReport {
   filesScanned: number;
   suppressedCount: number;
   findings: AuditFinding[];
+  warnings: string[];
   summary: {
     high: number;
     medium: number;
@@ -605,12 +606,15 @@ export function scanFile(
   filePath: string,
   rootDir: string,
   configAllowedRules: Set<string> = new Set()
-): { findings: AuditFinding[]; suppressedCount: number } {
+): { findings: AuditFinding[]; suppressedCount: number; warnings: string[] } {
   const content = readFileSync(filePath, 'utf8');
   const lines = content.split(/\r?\n/);
   const ext = extname(filePath).toLowerCase();
-  const directives = parseIgnoreDirectives(content, configAllowedRules);
   const ruleMap = getAuditRuleMap();
+  const knownRuleIds = new Set(ruleMap.keys());
+  const directives = parseIgnoreDirectives(content, configAllowedRules, knownRuleIds);
+  const relFile = relative(rootDir, filePath).replace(/\\/g, '/') || filePath;
+  const warnings = directives.warnings.map((w) => `${relFile}:${w.line}: ${w.message}`);
 
   const rawMatches: RawMatch[] = [
     ...detectPurpleBlueGradient(lines),
@@ -627,7 +631,6 @@ export function scanFile(
 
   const findings: AuditFinding[] = [];
   let suppressedCount = 0;
-  const relFile = relative(rootDir, filePath).replace(/\\/g, '/') || filePath;
 
   for (const match of rawMatches) {
     if (isIgnored(directives, match.ruleId, match.line)) {
@@ -650,7 +653,7 @@ export function scanFile(
   }
 
   findings.sort((a, b) => a.line - b.line || a.ruleId.localeCompare(b.ruleId));
-  return { findings, suppressedCount };
+  return { findings, suppressedCount, warnings };
 }
 
 export function scanTarget(target: string): AuditReport {
@@ -662,11 +665,13 @@ export function scanTarget(target: string): AuditReport {
   const files = collectFiles(absTarget);
 
   const allFindings: AuditFinding[] = [];
+  const allWarnings: string[] = [];
   let suppressedCount = 0;
 
   for (const file of files) {
     const result = scanFile(file, rootDir, configAllowedRules);
     allFindings.push(...result.findings);
+    allWarnings.push(...result.warnings);
     suppressedCount += result.suppressedCount;
   }
 
@@ -682,6 +687,7 @@ export function scanTarget(target: string): AuditReport {
     filesScanned: files.length,
     suppressedCount,
     findings: allFindings,
+    warnings: allWarnings,
     summary
   };
 }

@@ -19,20 +19,20 @@ export interface IgnoreDirectives {
   lineAll: Set<number>;
   lineRules: Map<number, Set<string>>;
   configRules: Set<string>;
+  warnings: Array<{ line: number; token: string; message: string }>;
 }
 
 const DIRECTIVE_REGEX = /ample-ignore(-file|-next-line)?([^\r\n]*)/i;
-const VALID_RULE_ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function parseRuleList(raw?: string): string[] {
-  if (!raw) return [];
-  // Strip trailing HTML/CSS/JSX comment closers before tokenizing rule IDs
+function parseRawTokens(raw?: string): { empty: boolean; tokens: string[] } {
+  if (!raw) return { empty: true, tokens: [] };
   const cleaned = raw.replace(/(?:-->|\*\/\}|\*\/).*$/, '').trim();
-  if (!cleaned) return [];
-  return cleaned
+  if (!cleaned) return { empty: true, tokens: [] };
+  const tokens = cleaned
     .split(/[\s,]+/)
-    .map((item) => item.trim().toLowerCase())
-    .filter((item) => VALID_RULE_ID_REGEX.test(item));
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+  return { empty: tokens.length === 0, tokens };
 }
 
 export function loadConfigAllowedRules(rootDir: string): Set<string> {
@@ -45,14 +45,16 @@ export function loadConfigAllowedRules(rootDir: string): Set<string> {
 
 export function parseIgnoreDirectives(
   content: string,
-  configRules: Set<string> = new Set()
+  configRules: Set<string> = new Set(),
+  knownRuleIds?: Set<string>
 ): IgnoreDirectives {
   const directives: IgnoreDirectives = {
     fileAll: false,
     fileRules: new Set<string>(),
     lineAll: new Set<number>(),
     lineRules: new Map<number, Set<string>>(),
-    configRules
+    configRules,
+    warnings: []
   };
 
   const lines = content.split(/\r?\n/);
@@ -64,23 +66,46 @@ export function parseIgnoreDirectives(
     if (!match) continue;
 
     const mode = match[1]?.toLowerCase() ?? '';
-    const rules = parseRuleList(match[2]);
+    const { empty, tokens } = parseRawTokens(match[2]);
 
-    if (mode === '-file') {
-      if (rules.length === 0) {
+    // Only a directive with NO rule text at all means "ignore all rules".
+    if (empty) {
+      if (mode === '-file') {
         directives.fileAll = true;
       } else {
-        for (const r of rules) directives.fileRules.add(r);
+        const targetLine = mode === '-next-line' ? lineNum + 1 : lineNum;
+        directives.lineAll.add(targetLine);
       }
+      continue;
+    }
+
+    const validRules: string[] = [];
+    for (const token of tokens) {
+      const normalized = token.toLowerCase();
+      const isKebab = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalized);
+      const isKnown = isKebab && (!knownRuleIds || knownRuleIds.has(normalized));
+      if (isKnown) {
+        validRules.push(normalized);
+      } else {
+        directives.warnings.push({
+          line: lineNum,
+          token,
+          message: `Unknown ignore rule ID "${token}" at line ${lineNum} — nothing suppressed for it.`
+        });
+      }
+    }
+
+    if (validRules.length === 0) {
+      continue;
+    }
+
+    if (mode === '-file') {
+      for (const r of validRules) directives.fileRules.add(r);
     } else {
       const targetLine = mode === '-next-line' ? lineNum + 1 : lineNum;
-      if (rules.length === 0) {
-        directives.lineAll.add(targetLine);
-      } else {
-        const set = directives.lineRules.get(targetLine) ?? new Set<string>();
-        for (const r of rules) set.add(r);
-        directives.lineRules.set(targetLine, set);
-      }
+      const set = directives.lineRules.get(targetLine) ?? new Set<string>();
+      for (const r of validRules) set.add(r);
+      directives.lineRules.set(targetLine, set);
     }
   }
 

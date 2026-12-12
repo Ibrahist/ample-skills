@@ -4068,12 +4068,12 @@ var AmpleIgnoreConfigSchema = external_exports.object({
   ).default([])
 });
 var DIRECTIVE_REGEX = /ample-ignore(-file|-next-line)?([^\r\n]*)/i;
-var VALID_RULE_ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-function parseRuleList(raw) {
-  if (!raw) return [];
+function parseRawTokens(raw) {
+  if (!raw) return { empty: true, tokens: [] };
   const cleaned = raw.replace(/(?:-->|\*\/\}|\*\/).*$/, "").trim();
-  if (!cleaned) return [];
-  return cleaned.split(/[\s,]+/).map((item) => item.trim().toLowerCase()).filter((item) => VALID_RULE_ID_REGEX.test(item));
+  if (!cleaned) return { empty: true, tokens: [] };
+  const tokens = cleaned.split(/[\s,]+/).map((item) => item.trim()).filter((item) => item.length > 0);
+  return { empty: tokens.length === 0, tokens };
 }
 function loadConfigAllowedRules(rootDir) {
   const configPath = join(rootDir, ".ampleignore.json");
@@ -4082,13 +4082,14 @@ function loadConfigAllowedRules(rootDir) {
   const parsed = AmpleIgnoreConfigSchema.parse(JSON.parse(raw));
   return new Set(parsed.allowRules.map((entry) => entry.ruleId.toLowerCase()));
 }
-function parseIgnoreDirectives(content, configRules = /* @__PURE__ */ new Set()) {
+function parseIgnoreDirectives(content, configRules = /* @__PURE__ */ new Set(), knownRuleIds) {
   const directives = {
     fileAll: false,
     fileRules: /* @__PURE__ */ new Set(),
     lineAll: /* @__PURE__ */ new Set(),
     lineRules: /* @__PURE__ */ new Map(),
-    configRules
+    configRules,
+    warnings: []
   };
   const lines = content.split(/\r?\n/);
   for (let idx = 0; idx < lines.length; idx++) {
@@ -4097,22 +4098,41 @@ function parseIgnoreDirectives(content, configRules = /* @__PURE__ */ new Set())
     const match = line.match(DIRECTIVE_REGEX);
     if (!match) continue;
     const mode = match[1]?.toLowerCase() ?? "";
-    const rules = parseRuleList(match[2]);
-    if (mode === "-file") {
-      if (rules.length === 0) {
+    const { empty, tokens } = parseRawTokens(match[2]);
+    if (empty) {
+      if (mode === "-file") {
         directives.fileAll = true;
       } else {
-        for (const r of rules) directives.fileRules.add(r);
+        const targetLine = mode === "-next-line" ? lineNum + 1 : lineNum;
+        directives.lineAll.add(targetLine);
       }
+      continue;
+    }
+    const validRules = [];
+    for (const token of tokens) {
+      const normalized = token.toLowerCase();
+      const isKebab = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalized);
+      const isKnown = isKebab && (!knownRuleIds || knownRuleIds.has(normalized));
+      if (isKnown) {
+        validRules.push(normalized);
+      } else {
+        directives.warnings.push({
+          line: lineNum,
+          token,
+          message: `Unknown ignore rule ID "${token}" at line ${lineNum} \u2014 nothing suppressed for it.`
+        });
+      }
+    }
+    if (validRules.length === 0) {
+      continue;
+    }
+    if (mode === "-file") {
+      for (const r of validRules) directives.fileRules.add(r);
     } else {
       const targetLine = mode === "-next-line" ? lineNum + 1 : lineNum;
-      if (rules.length === 0) {
-        directives.lineAll.add(targetLine);
-      } else {
-        const set = directives.lineRules.get(targetLine) ?? /* @__PURE__ */ new Set();
-        for (const r of rules) set.add(r);
-        directives.lineRules.set(targetLine, set);
-      }
+      const set = directives.lineRules.get(targetLine) ?? /* @__PURE__ */ new Set();
+      for (const r of validRules) set.add(r);
+      directives.lineRules.set(targetLine, set);
     }
   }
   return directives;
@@ -4735,8 +4755,11 @@ function scanFile(filePath, rootDir, configAllowedRules = /* @__PURE__ */ new Se
   const content = readFileSync3(filePath, "utf8");
   const lines = content.split(/\r?\n/);
   const ext = extname(filePath).toLowerCase();
-  const directives = parseIgnoreDirectives(content, configAllowedRules);
   const ruleMap = getAuditRuleMap();
+  const knownRuleIds = new Set(ruleMap.keys());
+  const directives = parseIgnoreDirectives(content, configAllowedRules, knownRuleIds);
+  const relFile = relative(rootDir, filePath).replace(/\\/g, "/") || filePath;
+  const warnings = directives.warnings.map((w) => `${relFile}:${w.line}: ${w.message}`);
   const rawMatches = [
     ...detectPurpleBlueGradient(lines),
     ...detectGradientHeadlineText(lines, ext),
@@ -4751,7 +4774,6 @@ function scanFile(filePath, rootDir, configAllowedRules = /* @__PURE__ */ new Se
   ];
   const findings = [];
   let suppressedCount = 0;
-  const relFile = relative(rootDir, filePath).replace(/\\/g, "/") || filePath;
   for (const match of rawMatches) {
     if (isIgnored(directives, match.ruleId, match.line)) {
       suppressedCount++;
@@ -4772,7 +4794,7 @@ function scanFile(filePath, rootDir, configAllowedRules = /* @__PURE__ */ new Se
     });
   }
   findings.sort((a, b) => a.line - b.line || a.ruleId.localeCompare(b.ruleId));
-  return { findings, suppressedCount };
+  return { findings, suppressedCount, warnings };
 }
 function scanTarget(target) {
   const absTarget = resolve2(target);
@@ -4780,10 +4802,12 @@ function scanTarget(target) {
   const configAllowedRules = loadConfigAllowedRules(rootDir);
   const files = collectFiles(absTarget);
   const allFindings = [];
+  const allWarnings = [];
   let suppressedCount = 0;
   for (const file of files) {
     const result = scanFile(file, rootDir, configAllowedRules);
     allFindings.push(...result.findings);
+    allWarnings.push(...result.warnings);
     suppressedCount += result.suppressedCount;
   }
   const summary = {
@@ -4797,6 +4821,7 @@ function scanTarget(target) {
     filesScanned: files.length,
     suppressedCount,
     findings: allFindings,
+    warnings: allWarnings,
     summary
   };
 }
@@ -4841,6 +4866,12 @@ function formatTextReport(report) {
     `Scanned ${report.filesScanned} file(s) | ${report.summary.total} finding(s) (${report.summary.high} high, ${report.summary.medium} medium, ${report.summary.low} low) | ${report.suppressedCount} suppressed`
   );
   lines.push("");
+  if (report.warnings.length > 0) {
+    for (const warning of report.warnings) {
+      lines.push(`[WARN] ${warning}`);
+    }
+    lines.push("");
+  }
   if (report.findings.length === 0) {
     lines.push("No generic AI-look anti-patterns detected.");
     return lines.join("\n");

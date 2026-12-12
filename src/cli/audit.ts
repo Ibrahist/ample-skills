@@ -25,6 +25,13 @@ function formatTextReport(report: AuditReport): string {
   );
   lines.push('');
 
+  if (report.warnings.length > 0) {
+    for (const warning of report.warnings) {
+      lines.push(`[WARN] ${warning}`);
+    }
+    lines.push('');
+  }
+
   if (report.findings.length === 0) {
     lines.push('No generic AI-look anti-patterns detected.');
     return lines.join('\n');
