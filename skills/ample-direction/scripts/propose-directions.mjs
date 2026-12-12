@@ -4451,12 +4451,25 @@ var LANGUAGE_TO_SCRIPTS = {
   ko: ["cjk"],
   th: ["thai"]
 };
+var SUPPORTED_LANGUAGES = Object.keys(LANGUAGE_TO_SCRIPTS).sort();
 function resolveScriptsForLanguages(languages = ["en"]) {
   const scripts = /* @__PURE__ */ new Set();
+  const unknown = [];
   for (const rawLang of languages) {
-    const code = rawLang.trim().toLowerCase().split(/[-_]/)[0] ?? "en";
-    const mapped = LANGUAGE_TO_SCRIPTS[code] ?? ["latin"];
+    const trimmed = rawLang.trim().toLowerCase();
+    if (!trimmed) continue;
+    const code = trimmed.split(/[-_]/)[0] ?? "";
+    const mapped = LANGUAGE_TO_SCRIPTS[code];
+    if (!mapped) {
+      unknown.push(rawLang.trim());
+      continue;
+    }
     for (const script of mapped) scripts.add(script);
+  }
+  if (unknown.length > 0) {
+    throw new Error(
+      `Unknown language code(s): ${unknown.join(", ")}. Supported ISO-639-1 codes: ${SUPPORTED_LANGUAGES.join(", ")}.`
+    );
   }
   if (scripts.size === 0) scripts.add("latin");
   return [...scripts];
@@ -4510,7 +4523,12 @@ function proposeDirections(brief) {
   const usedTemperatures = /* @__PURE__ */ new Set();
   const usedHeadingCategories = /* @__PURE__ */ new Set();
   const scriptFonts = catalogs.fonts.filter((f) => fontCoversScripts(f, scripts));
-  const fontPool = scriptFonts.length >= 3 ? scriptFonts : catalogs.fonts;
+  if (scriptFonts.length === 0) {
+    throw new Error(
+      `No font pairing in the catalog covers all required scripts [${scripts.join(", ")}] for languages [${(brief.languages ?? ["en"]).join(", ")}].`
+    );
+  }
+  const fontPool = scriptFonts;
   const options = ["A", "B", "C"];
   const proposals = [];
   for (let i = 0; i < 3; i++) {

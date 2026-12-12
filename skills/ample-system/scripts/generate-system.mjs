@@ -4959,12 +4959,25 @@ var LANGUAGE_TO_SCRIPTS = {
   ko: ["cjk"],
   th: ["thai"]
 };
+var SUPPORTED_LANGUAGES = Object.keys(LANGUAGE_TO_SCRIPTS).sort();
 function resolveScriptsForLanguages(languages = ["en"]) {
   const scripts = /* @__PURE__ */ new Set();
+  const unknown = [];
   for (const rawLang of languages) {
-    const code = rawLang.trim().toLowerCase().split(/[-_]/)[0] ?? "en";
-    const mapped = LANGUAGE_TO_SCRIPTS[code] ?? ["latin"];
+    const trimmed = rawLang.trim().toLowerCase();
+    if (!trimmed) continue;
+    const code = trimmed.split(/[-_]/)[0] ?? "";
+    const mapped = LANGUAGE_TO_SCRIPTS[code];
+    if (!mapped) {
+      unknown.push(rawLang.trim());
+      continue;
+    }
     for (const script of mapped) scripts.add(script);
+  }
+  if (unknown.length > 0) {
+    throw new Error(
+      `Unknown language code(s): ${unknown.join(", ")}. Supported ISO-639-1 codes: ${SUPPORTED_LANGUAGES.join(", ")}.`
+    );
   }
   if (scripts.size === 0) scripts.add("latin");
   return [...scripts];
@@ -5038,8 +5051,13 @@ function selectSystemBundle(request) {
     const scriptCompatible = catalogs.fonts.filter(
       (f) => fontCoversScripts(f, requiredScripts)
     );
+    if (scriptCompatible.length === 0) {
+      throw new Error(
+        `No font pairing in the catalog covers all required scripts [${requiredScripts.join(", ")}] for languages [${(request.languages ?? ["en"]).join(", ")}]. Provide a custom font via --brand-heading-font / --brand-body-font or split language-specific font stacks.`
+      );
+    }
     const nonExcluded = scriptCompatible.filter((f) => !excludeFonts.has(f.id));
-    const pool = nonExcluded.length > 0 ? nonExcluded : scriptCompatible.length > 0 ? scriptCompatible : catalogs.fonts;
+    const pool = nonExcluded.length > 0 ? nonExcluded : scriptCompatible;
     const ranked = [...pool].sort(
       (a, b) => scoreMatch(b.industries, b.tones, request.industry, tones) - scoreMatch(a.industries, a.tones, request.industry, tones) || a.id.localeCompare(b.id)
     );

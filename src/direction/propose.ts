@@ -96,7 +96,12 @@ export function proposeDirections(brief: DirectionBrief): DirectionProposal[] {
   const usedHeadingCategories = new Set<string>();
 
   const scriptFonts = catalogs.fonts.filter((f) => fontCoversScripts(f, scripts));
-  const fontPool = scriptFonts.length >= 3 ? scriptFonts : catalogs.fonts;
+  if (scriptFonts.length === 0) {
+    throw new Error(
+      `No font pairing in the catalog covers all required scripts [${scripts.join(', ')}] for languages [${(brief.languages ?? ['en']).join(', ')}].`
+    );
+  }
+  const fontPool = scriptFonts;
 
   const options: Array<'A' | 'B' | 'C'> = ['A', 'B', 'C'];
   const proposals: DirectionProposal[] = [];

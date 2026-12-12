@@ -2687,5 +2687,365 @@
       "body": "0em",
       "eyebrow": "0.08em"
     }
+  },
+  {
+    "id": "amiri-noto-arabic",
+    "name": "Amiri + Noto Sans Arabic",
+    "description": "Classical Cairo Naskh editorial serif paired with crisp Noto Sans Arabic UI copy for publishing, culture, and hospitality.",
+    "industries": ["editorial", "hospitality", "education", "nonprofit"],
+    "tones": ["editorial", "warm", "authoritative"],
+    "heading": {
+      "family": "Amiri",
+      "category": "serif",
+      "weights": [400, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Amiri",
+      "fallbackStack": "\"Amiri\", Georgia, \"Times New Roman\", serif",
+      "scripts": ["arabic", "latin", "latin-ext"],
+      "variable": false
+    },
+    "body": {
+      "family": "Noto Sans Arabic",
+      "category": "sans-serif",
+      "weights": [400, 500, 600],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Sans+Arabic",
+      "fallbackStack": "\"Noto Sans Arabic\", \"Segoe UI\", Tahoma, sans-serif",
+      "scripts": ["arabic", "latin"],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1.0625rem", "lg": "1.3125rem", "xl": "1.625rem", "2xl": "2.0625rem", "3xl": "2.625rem", "4xl": "3.375rem" }
+    },
+    "lineHeights": { "tight": 1.28, "normal": 1.7, "relaxed": 1.88 },
+    "letterSpacing": { "heading": "0em", "body": "0em", "eyebrow": "0.04em" }
+  },
+  {
+    "id": "tajawal-readex-arabic",
+    "name": "Tajawal + Readex Pro",
+    "description": "Modern geometric Arabic display headings paired with high-fluency Readex Pro body copy for Arabic commerce and consumer apps.",
+    "industries": ["ecommerce", "saas", "media", "portfolio"],
+    "tones": ["minimal", "friendly", "bold"],
+    "heading": {
+      "family": "Tajawal",
+      "category": "display",
+      "weights": [500, 700, 800],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Tajawal",
+      "fallbackStack": "\"Tajawal\", \"Segoe UI\", Tahoma, sans-serif",
+      "scripts": ["arabic", "latin", "latin-ext"],
+      "variable": false
+    },
+    "body": {
+      "family": "Readex Pro",
+      "category": "sans-serif",
+      "weights": [400, 500, 600],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Readex+Pro",
+      "fallbackStack": "\"Readex Pro\", \"Segoe UI\", Tahoma, sans-serif",
+      "scripts": ["arabic", "latin", "latin-ext", "vietnamese"],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.1875rem", "xl": "1.4375rem", "2xl": "1.75rem", "3xl": "2.125rem", "4xl": "2.625rem" }
+    },
+    "lineHeights": { "tight": 1.24, "normal": 1.65, "relaxed": 1.85 },
+    "letterSpacing": { "heading": "0em", "body": "0em", "eyebrow": "0.04em" }
+  },
+  {
+    "id": "frank-ruhl-assistant-hebrew",
+    "name": "Frank Ruhl Libre + Assistant",
+    "description": "Classic Israeli book serif paired with crisp minimalist Assistant body copy for Hebrew editorial, legal, and cultural sites.",
+    "industries": ["editorial", "legal", "hospitality", "nonprofit"],
+    "tones": ["editorial", "authoritative", "warm"],
+    "heading": {
+      "family": "Frank Ruhl Libre",
+      "category": "serif",
+      "weights": [500, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Frank+Ruhl+Libre",
+      "fallbackStack": "\"Frank Ruhl Libre\", Georgia, serif",
+      "scripts": ["hebrew", "latin", "latin-ext"],
+      "variable": true
+    },
+    "body": {
+      "family": "Assistant",
+      "category": "sans-serif",
+      "weights": [400, 500, 600],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Assistant",
+      "fallbackStack": "\"Assistant\", -apple-system, sans-serif",
+      "scripts": ["hebrew", "latin", "latin-ext"],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1.0625rem", "lg": "1.3125rem", "xl": "1.625rem", "2xl": "2.0625rem", "3xl": "2.625rem", "4xl": "3.375rem" }
+    },
+    "lineHeights": { "tight": 1.2, "normal": 1.64, "relaxed": 1.84 },
+    "letterSpacing": { "heading": "-0.01em", "body": "0em", "eyebrow": "0.06em" }
+  },
+  {
+    "id": "secular-plex-hebrew",
+    "name": "Secular One + IBM Plex Sans Hebrew",
+    "description": "Confident humanist Hebrew display paired with structured IBM Plex Sans Hebrew for fintech, SaaS, and technical portals.",
+    "industries": ["saas", "fintech", "developer-tools", "agency"],
+    "tones": ["bold", "precise", "technical"],
+    "heading": {
+      "family": "Secular One",
+      "category": "display",
+      "weights": [400],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Secular+One",
+      "fallbackStack": "\"Secular One\", -apple-system, sans-serif",
+      "scripts": ["hebrew", "latin", "latin-ext"],
+      "variable": false
+    },
+    "body": {
+      "family": "IBM Plex Sans Hebrew",
+      "category": "sans-serif",
+      "weights": [400, 500, 600],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/IBM+Plex+Sans+Hebrew",
+      "fallbackStack": "\"IBM Plex Sans Hebrew\", -apple-system, sans-serif",
+      "scripts": ["hebrew", "latin", "latin-ext"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.1875rem", "xl": "1.4375rem", "2xl": "1.75rem", "3xl": "2.125rem", "4xl": "2.625rem" }
+    },
+    "lineHeights": { "tight": 1.18, "normal": 1.6, "relaxed": 1.8 },
+    "letterSpacing": { "heading": "-0.01em", "body": "0em", "eyebrow": "0.06em" }
+  },
+  {
+    "id": "rozha-noto-devanagari",
+    "name": "Rozha One + Noto Sans Devanagari",
+    "description": "High-contrast Devanagari display headlines paired with clean Noto Sans Devanagari for Indian media, hospitality, and publishing.",
+    "industries": ["editorial", "hospitality", "restaurant", "media"],
+    "tones": ["editorial", "bold", "luxurious"],
+    "heading": {
+      "family": "Rozha One",
+      "category": "serif",
+      "weights": [400],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Rozha+One",
+      "fallbackStack": "\"Rozha One\", Georgia, serif",
+      "scripts": ["devanagari", "latin", "latin-ext"],
+      "variable": false
+    },
+    "body": {
+      "family": "Noto Sans Devanagari",
+      "category": "sans-serif",
+      "weights": [400, 500, 600],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Sans+Devanagari",
+      "fallbackStack": "\"Noto Sans Devanagari\", -apple-system, sans-serif",
+      "scripts": ["devanagari", "latin", "latin-ext"],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1.0625rem", "lg": "1.3125rem", "xl": "1.625rem", "2xl": "2.0625rem", "3xl": "2.625rem", "4xl": "3.375rem" }
+    },
+    "lineHeights": { "tight": 1.28, "normal": 1.7, "relaxed": 1.9 },
+    "letterSpacing": { "heading": "0em", "body": "0em", "eyebrow": "0.06em" }
+  },
+  {
+    "id": "yatra-mukta-devanagari",
+    "name": "Yatra One + Mukta",
+    "description": "Hand-crafted brushstroke Devanagari display paired with versatile Mukta sans for craft commerce, studios, and SaaS.",
+    "industries": ["craft", "ecommerce", "saas", "portfolio"],
+    "tones": ["crafted", "warm", "friendly"],
+    "heading": {
+      "family": "Yatra One",
+      "category": "display",
+      "weights": [400],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Yatra+One",
+      "fallbackStack": "\"Yatra One\", Georgia, serif",
+      "scripts": ["devanagari", "latin", "latin-ext"],
+      "variable": false
+    },
+    "body": {
+      "family": "Mukta",
+      "category": "sans-serif",
+      "weights": [400, 500, 600],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Mukta",
+      "fallbackStack": "\"Mukta\", -apple-system, sans-serif",
+      "scripts": ["devanagari", "latin", "latin-ext"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.1875rem", "xl": "1.4375rem", "2xl": "1.75rem", "3xl": "2.125rem", "4xl": "2.625rem" }
+    },
+    "lineHeights": { "tight": 1.26, "normal": 1.66, "relaxed": 1.86 },
+    "letterSpacing": { "heading": "0em", "body": "0em", "eyebrow": "0.06em" }
+  },
+  {
+    "id": "prompt-noto-thai",
+    "name": "Prompt + Noto Sans Thai",
+    "description": "Geometric loopless Thai headings paired with legible Noto Sans Thai body for SaaS, retail, and editorial work.",
+    "industries": ["saas", "ecommerce", "editorial", "agency"],
+    "tones": ["precise", "minimal", "editorial"],
+    "heading": {
+      "family": "Prompt",
+      "category": "display",
+      "weights": [500, 600, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Prompt",
+      "fallbackStack": "\"Prompt\", -apple-system, sans-serif",
+      "scripts": ["thai", "latin", "latin-ext", "vietnamese"],
+      "variable": false
+    },
+    "body": {
+      "family": "Noto Sans Thai",
+      "category": "sans-serif",
+      "weights": [400, 500, 600],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Sans+Thai",
+      "fallbackStack": "\"Noto Sans Thai\", -apple-system, sans-serif",
+      "scripts": ["thai", "latin"],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.1875rem", "xl": "1.4375rem", "2xl": "1.75rem", "3xl": "2.125rem", "4xl": "2.625rem" }
+    },
+    "lineHeights": { "tight": 1.26, "normal": 1.68, "relaxed": 1.86 },
+    "letterSpacing": { "heading": "0em", "body": "0em", "eyebrow": "0.06em" }
+  },
+  {
+    "id": "kanit-plex-thai",
+    "name": "Kanit + IBM Plex Sans Thai",
+    "description": "Expressive contemporary Thai display paired with technical IBM Plex Sans Thai for finance, architecture, and portfolios.",
+    "industries": ["fintech", "architecture", "portfolio", "developer-tools"],
+    "tones": ["bold", "technical", "crafted"],
+    "heading": {
+      "family": "Kanit",
+      "category": "sans-serif",
+      "weights": [500, 600, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Kanit",
+      "fallbackStack": "\"Kanit\", -apple-system, sans-serif",
+      "scripts": ["thai", "latin", "latin-ext", "vietnamese"],
+      "variable": false
+    },
+    "body": {
+      "family": "IBM Plex Sans Thai",
+      "category": "sans-serif",
+      "weights": [400, 500, 600],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/IBM+Plex+Sans+Thai",
+      "fallbackStack": "\"IBM Plex Sans Thai\", -apple-system, sans-serif",
+      "scripts": ["thai", "latin", "latin-ext"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.25rem", "xl": "1.5625rem", "2xl": "1.9375rem", "3xl": "2.4375rem", "4xl": "3.0625rem" }
+    },
+    "lineHeights": { "tight": 1.24, "normal": 1.66, "relaxed": 1.86 },
+    "letterSpacing": { "heading": "0em", "body": "0em", "eyebrow": "0.06em" }
+  },
+  {
+    "id": "shippori-zen-kaku-jp",
+    "name": "Shippori Mincho + Zen Kaku Gothic New",
+    "description": "Tsukiji literary Mincho serif paired with clean Zen Kaku Gothic New for Japanese studios, restaurants, and publishing.",
+    "industries": ["editorial", "restaurant", "craft", "portfolio"],
+    "tones": ["editorial", "warm", "crafted"],
+    "heading": {
+      "family": "Shippori Mincho",
+      "category": "serif",
+      "weights": [500, 600, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Shippori+Mincho",
+      "fallbackStack": "\"Shippori Mincho\", \"Hiragino Mincho ProN\", Georgia, serif",
+      "scripts": ["cjk", "latin", "latin-ext"],
+      "variable": false
+    },
+    "body": {
+      "family": "Zen Kaku Gothic New",
+      "category": "sans-serif",
+      "weights": [400, 500, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Zen+Kaku+Gothic+New",
+      "fallbackStack": "\"Zen Kaku Gothic New\", \"Hiragino Sans\", sans-serif",
+      "scripts": ["cjk", "latin", "latin-ext", "cyrillic"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.25rem", "xl": "1.5625rem", "2xl": "1.9375rem", "3xl": "2.4375rem", "4xl": "3.0625rem" }
+    },
+    "lineHeights": { "tight": 1.3, "normal": 1.75, "relaxed": 1.92 },
+    "letterSpacing": { "heading": "0.02em", "body": "0.01em", "eyebrow": "0.1em" }
+  },
+  {
+    "id": "biz-udpmincho-mplus-jp",
+    "name": "BIZ UDPMincho + M PLUS 1p",
+    "description": "Morisawa universal-design Japanese serif paired with geometric M PLUS 1p for accessible Japanese SaaS, civic, and hardware portals.",
+    "industries": ["saas", "hardware", "civic", "healthcare"],
+    "tones": ["precise", "utilitarian", "calm"],
+    "heading": {
+      "family": "BIZ UDPMincho",
+      "category": "display",
+      "weights": [400, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/BIZ+UDPMincho",
+      "fallbackStack": "\"BIZ UDPMincho\", \"Hiragino Mincho ProN\", Georgia, serif",
+      "scripts": ["cjk", "latin", "latin-ext", "cyrillic", "greek"],
+      "variable": false
+    },
+    "body": {
+      "family": "M PLUS 1p",
+      "category": "sans-serif",
+      "weights": [400, 500, 700],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/M+PLUS+1p",
+      "fallbackStack": "\"M PLUS 1p\", \"Hiragino Sans\", sans-serif",
+      "scripts": ["cjk", "latin", "latin-ext", "cyrillic"],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": { "xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.1875rem", "xl": "1.4375rem", "2xl": "1.75rem", "3xl": "2.125rem", "4xl": "2.625rem" }
+    },
+    "lineHeights": { "tight": 1.28, "normal": 1.72, "relaxed": 1.9 },
+    "letterSpacing": { "heading": "0.01em", "body": "0.01em", "eyebrow": "0.08em" }
   }
 ]
