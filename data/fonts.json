@@ -1,0 +1,2691 @@
+[
+  {
+    "id": "plex-precision",
+    "name": "IBM Plex Sans + IBM Plex Mono",
+    "description": "Engineered neo-grotesque with matching monospace numerals for financial ledgers, SaaS dashboards, and technical products.",
+    "industries": [
+      "saas",
+      "fintech",
+      "developer-tools"
+    ],
+    "tones": [
+      "precise",
+      "technical",
+      "authoritative"
+    ],
+    "heading": {
+      "family": "IBM Plex Sans",
+      "category": "sans-serif",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/IBM+Plex+Sans",
+      "fallbackStack": "\"IBM Plex Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": false
+    },
+    "body": {
+      "family": "IBM Plex Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/IBM+Plex+Sans",
+      "fallbackStack": "\"IBM Plex Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": false
+    },
+    "mono": {
+      "family": "IBM Plex Mono",
+      "category": "monospace",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/IBM+Plex+Mono",
+      "fallbackStack": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "vietnamese"
+      ],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.1875rem",
+        "xl": "1.4375rem",
+        "2xl": "1.75rem",
+        "3xl": "2.125rem",
+        "4xl": "2.625rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.15,
+      "normal": 1.55,
+      "relaxed": 1.75
+    },
+    "letterSpacing": {
+      "heading": "-0.02em",
+      "body": "0em",
+      "eyebrow": "0.08em"
+    }
+  },
+  {
+    "id": "fraunces-instrument",
+    "name": "Fraunces + Plus Jakarta Sans",
+    "description": "Soft-serif display warmth paired with clean geometric body copy for neighborhood restaurants, bakeries, and artisan hospitality.",
+    "industries": [
+      "restaurant",
+      "hospitality",
+      "craft"
+    ],
+    "tones": [
+      "warm",
+      "editorial",
+      "crafted"
+    ],
+    "heading": {
+      "family": "Fraunces",
+      "category": "serif",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Fraunces",
+      "fallbackStack": "\"Fraunces\", Georgia, \"Times New Roman\", serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Plus Jakarta Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Plus+Jakarta+Sans",
+      "fallbackStack": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1.0625rem",
+        "lg": "1.3125rem",
+        "xl": "1.625rem",
+        "2xl": "2.0625rem",
+        "3xl": "2.625rem",
+        "4xl": "3.375rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.12,
+      "normal": 1.62,
+      "relaxed": 1.8
+    },
+    "letterSpacing": {
+      "heading": "-0.025em",
+      "body": "0em",
+      "eyebrow": "0.1em"
+    }
+  },
+  {
+    "id": "space-grotesk-mono",
+    "name": "Space Grotesk + IBM Plex Sans + JetBrains Mono",
+    "description": "Angular technical display headings paired with disciplined sans body and crisp tabular monospace for hardware and industrial design.",
+    "industries": [
+      "portfolio",
+      "hardware",
+      "developer-tools"
+    ],
+    "tones": [
+      "technical",
+      "brutalist",
+      "crafted"
+    ],
+    "heading": {
+      "family": "Space Grotesk",
+      "category": "display",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Space+Grotesk",
+      "fallbackStack": "\"Space Grotesk\", -apple-system, BlinkMacSystemFont, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "IBM Plex Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/IBM+Plex+Sans",
+      "fallbackStack": "\"IBM Plex Sans\", -apple-system, BlinkMacSystemFont, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": false
+    },
+    "mono": {
+      "family": "JetBrains Mono",
+      "category": "monospace",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/JetBrains+Mono",
+      "fallbackStack": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.333,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.333rem",
+        "xl": "1.777rem",
+        "2xl": "2.369rem",
+        "3xl": "3.157rem",
+        "4xl": "4.209rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.08,
+      "normal": 1.55,
+      "relaxed": 1.75
+    },
+    "letterSpacing": {
+      "heading": "-0.03em",
+      "body": "0em",
+      "eyebrow": "0.12em"
+    }
+  },
+  {
+    "id": "newsreader-inter",
+    "name": "Newsreader + Inter",
+    "description": "Editorial optical-size serif paired with crisp UI sans for publications, think tanks, and long-form essays.",
+    "industries": [
+      "editorial",
+      "media",
+      "nonprofit"
+    ],
+    "tones": [
+      "editorial",
+      "calm",
+      "authoritative"
+    ],
+    "heading": {
+      "family": "Newsreader",
+      "category": "serif",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Newsreader",
+      "fallbackStack": "\"Newsreader\", Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Inter",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Inter",
+      "fallbackStack": "\"Inter\", -apple-system, BlinkMacSystemFont, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1.0625rem",
+        "lg": "1.3125rem",
+        "xl": "1.625rem",
+        "2xl": "2.0625rem",
+        "3xl": "2.625rem",
+        "4xl": "3.375rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.14,
+      "normal": 1.62,
+      "relaxed": 1.82
+    },
+    "letterSpacing": {
+      "heading": "-0.02em",
+      "body": "0em",
+      "eyebrow": "0.09em"
+    }
+  },
+  {
+    "id": "instrument-serif-dm",
+    "name": "Instrument Serif + DM Sans",
+    "description": "Condensed high-contrast display serif balanced by clean geometric DM Sans for hospitality, galleries, and cultural venues.",
+    "industries": [
+      "hospitality",
+      "restaurant",
+      "architecture"
+    ],
+    "tones": [
+      "luxurious",
+      "editorial",
+      "minimal"
+    ],
+    "heading": {
+      "family": "Instrument Serif",
+      "category": "serif",
+      "weights": [
+        400
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Instrument+Serif",
+      "fallbackStack": "\"Instrument Serif\", Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": false
+    },
+    "body": {
+      "family": "DM Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/DM+Sans",
+      "fallbackStack": "\"DM Sans\", -apple-system, BlinkMacSystemFont, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.333,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.333rem",
+        "xl": "1.777rem",
+        "2xl": "2.369rem",
+        "3xl": "3.157rem",
+        "4xl": "4.209rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.08,
+      "normal": 1.6,
+      "relaxed": 1.8
+    },
+    "letterSpacing": {
+      "heading": "-0.015em",
+      "body": "0em",
+      "eyebrow": "0.12em"
+    }
+  },
+  {
+    "id": "bricolage-work",
+    "name": "Bricolage Grotesque + Work Sans",
+    "description": "Expressive French grotesque with subtle personality paired with steady Work Sans for creative studios and modern consumer tools.",
+    "industries": [
+      "agency",
+      "portfolio",
+      "ecommerce"
+    ],
+    "tones": [
+      "playful",
+      "bold",
+      "crafted"
+    ],
+    "heading": {
+      "family": "Bricolage Grotesque",
+      "category": "display",
+      "weights": [
+        600,
+        700,
+        800
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Bricolage+Grotesque",
+      "fallbackStack": "\"Bricolage Grotesque\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Work Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Work+Sans",
+      "fallbackStack": "\"Work Sans\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.333,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.333rem",
+        "xl": "1.777rem",
+        "2xl": "2.369rem",
+        "3xl": "3.157rem",
+        "4xl": "4.209rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.1,
+      "normal": 1.58,
+      "relaxed": 1.76
+    },
+    "letterSpacing": {
+      "heading": "-0.025em",
+      "body": "0em",
+      "eyebrow": "0.08em"
+    }
+  },
+  {
+    "id": "source-serif-sans",
+    "name": "Source Serif 4 + Source Sans 3",
+    "description": "Adobe open-source editorial workhorse superfamily with deep script coverage for civic, legal, and educational institutions.",
+    "industries": [
+      "civic",
+      "legal",
+      "education"
+    ],
+    "tones": [
+      "authoritative",
+      "editorial",
+      "calm"
+    ],
+    "heading": {
+      "family": "Source Serif 4",
+      "category": "serif",
+      "weights": [
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Source+Serif+4",
+      "fallbackStack": "\"Source Serif 4\", Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Source Sans 3",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Source+Sans+3",
+      "fallbackStack": "\"Source Sans 3\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1.0625rem",
+        "lg": "1.3125rem",
+        "xl": "1.625rem",
+        "2xl": "2.0625rem",
+        "3xl": "2.625rem",
+        "4xl": "3.375rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.16,
+      "normal": 1.6,
+      "relaxed": 1.8
+    },
+    "letterSpacing": {
+      "heading": "-0.015em",
+      "body": "0em",
+      "eyebrow": "0.08em"
+    }
+  },
+  {
+    "id": "atkinson-accessibility",
+    "name": "Atkinson Hyperlegible Next + IBM Plex Mono",
+    "description": "Designed by the Braille Institute for unmistakable letterform distinction across healthcare, civic, and inclusive web apps.",
+    "industries": [
+      "healthcare",
+      "civic",
+      "nonprofit",
+      "education"
+    ],
+    "tones": [
+      "calm",
+      "utilitarian",
+      "friendly"
+    ],
+    "heading": {
+      "family": "Atkinson Hyperlegible Next",
+      "category": "sans-serif",
+      "weights": [
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next",
+      "fallbackStack": "\"Atkinson Hyperlegible Next\", \"Atkinson Hyperlegible\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Atkinson Hyperlegible Next",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next",
+      "fallbackStack": "\"Atkinson Hyperlegible Next\", \"Atkinson Hyperlegible\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "mono": {
+      "family": "IBM Plex Mono",
+      "category": "monospace",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/IBM+Plex+Mono",
+      "fallbackStack": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "vietnamese"
+      ],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.1875rem",
+        "xl": "1.4375rem",
+        "2xl": "1.75rem",
+        "3xl": "2.125rem",
+        "4xl": "2.625rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.2,
+      "normal": 1.62,
+      "relaxed": 1.85
+    },
+    "letterSpacing": {
+      "heading": "-0.01em",
+      "body": "0.01em",
+      "eyebrow": "0.08em"
+    }
+  },
+  {
+    "id": "cormorant-karla",
+    "name": "Cormorant Garamond + Karla",
+    "description": "Luminous display Garamond paired with understated humanist Karla for luxury hospitality, wineries, and architecture.",
+    "industries": [
+      "hospitality",
+      "restaurant",
+      "architecture"
+    ],
+    "tones": [
+      "luxurious",
+      "warm",
+      "editorial"
+    ],
+    "heading": {
+      "family": "Cormorant Garamond",
+      "category": "serif",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Cormorant+Garamond",
+      "fallbackStack": "\"Cormorant Garamond\", Garamond, Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "vietnamese"
+      ],
+      "variable": false
+    },
+    "body": {
+      "family": "Karla",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Karla",
+      "fallbackStack": "\"Karla\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.333,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.333rem",
+        "xl": "1.777rem",
+        "2xl": "2.369rem",
+        "3xl": "3.157rem",
+        "4xl": "4.209rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.1,
+      "normal": 1.62,
+      "relaxed": 1.82
+    },
+    "letterSpacing": {
+      "heading": "-0.01em",
+      "body": "0em",
+      "eyebrow": "0.14em"
+    }
+  },
+  {
+    "id": "syne-manrope",
+    "name": "Syne + Manrope",
+    "description": "Wide avant-garde art-center display paired with clean geometric Manrope for music labels, studios, and creative portfolios.",
+    "industries": [
+      "music",
+      "agency",
+      "portfolio"
+    ],
+    "tones": [
+      "avant-garde",
+      "bold",
+      "minimal"
+    ],
+    "heading": {
+      "family": "Syne",
+      "category": "display",
+      "weights": [
+        600,
+        700,
+        800
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Syne",
+      "fallbackStack": "\"Syne\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "greek"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Manrope",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Manrope",
+      "fallbackStack": "\"Manrope\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.333,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.333rem",
+        "xl": "1.777rem",
+        "2xl": "2.369rem",
+        "3xl": "3.157rem",
+        "4xl": "4.209rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.06,
+      "normal": 1.56,
+      "relaxed": 1.75
+    },
+    "letterSpacing": {
+      "heading": "-0.03em",
+      "body": "0em",
+      "eyebrow": "0.1em"
+    }
+  },
+  {
+    "id": "archivo-public",
+    "name": "Archivo + Public Sans + JetBrains Mono",
+    "description": "High-clarity grotesque headings paired with USWDS-born Public Sans for civic platforms, logistics, and operational SaaS.",
+    "industries": [
+      "civic",
+      "saas",
+      "fintech"
+    ],
+    "tones": [
+      "utilitarian",
+      "precise",
+      "authoritative"
+    ],
+    "heading": {
+      "family": "Archivo",
+      "category": "sans-serif",
+      "weights": [
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Archivo",
+      "fallbackStack": "\"Archivo\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Public Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Public+Sans",
+      "fallbackStack": "\"Public Sans\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "mono": {
+      "family": "JetBrains Mono",
+      "category": "monospace",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/JetBrains+Mono",
+      "fallbackStack": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.1875rem",
+        "xl": "1.4375rem",
+        "2xl": "1.75rem",
+        "3xl": "2.125rem",
+        "4xl": "2.625rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.15,
+      "normal": 1.55,
+      "relaxed": 1.75
+    },
+    "letterSpacing": {
+      "heading": "-0.02em",
+      "body": "0em",
+      "eyebrow": "0.09em"
+    }
+  },
+  {
+    "id": "playfair-source",
+    "name": "Playfair Display + Source Sans 3",
+    "description": "High-contrast transitional serif with crisp humanist body for magazines, fashion commerce, and cultural essays.",
+    "industries": [
+      "editorial",
+      "ecommerce",
+      "media"
+    ],
+    "tones": [
+      "editorial",
+      "luxurious",
+      "warm"
+    ],
+    "heading": {
+      "family": "Playfair Display",
+      "category": "serif",
+      "weights": [
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Playfair+Display",
+      "fallbackStack": "\"Playfair Display\", Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Source Sans 3",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Source+Sans+3",
+      "fallbackStack": "\"Source Sans 3\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1.0625rem",
+        "lg": "1.3125rem",
+        "xl": "1.625rem",
+        "2xl": "2.0625rem",
+        "3xl": "2.625rem",
+        "4xl": "3.375rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.12,
+      "normal": 1.6,
+      "relaxed": 1.8
+    },
+    "letterSpacing": {
+      "heading": "-0.015em",
+      "body": "0em",
+      "eyebrow": "0.1em"
+    }
+  },
+  {
+    "id": "literata-plex",
+    "name": "Literata + IBM Plex Sans",
+    "description": "Screen-first reading serif designed for e-books paired with structured IBM Plex Sans for knowledge bases and publishing.",
+    "industries": [
+      "editorial",
+      "education",
+      "nonprofit"
+    ],
+    "tones": [
+      "calm",
+      "editorial",
+      "warm"
+    ],
+    "heading": {
+      "family": "Literata",
+      "category": "serif",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Literata",
+      "fallbackStack": "\"Literata\", Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "IBM Plex Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/IBM+Plex+Sans",
+      "fallbackStack": "\"IBM Plex Sans\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1.0625rem",
+        "lg": "1.3125rem",
+        "xl": "1.625rem",
+        "2xl": "2.0625rem",
+        "3xl": "2.625rem",
+        "4xl": "3.375rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.18,
+      "normal": 1.64,
+      "relaxed": 1.84
+    },
+    "letterSpacing": {
+      "heading": "-0.015em",
+      "body": "0em",
+      "eyebrow": "0.08em"
+    }
+  },
+  {
+    "id": "sora-inter-fira",
+    "name": "Sora + Inter + Fira Code",
+    "description": "Low-x-height geometric display paired with neutral Inter and ligature-ready Fira Code for developer platforms and APIs.",
+    "industries": [
+      "developer-tools",
+      "saas",
+      "fintech"
+    ],
+    "tones": [
+      "technical",
+      "minimal",
+      "precise"
+    ],
+    "heading": {
+      "family": "Sora",
+      "category": "display",
+      "weights": [
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Sora",
+      "fallbackStack": "\"Sora\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Inter",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Inter",
+      "fallbackStack": "\"Inter\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "mono": {
+      "family": "Fira Code",
+      "category": "monospace",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Fira+Code",
+      "fallbackStack": "\"Fira Code\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.1875rem",
+        "xl": "1.4375rem",
+        "2xl": "1.75rem",
+        "3xl": "2.125rem",
+        "4xl": "2.625rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.14,
+      "normal": 1.55,
+      "relaxed": 1.75
+    },
+    "letterSpacing": {
+      "heading": "-0.025em",
+      "body": "0em",
+      "eyebrow": "0.09em"
+    }
+  },
+  {
+    "id": "bitter-mulish",
+    "name": "Bitter + Mulish",
+    "description": "Sturdy contemporary slab-serif paired with airy Mulish for climate reports, artisan craft shops, and independent journalism.",
+    "industries": [
+      "climate",
+      "craft",
+      "media"
+    ],
+    "tones": [
+      "organic",
+      "crafted",
+      "friendly"
+    ],
+    "heading": {
+      "family": "Bitter",
+      "category": "serif",
+      "weights": [
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Bitter",
+      "fallbackStack": "\"Bitter\", Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Mulish",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Mulish",
+      "fallbackStack": "\"Mulish\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1.0625rem",
+        "lg": "1.3125rem",
+        "xl": "1.625rem",
+        "2xl": "2.0625rem",
+        "3xl": "2.625rem",
+        "4xl": "3.375rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.16,
+      "normal": 1.62,
+      "relaxed": 1.8
+    },
+    "letterSpacing": {
+      "heading": "-0.015em",
+      "body": "0em",
+      "eyebrow": "0.08em"
+    }
+  },
+  {
+    "id": "lora-nunito",
+    "name": "Lora + Nunito Sans",
+    "description": "Brushed contemporary serif paired with friendly balanced Nunito Sans for wellness, education, and community nonprofits.",
+    "industries": [
+      "healthcare",
+      "education",
+      "nonprofit"
+    ],
+    "tones": [
+      "warm",
+      "friendly",
+      "calm"
+    ],
+    "heading": {
+      "family": "Lora",
+      "category": "serif",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Lora",
+      "fallbackStack": "\"Lora\", Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Nunito Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Nunito+Sans",
+      "fallbackStack": "\"Nunito Sans\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1.0625rem",
+        "lg": "1.3125rem",
+        "xl": "1.625rem",
+        "2xl": "2.0625rem",
+        "3xl": "2.625rem",
+        "4xl": "3.375rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.18,
+      "normal": 1.62,
+      "relaxed": 1.82
+    },
+    "letterSpacing": {
+      "heading": "-0.015em",
+      "body": "0em",
+      "eyebrow": "0.08em"
+    }
+  },
+  {
+    "id": "libre-baskerville-albert",
+    "name": "Libre Baskerville + Albert Sans",
+    "description": "Classic book Baskerville authority paired with geometric Scandinavian Albert Sans for legal, advisory, and heritage brands.",
+    "industries": [
+      "legal",
+      "fintech",
+      "hospitality"
+    ],
+    "tones": [
+      "authoritative",
+      "editorial",
+      "minimal"
+    ],
+    "heading": {
+      "family": "Libre Baskerville",
+      "category": "serif",
+      "weights": [
+        400,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Libre+Baskerville",
+      "fallbackStack": "\"Libre Baskerville\", Baskerville, Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": false
+    },
+    "body": {
+      "family": "Albert Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Albert+Sans",
+      "fallbackStack": "\"Albert Sans\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1.0625rem",
+        "lg": "1.3125rem",
+        "xl": "1.625rem",
+        "2xl": "2.0625rem",
+        "3xl": "2.625rem",
+        "4xl": "3.375rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.16,
+      "normal": 1.6,
+      "relaxed": 1.8
+    },
+    "letterSpacing": {
+      "heading": "-0.015em",
+      "body": "0em",
+      "eyebrow": "0.1em"
+    }
+  },
+  {
+    "id": "epilogue-dm-martian",
+    "name": "Epilogue + DM Sans + Martian Mono",
+    "description": "Clean geometric variable display with expressive Martian Mono specs for architecture studios and hardware product launches.",
+    "industries": [
+      "architecture",
+      "hardware",
+      "agency"
+    ],
+    "tones": [
+      "minimal",
+      "precise",
+      "bold"
+    ],
+    "heading": {
+      "family": "Epilogue",
+      "category": "sans-serif",
+      "weights": [
+        600,
+        700,
+        800
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Epilogue",
+      "fallbackStack": "\"Epilogue\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "DM Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/DM+Sans",
+      "fallbackStack": "\"DM Sans\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "mono": {
+      "family": "Martian Mono",
+      "category": "monospace",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Martian+Mono",
+      "fallbackStack": "\"Martian Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.333,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.333rem",
+        "xl": "1.777rem",
+        "2xl": "2.369rem",
+        "3xl": "3.157rem",
+        "4xl": "4.209rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.1,
+      "normal": 1.56,
+      "relaxed": 1.76
+    },
+    "letterSpacing": {
+      "heading": "-0.025em",
+      "body": "0em",
+      "eyebrow": "0.1em"
+    }
+  },
+  {
+    "id": "crimson-pro-work",
+    "name": "Crimson Pro + Work Sans",
+    "description": "Old-style book serif with generous proportions paired with crisp Work Sans for restaurants, literary presses, and craft makers.",
+    "industries": [
+      "restaurant",
+      "editorial",
+      "craft"
+    ],
+    "tones": [
+      "warm",
+      "editorial",
+      "calm"
+    ],
+    "heading": {
+      "family": "Crimson Pro",
+      "category": "serif",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Crimson+Pro",
+      "fallbackStack": "\"Crimson Pro\", Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Work Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Work+Sans",
+      "fallbackStack": "\"Work Sans\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1.0625rem",
+        "lg": "1.3125rem",
+        "xl": "1.625rem",
+        "2xl": "2.0625rem",
+        "3xl": "2.625rem",
+        "4xl": "3.375rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.12,
+      "normal": 1.62,
+      "relaxed": 1.82
+    },
+    "letterSpacing": {
+      "heading": "-0.015em",
+      "body": "0em",
+      "eyebrow": "0.11em"
+    }
+  },
+  {
+    "id": "red-hat-suite",
+    "name": "Red Hat Display + Red Hat Text + Red Hat Mono",
+    "description": "Open-source enterprise geometric family with tabular clarity for cloud infrastructure, SaaS, and engineering docs.",
+    "industries": [
+      "saas",
+      "developer-tools",
+      "hardware"
+    ],
+    "tones": [
+      "precise",
+      "utilitarian",
+      "friendly"
+    ],
+    "heading": {
+      "family": "Red Hat Display",
+      "category": "display",
+      "weights": [
+        600,
+        700,
+        800
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Red+Hat+Display",
+      "fallbackStack": "\"Red Hat Display\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Red Hat Text",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Red+Hat+Text",
+      "fallbackStack": "\"Red Hat Text\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "mono": {
+      "family": "Red Hat Mono",
+      "category": "monospace",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Red+Hat+Mono",
+      "fallbackStack": "\"Red Hat Mono\", ui-monospace, monospace",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.1875rem",
+        "xl": "1.4375rem",
+        "2xl": "1.75rem",
+        "3xl": "2.125rem",
+        "4xl": "2.625rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.14,
+      "normal": 1.56,
+      "relaxed": 1.76
+    },
+    "letterSpacing": {
+      "heading": "-0.02em",
+      "body": "0em",
+      "eyebrow": "0.09em"
+    }
+  },
+  {
+    "id": "bodoni-inter",
+    "name": "Bodoni Moda + Inter",
+    "description": "Dramatic Didone contrast headlines anchored by neutral Inter body copy for luxury fashion, art books, and hospitality.",
+    "industries": [
+      "hospitality",
+      "ecommerce",
+      "agency"
+    ],
+    "tones": [
+      "luxurious",
+      "avant-garde",
+      "editorial"
+    ],
+    "heading": {
+      "family": "Bodoni Moda",
+      "category": "serif",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Bodoni+Moda",
+      "fallbackStack": "\"Bodoni Moda\", Bodoni, Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Inter",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Inter",
+      "fallbackStack": "\"Inter\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.333,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.333rem",
+        "xl": "1.777rem",
+        "2xl": "2.369rem",
+        "3xl": "3.157rem",
+        "4xl": "4.209rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.08,
+      "normal": 1.6,
+      "relaxed": 1.8
+    },
+    "letterSpacing": {
+      "heading": "-0.01em",
+      "body": "0em",
+      "eyebrow": "0.14em"
+    }
+  },
+  {
+    "id": "outfit-plus-jakarta",
+    "name": "Outfit + Plus Jakarta Sans",
+    "description": "Clean contemporary geometric pairing for modern consumer SaaS, climate marketplaces, and mobile-first web apps.",
+    "industries": [
+      "saas",
+      "climate",
+      "ecommerce"
+    ],
+    "tones": [
+      "friendly",
+      "minimal",
+      "playful"
+    ],
+    "heading": {
+      "family": "Outfit",
+      "category": "sans-serif",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Outfit",
+      "fallbackStack": "\"Outfit\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Plus Jakarta Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Plus+Jakarta+Sans",
+      "fallbackStack": "\"Plus Jakarta Sans\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.1875rem",
+        "xl": "1.4375rem",
+        "2xl": "1.75rem",
+        "3xl": "2.125rem",
+        "4xl": "2.625rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.15,
+      "normal": 1.58,
+      "relaxed": 1.76
+    },
+    "letterSpacing": {
+      "heading": "-0.02em",
+      "body": "0em",
+      "eyebrow": "0.08em"
+    }
+  },
+  {
+    "id": "vollkorn-karla",
+    "name": "Vollkorn + Karla",
+    "description": "Sturdy, full-bodied European bread-and-butter serif paired with crisp Karla for artisan food, publishing, and heritage crafts.",
+    "industries": [
+      "restaurant",
+      "craft",
+      "editorial"
+    ],
+    "tones": [
+      "warm",
+      "crafted",
+      "organic"
+    ],
+    "heading": {
+      "family": "Vollkorn",
+      "category": "serif",
+      "weights": [
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Vollkorn",
+      "fallbackStack": "\"Vollkorn\", Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Karla",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Karla",
+      "fallbackStack": "\"Karla\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1.0625rem",
+        "lg": "1.3125rem",
+        "xl": "1.625rem",
+        "2xl": "2.0625rem",
+        "3xl": "2.625rem",
+        "4xl": "3.375rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.14,
+      "normal": 1.62,
+      "relaxed": 1.82
+    },
+    "letterSpacing": {
+      "heading": "-0.015em",
+      "body": "0em",
+      "eyebrow": "0.09em"
+    }
+  },
+  {
+    "id": "spectral-plex",
+    "name": "Spectral + IBM Plex Sans",
+    "description": "Crisp screen-tuned serif crafted for long reading paired with IBM Plex Sans UI controls for research and finance reports.",
+    "industries": [
+      "fintech",
+      "editorial",
+      "legal"
+    ],
+    "tones": [
+      "authoritative",
+      "precise",
+      "editorial"
+    ],
+    "heading": {
+      "family": "Spectral",
+      "category": "serif",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Spectral",
+      "fallbackStack": "\"Spectral\", Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "vietnamese"
+      ],
+      "variable": false
+    },
+    "body": {
+      "family": "IBM Plex Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/IBM+Plex+Sans",
+      "fallbackStack": "\"IBM Plex Sans\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1.0625rem",
+        "lg": "1.3125rem",
+        "xl": "1.625rem",
+        "2xl": "2.0625rem",
+        "3xl": "2.625rem",
+        "4xl": "3.375rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.15,
+      "normal": 1.6,
+      "relaxed": 1.8
+    },
+    "letterSpacing": {
+      "heading": "-0.015em",
+      "body": "0em",
+      "eyebrow": "0.09em"
+    }
+  },
+  {
+    "id": "unbounded-inter",
+    "name": "Unbounded + Inter + JetBrains Mono",
+    "description": "Bold wide display geometry contrasted with tight Inter body for music festivals, experimental portfolios, and creative agencies.",
+    "industries": [
+      "music",
+      "portfolio",
+      "agency"
+    ],
+    "tones": [
+      "bold",
+      "brutalist",
+      "avant-garde"
+    ],
+    "heading": {
+      "family": "Unbounded",
+      "category": "display",
+      "weights": [
+        600,
+        700,
+        800
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Unbounded",
+      "fallbackStack": "\"Unbounded\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Inter",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Inter",
+      "fallbackStack": "\"Inter\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "mono": {
+      "family": "JetBrains Mono",
+      "category": "monospace",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/JetBrains+Mono",
+      "fallbackStack": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.333,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.333rem",
+        "xl": "1.777rem",
+        "2xl": "2.369rem",
+        "3xl": "3.157rem",
+        "4xl": "4.209rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.08,
+      "normal": 1.56,
+      "relaxed": 1.75
+    },
+    "letterSpacing": {
+      "heading": "-0.02em",
+      "body": "0em",
+      "eyebrow": "0.11em"
+    }
+  },
+  {
+    "id": "chivo-inter",
+    "name": "Chivo + Inter + Chivo Mono",
+    "description": "Confident Argentine grotesque display paired with neutral Inter and crisp Chivo Mono for media, architecture, and civic dashboards.",
+    "industries": [
+      "media",
+      "architecture",
+      "civic"
+    ],
+    "tones": [
+      "bold",
+      "utilitarian",
+      "precise"
+    ],
+    "heading": {
+      "family": "Chivo",
+      "category": "sans-serif",
+      "weights": [
+        600,
+        700,
+        800
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Chivo",
+      "fallbackStack": "\"Chivo\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Inter",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Inter",
+      "fallbackStack": "\"Inter\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "mono": {
+      "family": "Chivo Mono",
+      "category": "monospace",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Chivo+Mono",
+      "fallbackStack": "\"Chivo Mono\", ui-monospace, monospace",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.1875rem",
+        "xl": "1.4375rem",
+        "2xl": "1.75rem",
+        "3xl": "2.125rem",
+        "4xl": "2.625rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.12,
+      "normal": 1.56,
+      "relaxed": 1.76
+    },
+    "letterSpacing": {
+      "heading": "-0.025em",
+      "body": "0em",
+      "eyebrow": "0.09em"
+    }
+  },
+  {
+    "id": "cairo-arabic-latin",
+    "name": "Cairo + IBM Plex Sans Arabic",
+    "description": "Balanced contemporary Arabic & Latin pairing built for bilingual MENA SaaS, commerce, and civic sites.",
+    "industries": [
+      "saas",
+      "ecommerce",
+      "civic",
+      "fintech"
+    ],
+    "tones": [
+      "precise",
+      "friendly",
+      "authoritative"
+    ],
+    "heading": {
+      "family": "Cairo",
+      "category": "sans-serif",
+      "weights": [
+        600,
+        700,
+        800
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Cairo",
+      "fallbackStack": "\"Cairo\", \"Segoe UI\", Tahoma, sans-serif",
+      "scripts": [
+        "arabic",
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "IBM Plex Sans Arabic",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/IBM+Plex+Sans+Arabic",
+      "fallbackStack": "\"IBM Plex Sans Arabic\", \"Segoe UI\", Tahoma, sans-serif",
+      "scripts": [
+        "arabic",
+        "latin",
+        "latin-ext"
+      ],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.1875rem",
+        "xl": "1.4375rem",
+        "2xl": "1.75rem",
+        "3xl": "2.125rem",
+        "4xl": "2.625rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.24,
+      "normal": 1.65,
+      "relaxed": 1.85
+    },
+    "letterSpacing": {
+      "heading": "0em",
+      "body": "0em",
+      "eyebrow": "0.04em"
+    }
+  },
+  {
+    "id": "noto-serif-jp-sans",
+    "name": "Noto Serif JP + Noto Sans JP",
+    "description": "Full Japanese & Latin editorial pairing balancing calligraphic serif display with clean UI readability.",
+    "industries": [
+      "restaurant",
+      "architecture",
+      "portfolio",
+      "hospitality"
+    ],
+    "tones": [
+      "minimal",
+      "editorial",
+      "crafted"
+    ],
+    "heading": {
+      "family": "Noto Serif JP",
+      "category": "serif",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Serif+JP",
+      "fallbackStack": "\"Noto Serif JP\", \"Hiragino Mincho ProN\", Georgia, serif",
+      "scripts": [
+        "cjk",
+        "latin"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Noto Sans JP",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Noto+Sans+JP",
+      "fallbackStack": "\"Noto Sans JP\", \"Hiragino Sans\", sans-serif",
+      "scripts": [
+        "cjk",
+        "latin"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1.0625rem",
+        "lg": "1.3125rem",
+        "xl": "1.625rem",
+        "2xl": "2.0625rem",
+        "3xl": "2.625rem",
+        "4xl": "3.375rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.28,
+      "normal": 1.72,
+      "relaxed": 1.9
+    },
+    "letterSpacing": {
+      "heading": "0.02em",
+      "body": "0.01em",
+      "eyebrow": "0.1em"
+    }
+  },
+  {
+    "id": "rubik-hebrew-cyrillic",
+    "name": "Rubik + Heebo",
+    "description": "Slightly rounded geometric pairing with native Hebrew, Cyrillic, and Latin support for consumer apps and healthcare.",
+    "industries": [
+      "healthcare",
+      "education",
+      "saas",
+      "ecommerce"
+    ],
+    "tones": [
+      "friendly",
+      "playful",
+      "calm"
+    ],
+    "heading": {
+      "family": "Rubik",
+      "category": "sans-serif",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Rubik",
+      "fallbackStack": "\"Rubik\", -apple-system, sans-serif",
+      "scripts": [
+        "hebrew",
+        "cyrillic",
+        "arabic",
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Heebo",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Heebo",
+      "fallbackStack": "\"Heebo\", -apple-system, sans-serif",
+      "scripts": [
+        "hebrew",
+        "latin",
+        "latin-ext"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.1875rem",
+        "xl": "1.4375rem",
+        "2xl": "1.75rem",
+        "3xl": "2.125rem",
+        "4xl": "2.625rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.18,
+      "normal": 1.6,
+      "relaxed": 1.78
+    },
+    "letterSpacing": {
+      "heading": "-0.015em",
+      "body": "0em",
+      "eyebrow": "0.07em"
+    }
+  },
+  {
+    "id": "hind-devanagari-dev",
+    "name": "Tiro Devanagari Hindi + Hind",
+    "description": "Traditional calligraphic Devanagari serif headings paired with screen-optimized Hind body for Indian education and civic platforms.",
+    "industries": [
+      "education",
+      "civic",
+      "media",
+      "nonprofit"
+    ],
+    "tones": [
+      "warm",
+      "editorial",
+      "friendly"
+    ],
+    "heading": {
+      "family": "Tiro Devanagari Hindi",
+      "category": "serif",
+      "weights": [
+        400
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Tiro+Devanagari+Hindi",
+      "fallbackStack": "\"Tiro Devanagari Hindi\", Georgia, serif",
+      "scripts": [
+        "devanagari",
+        "latin"
+      ],
+      "variable": false
+    },
+    "body": {
+      "family": "Hind",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Hind",
+      "fallbackStack": "\"Hind\", -apple-system, sans-serif",
+      "scripts": [
+        "devanagari",
+        "latin",
+        "latin-ext"
+      ],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.25,
+      "basePx": 17,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1.0625rem",
+        "lg": "1.3125rem",
+        "xl": "1.625rem",
+        "2xl": "2.0625rem",
+        "3xl": "2.625rem",
+        "4xl": "3.375rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.28,
+      "normal": 1.68,
+      "relaxed": 1.88
+    },
+    "letterSpacing": {
+      "heading": "0em",
+      "body": "0em",
+      "eyebrow": "0.06em"
+    }
+  },
+  {
+    "id": "noto-thai-modern",
+    "name": "Anuphan + Sarabun",
+    "description": "Modern loopless Thai display paired with legible Sarabun body copy covering Thai and Latin scripts cleanly.",
+    "industries": [
+      "hospitality",
+      "ecommerce",
+      "saas",
+      "restaurant"
+    ],
+    "tones": [
+      "calm",
+      "minimal",
+      "friendly"
+    ],
+    "heading": {
+      "family": "Anuphan",
+      "category": "sans-serif",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Anuphan",
+      "fallbackStack": "\"Anuphan\", -apple-system, sans-serif",
+      "scripts": [
+        "thai",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Sarabun",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Sarabun",
+      "fallbackStack": "\"Sarabun\", -apple-system, sans-serif",
+      "scripts": [
+        "thai",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "variable": false
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.1875rem",
+        "xl": "1.4375rem",
+        "2xl": "1.75rem",
+        "3xl": "2.125rem",
+        "4xl": "2.625rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.25,
+      "normal": 1.66,
+      "relaxed": 1.85
+    },
+    "letterSpacing": {
+      "heading": "-0.01em",
+      "body": "0em",
+      "eyebrow": "0.06em"
+    }
+  },
+  {
+    "id": "roboto-slab-open",
+    "name": "Roboto Slab + Open Sans + Fira Code",
+    "description": "Apache-2.0 and OFL workhorse pairing with broad Latin, Cyrillic, Greek, and Vietnamese coverage for technical docs and civic tools.",
+    "industries": [
+      "developer-tools",
+      "education",
+      "civic",
+      "nonprofit"
+    ],
+    "tones": [
+      "utilitarian",
+      "friendly",
+      "technical"
+    ],
+    "heading": {
+      "family": "Roboto Slab",
+      "category": "serif",
+      "weights": [
+        600,
+        700
+      ],
+      "license": "Apache-2.0",
+      "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+      "sourceUrl": "https://fonts.google.com/specimen/Roboto+Slab",
+      "fallbackStack": "\"Roboto Slab\", Georgia, serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "body": {
+      "family": "Open Sans",
+      "category": "sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Open+Sans",
+      "fallbackStack": "\"Open Sans\", -apple-system, sans-serif",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek",
+        "hebrew",
+        "vietnamese"
+      ],
+      "variable": true
+    },
+    "mono": {
+      "family": "Fira Code",
+      "category": "monospace",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://fonts.google.com/specimen/Fira+Code",
+      "fallbackStack": "\"Fira Code\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+      "scripts": [
+        "latin",
+        "latin-ext",
+        "cyrillic",
+        "greek"
+      ],
+      "variable": true
+    },
+    "scale": {
+      "ratio": 1.2,
+      "basePx": 16,
+      "steps": {
+        "xs": "0.75rem",
+        "sm": "0.875rem",
+        "base": "1rem",
+        "lg": "1.1875rem",
+        "xl": "1.4375rem",
+        "2xl": "1.75rem",
+        "3xl": "2.125rem",
+        "4xl": "2.625rem"
+      }
+    },
+    "lineHeights": {
+      "tight": 1.18,
+      "normal": 1.6,
+      "relaxed": 1.8
+    },
+    "letterSpacing": {
+      "heading": "-0.015em",
+      "body": "0em",
+      "eyebrow": "0.08em"
+    }
+  }
+]

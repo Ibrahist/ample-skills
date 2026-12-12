@@ -1,0 +1,110 @@
+[
+  {
+    "id": "lucide",
+    "name": "Lucide",
+    "license": "ISC",
+    "homepage": "https://lucide.dev",
+    "npmPackage": "lucide",
+    "defaultStrokeWidth": 1.75,
+    "strokeWidths": [1.5, 1.75, 2],
+    "sizes": { "sm": 16, "md": 20, "lg": 24, "xl": 32 },
+    "style": "outline",
+    "tones": ["precise", "minimal", "technical", "calm"],
+    "industries": ["saas", "developer-tools", "fintech", "healthcare", "education"],
+    "usageRules": [
+      "Use Lucide exclusively across the project; never mix with another outline set.",
+      "Keep stroke-width locked at 1.75px for 18-24px UI icons and 1.5px for 28px+ spot icons.",
+      "Mark decorative icons paired with visible labels as aria-hidden=\"true\"."
+    ]
+  },
+  {
+    "id": "phosphor",
+    "name": "Phosphor Icons",
+    "license": "MIT",
+    "homepage": "https://phosphoricons.com",
+    "npmPackage": "@phosphor-icons/core",
+    "defaultStrokeWidth": 1.5,
+    "strokeWidths": [1.25, 1.5, 2],
+    "sizes": { "sm": 16, "md": 20, "lg": 24, "xl": 32 },
+    "style": "duotone",
+    "tones": ["warm", "crafted", "editorial", "friendly"],
+    "industries": ["restaurant", "hospitality", "ecommerce", "craft", "climate", "nonprofit"],
+    "usageRules": [
+      "Pick one Phosphor weight (regular or light) for navigation and controls; use fill only for active selected state.",
+      "Maintain optical alignment with text baselines using inline-flex and items-center.",
+      "Always pair icon-only buttons with an accessible aria-label."
+    ]
+  },
+  {
+    "id": "tabler",
+    "name": "Tabler Icons",
+    "license": "MIT",
+    "homepage": "https://tabler.io/icons",
+    "npmPackage": "@tabler/icons",
+    "defaultStrokeWidth": 1.5,
+    "strokeWidths": [1.25, 1.5, 2],
+    "sizes": { "sm": 16, "md": 20, "lg": 24, "xl": 32 },
+    "style": "geometric",
+    "tones": ["utilitarian", "technical", "authoritative", "precise"],
+    "industries": ["fintech", "saas", "hardware", "legal", "civic"],
+    "usageRules": [
+      "Use Tabler's 24x24 viewBox natively and scale cleanly to 16px, 20px, or 24px.",
+      "Lock stroke-width to 1.5px across dashboards so tables and forms feel uniform.",
+      "Inherit text color via currentColor so light and dark contrast remains automatic."
+    ]
+  },
+  {
+    "id": "heroicons",
+    "name": "Heroicons",
+    "license": "MIT",
+    "homepage": "https://heroicons.com",
+    "npmPackage": "heroicons",
+    "defaultStrokeWidth": 1.5,
+    "strokeWidths": [1.5],
+    "sizes": { "sm": 16, "md": 20, "lg": 24, "xl": 32 },
+    "style": "solid-and-outline",
+    "tones": ["friendly", "calm", "minimal", "playful"],
+    "industries": ["saas", "education", "healthcare", "nonprofit", "media"],
+    "usageRules": [
+      "Use 20px solid icons for compact buttons and badges, and 24px outline icons for section headers.",
+      "Do not override stroke-width on Heroicons; rely on the optical 16/20/24 variants.",
+      "Keep icon-to-label gap at 6px–8px for clear visual grouping."
+    ]
+  },
+  {
+    "id": "remixicon",
+    "name": "Remix Icon",
+    "license": "Apache-2.0",
+    "homepage": "https://remixicon.com",
+    "npmPackage": "remixicon",
+    "defaultStrokeWidth": 1.75,
+    "strokeWidths": [1.5, 1.75, 2],
+    "sizes": { "sm": 16, "md": 20, "lg": 24, "xl": 32 },
+    "style": "solid-and-outline",
+    "tones": ["bold", "brutalist", "avant-garde", "editorial"],
+    "industries": ["portfolio", "agency", "music", "architecture", "media"],
+    "usageRules": [
+      "Pair line variants for default states with fill variants for active/selected states.",
+      "Keep stroke geometry sharp; avoid adding extra drop shadows behind icons.",
+      "Use SVG sprites or tree-shaken imports instead of loading the entire icon font."
+    ]
+  },
+  {
+    "id": "iconoir",
+    "name": "Iconoir",
+    "license": "MIT",
+    "homepage": "https://iconoir.com",
+    "npmPackage": "iconoir",
+    "defaultStrokeWidth": 1.5,
+    "strokeWidths": [1.25, 1.5, 1.75],
+    "sizes": { "sm": 16, "md": 20, "lg": 24, "xl": 32 },
+    "style": "outline",
+    "tones": ["minimal", "luxurious", "crafted", "organic"],
+    "industries": ["architecture", "portfolio", "hospitality", "craft", "restaurant"],
+    "usageRules": [
+      "Use 1.25px–1.5px strokes on large display surfaces to match thin serif or geometric headings.",
+      "Reserve icons for genuine navigation or action cues rather than repeating them on every paragraph.",
+      "Provide explicit width and height attributes to avoid layout shift."
+    ]
+  }
+]
