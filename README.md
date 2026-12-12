@@ -60,7 +60,7 @@ Palette: `tokyo-vermilion` · Fonts: `Space Grotesk` + `IBM Plex Sans` + `JetBra
 Requires Node.js >= 20 LTS and pnpm >= 9:
 
 ```bash
-git clone https://github.com/ample-skills/ample-skills.git
+git clone https://github.com/Ibrahist/ample-skills.git
 cd ample-skills
 pnpm install
 pnpm run build
