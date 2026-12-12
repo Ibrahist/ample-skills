@@ -4397,29 +4397,43 @@ function getDataPath(filename) {
 function readJson(filename) {
   return JSON.parse(readFileSync(getDataPath(filename), "utf8"));
 }
+var cachedPalettes = null;
+var cachedFonts = null;
+var cachedButtons = null;
+var cachedIcons = null;
+var cachedScales = null;
+var cachedAuditRules = null;
 function loadPalettes() {
-  return PaletteCatalogSchema.parse(readJson("palettes.json"));
+  if (!cachedPalettes) cachedPalettes = PaletteCatalogSchema.parse(readJson("palettes.json"));
+  return cachedPalettes;
 }
 function loadFonts() {
-  return FontCatalogSchema.parse(readJson("fonts.json"));
+  if (!cachedFonts) cachedFonts = FontCatalogSchema.parse(readJson("fonts.json"));
+  return cachedFonts;
 }
 function loadButtons() {
-  return ButtonCatalogSchema.parse(readJson("buttons.json"));
+  if (!cachedButtons) cachedButtons = ButtonCatalogSchema.parse(readJson("buttons.json"));
+  return cachedButtons;
 }
 function loadIcons() {
-  return IconCatalogSchema.parse(readJson("icons.json"));
+  if (!cachedIcons) cachedIcons = IconCatalogSchema.parse(readJson("icons.json"));
+  return cachedIcons;
 }
 function loadScales() {
-  return ScaleCatalogSchema.parse(readJson("scales.json"));
+  if (!cachedScales) cachedScales = ScaleCatalogSchema.parse(readJson("scales.json"));
+  return cachedScales;
 }
 function loadAllCatalogs() {
+  if (!cachedAuditRules) {
+    cachedAuditRules = AuditRuleCatalogSchema.parse(readJson("audit-rules.json"));
+  }
   return {
     palettes: loadPalettes(),
     fonts: loadFonts(),
     buttons: loadButtons(),
     icons: loadIcons(),
     scales: loadScales(),
-    auditRules: AuditRuleCatalogSchema.parse(readJson("audit-rules.json"))
+    auditRules: cachedAuditRules
   };
 }
 

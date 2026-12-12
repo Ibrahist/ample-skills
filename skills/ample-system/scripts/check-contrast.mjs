@@ -4397,8 +4397,10 @@ function getDataPath(filename) {
 function readJson(filename) {
   return JSON.parse(readFileSync(getDataPath(filename), "utf8"));
 }
+var cachedPalettes = null;
 function loadPalettes() {
-  return PaletteCatalogSchema.parse(readJson("palettes.json"));
+  if (!cachedPalettes) cachedPalettes = PaletteCatalogSchema.parse(readJson("palettes.json"));
+  return cachedPalettes;
 }
 
 // src/system/contrast.ts
