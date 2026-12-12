@@ -1,0 +1,12 @@
+.site-navbar {
+  position: sticky;
+  top: 0;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  background: oklch(0.99 0.005 90 / 0.9);
+}
+
+.content-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}

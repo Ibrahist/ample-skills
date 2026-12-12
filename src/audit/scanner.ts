@@ -197,6 +197,22 @@ function detectIdenticalThreeCardRow(content: string, lines: string[], ext: stri
     const headingCount = (blockText.match(/<h[2-4]\b/gi) ?? []).length;
     const paraCount = (blockText.match(/<p\b/gi) ?? []).length;
 
+    // Also detect JSX/TSX uniform cards rendered via .map() inside a 3-column grid
+    if (/\.map\s*\(/.test(blockText)) {
+      const hasCardTemplate =
+        /<(?:div|article|li)\b[^>]*class(?:Name)?=["'][^"']*(?:\bcard\b|\bfeature(?:-[a-z]+)?\b|\bp-[4-8]\b|\brounded-)[^"']*["'][^>]*>/i.test(
+          blockText
+        );
+      if (hasCardTemplate && headingCount >= 1 && paraCount >= 1) {
+        matches.push({
+          ruleId: 'identical-three-card-row',
+          line: i + 1,
+          snippet: `${trimSnippet(line)} (uniform cards rendered via .map())`
+        });
+        continue;
+      }
+    }
+
     if ((cardTagMatches?.length ?? 0) === 3 && headingCount === 3 && paraCount >= 3) {
       // Check whether the 3 opening tags have identical class strings (strong signal of cloned cards)
       const classStrings = (cardTagMatches ?? []).map((tag) => {
@@ -239,11 +255,11 @@ function detectEmojiAsUiIcon(lines: string[], ext: string): RawMatch[] {
   if (!MARKUP_EXTENSIONS.has(ext) || ext === '.mdx') return [];
   const matches: RawMatch[] = [];
 
-  // Common UI-substitute emojis (pictographs & dingbats commonly dropped into buttons/cards/nav)
-  const uiEmojiRegex =
-    /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+  // Match Unicode Emoji_Presentation pictographs or text-default symbols explicitly using emoji variation selector (\uFE0F).
+  // Plain typographic ticks/symbols like ✓ (U+2713), ✔ (U+2714), ✕ (U+2715) without \uFE0F are NOT flagged.
+  const uiEmojiRegex = /(?:\p{Emoji_Presentation}|[\u{2600}-\u{27BF}]\uFE0F)/u;
   const uiChromeTagRegex =
-    /<(?:button|a|h[1-4]|nav|li|span|div)\b[^>]*>[^<]*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+    /<(?:button|a|h[1-4]|nav|li|span|div)\b[^>]*>[^<]*(?:\p{Emoji_Presentation}|[\u{2600}-\u{27BF}]\uFE0F)/u;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? '';
@@ -271,23 +287,106 @@ function detectEmojiAsUiIcon(lines: string[], ext: string): RawMatch[] {
   return matches;
 }
 
-// 5. Glassmorphism everywhere
-function detectGlassmorphismEverywhere(lines: string[]): RawMatch[] {
-  const glassLines: number[] = [];
-  const glassRegex =
-    /\bbackdrop-blur(?:-[a-z0-9]+)?\b|(?:-webkit-)?backdrop-filter\s*:\s*blur\(/i;
-  const glassClassUsage = /\bclass(?:Name)?=["'][^"']*\bglass(?:-card|-panel)?\b[^"']*["']/i;
+// Parse CSS rule blocks cleanly so vendor-prefixed pairs (e.g. -webkit-backdrop-filter + backdrop-filter)
+// inside the same rule block count as a single blurred surface rather than two.
+function findBlurredCssBlockLines(cssContent: string): number[] {
+  const blurredLines: number[] = [];
+  const blurDeclRegex = /(?:-webkit-)?backdrop-filter\s*:\s*blur\(/i;
+  let i = 0;
+  let line = 1;
+  const len = cssContent.length;
 
+  while (i < len) {
+    // Skip /* ... */ comments while tracking newlines
+    if (cssContent[i] === '/' && cssContent[i + 1] === '*') {
+      const end = cssContent.indexOf('*/', i + 2);
+      const stop = end === -1 ? len : end + 2;
+      for (let k = i; k < stop; k++) {
+        if (cssContent[k] === '\n') line++;
+      }
+      i = stop;
+      continue;
+    }
+
+    if (cssContent[i] === '{') {
+      const blockStart = i + 1;
+      const blockLine = line;
+      let depth = 1;
+      i++;
+      while (i < len && depth > 0) {
+        if (cssContent[i] === '/' && cssContent[i + 1] === '*') {
+          const end = cssContent.indexOf('*/', i + 2);
+          const stop = end === -1 ? len : end + 2;
+          for (let k = i; k < stop; k++) {
+            if (cssContent[k] === '\n') line++;
+          }
+          i = stop;
+          continue;
+        }
+        if (cssContent[i] === '\n') line++;
+        else if (cssContent[i] === '{') depth++;
+        else if (cssContent[i] === '}') depth--;
+        i++;
+      }
+      const body = cssContent.slice(blockStart, i - 1);
+      // Only treat leaf declaration blocks (no nested rule blocks) as a surface
+      if (!body.includes('{') && blurDeclRegex.test(body)) {
+        const bodyLines = body.split(/\r?\n/);
+        let matchLine = blockLine;
+        for (let bIdx = 0; bIdx < bodyLines.length; bIdx++) {
+          if (blurDeclRegex.test(bodyLines[bIdx] ?? '')) {
+            matchLine = blockLine + bIdx;
+            break;
+          }
+        }
+        blurredLines.push(matchLine);
+      }
+      continue;
+    }
+
+    if (cssContent[i] === '\n') line++;
+    i++;
+  }
+
+  return blurredLines;
+}
+
+// 5. Glassmorphism everywhere
+function detectGlassmorphismEverywhere(
+  content: string,
+  lines: string[],
+  ext: string
+): RawMatch[] {
+  const blurredSurfaceLines: number[] = [];
+
+  if (STYLE_EXTENSIONS.has(ext)) {
+    blurredSurfaceLines.push(...findBlurredCssBlockLines(content));
+  } else {
+    const twBlurRegex = /\bbackdrop-blur(?:-[a-z0-9]+)?\b/i;
+    const inlineBlurRegex = /style\s*=\s*["'][^"']*(?:-webkit-)?backdrop-filter\s*:\s*blur\(/i;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i] ?? '';
+      if (isCommentLine(line)) continue;
+      if (twBlurRegex.test(line) || inlineBlurRegex.test(line)) {
+        blurredSurfaceLines.push(i + 1);
+      }
+    }
+    // Also inspect any embedded <style> block by rule block
+    const styleMatch = content.match(/<style\b[^>]*>([\s\S]*?)<\/style>/i);
+    if (styleMatch && styleMatch[1] && styleMatch.index !== undefined) {
+      const styleStartLine = content.slice(0, styleMatch.index).split(/\r?\n/).length;
+      for (const relLine of findBlurredCssBlockLines(styleMatch[1])) {
+        blurredSurfaceLines.push(styleStartLine + relLine - 1);
+      }
+    }
+  }
+
+  const glassClassUsage = /\bclass(?:Name)?=["'][^"']*\bglass(?:-card|-panel)?\b[^"']*["']/i;
   let glassClassCount = 0;
   let firstGlassClassLine = -1;
-
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? '';
     if (isCommentLine(line)) continue;
-
-    if (glassRegex.test(line)) {
-      glassLines.push(i + 1);
-    }
     if (glassClassUsage.test(line)) {
       glassClassCount++;
       if (firstGlassClassLine === -1) firstGlassClassLine = i + 1;
@@ -295,12 +394,12 @@ function detectGlassmorphismEverywhere(lines: string[]): RawMatch[] {
   }
 
   const matches: RawMatch[] = [];
-  if (glassLines.length >= 2) {
-    const firstLine = glassLines[0]!;
+  if (blurredSurfaceLines.length >= 2) {
+    const firstLine = blurredSurfaceLines[0]!;
     matches.push({
       ruleId: 'glassmorphism-everywhere',
       line: firstLine,
-      snippet: `${trimSnippet(lines[firstLine - 1] ?? '')} (${glassLines.length} blurred surfaces in file)`
+      snippet: `${trimSnippet(lines[firstLine - 1] ?? '')} (${blurredSurfaceLines.length} blurred surfaces in file)`
     });
   } else if (glassClassCount >= 3 && firstGlassClassLine > 0) {
     matches.push({
@@ -518,7 +617,7 @@ export function scanFile(
     ...detectGradientHeadlineText(lines, ext),
     ...detectIdenticalThreeCardRow(content, lines, ext),
     ...detectEmojiAsUiIcon(lines, ext),
-    ...detectGlassmorphismEverywhere(lines),
+    ...detectGlassmorphismEverywhere(content, lines, ext),
     ...detectUniformLargeRadius(lines),
     ...detectCenteredEverything(lines),
     ...detectVagueHeroCopy(lines, ext),
