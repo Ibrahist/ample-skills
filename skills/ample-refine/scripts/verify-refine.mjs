@@ -5026,6 +5026,7 @@ function extractFingerprint(markup) {
   const formActionCounts = {};
   const inputNameCounts = {};
   const idCounts = {};
+  const behavioralAttrCounts = {};
   const eventHandlerCounts = {};
   const elementCounts = {
     a: 0,
@@ -5057,8 +5058,26 @@ function extractFingerprint(markup) {
       } else if (attrLower === "id" && val.length > 0) {
         inc(idCounts, val);
       }
+      if (attrLower === "type" && val.length > 0 && (lower === "input" || lower === "button" || lower === "select" || lower === "textarea")) {
+        const normalizedType = val.startsWith("{") ? val : val.toLowerCase();
+        inc(behavioralAttrCounts, `${lower}[type=${normalizedType}]`);
+      } else if (attrLower === "required" && (lower === "input" || lower === "select" || lower === "textarea")) {
+        const key = val.length > 0 ? `${lower}[required=${val}]` : `${lower}[required]`;
+        inc(behavioralAttrCounts, key);
+      } else if (attrLower === "disabled" && (lower === "input" || lower === "button" || lower === "select" || lower === "textarea" || lower === "fieldset")) {
+        const key = val.length > 0 ? `${lower}[disabled=${val}]` : `${lower}[disabled]`;
+        inc(behavioralAttrCounts, key);
+      } else if (attrLower === "method" && val.length > 0 && lower === "form") {
+        const normalizedMethod = val.startsWith("{") ? val : val.toLowerCase();
+        inc(behavioralAttrCounts, `form[method=${normalizedMethod}]`);
+      } else if ((attrLower === "for" || attr.name === "htmlFor") && val.length > 0 && lower === "label") {
+        inc(behavioralAttrCounts, `label[for=${val}]`);
+      } else if (attrLower === "target" && val.length > 0 && (lower === "a" || lower === "form" || tag.name === "Link")) {
+        inc(behavioralAttrCounts, `${lower}[target=${val}]`);
+      }
       if (isEventHandlerAttr(attr.name)) {
-        inc(eventHandlerCounts, attr.name);
+        const handlerKey = val.length > 0 ? `${attr.name}=${val}` : attr.name;
+        inc(eventHandlerCounts, handlerKey);
       }
     }
   }
@@ -5072,6 +5091,7 @@ function extractFingerprint(markup) {
     inputNameCounts,
     ids: Object.keys(idCounts).sort(),
     idCounts,
+    behavioralAttrCounts,
     buttonCount: elementCounts.button,
     h1Count: elementCounts.h1,
     landmarks,
@@ -5103,6 +5123,7 @@ function verifyRefinement(beforePath, afterPath) {
   const allMissingFormActions = [];
   const allMissingInputNames = [];
   const allMissingIds = [];
+  const allMissingBehavioralAttrs = [];
   const allMissingEventHandlers = [];
   const allMissingLandmarks = [];
   const allElementCountDrops = [];
@@ -5118,6 +5139,7 @@ function verifyRefinement(beforePath, afterPath) {
         missingFormActions: fpBefore.formActions,
         missingInputNames: fpBefore.inputNames,
         missingIds: fpBefore.ids,
+        missingBehavioralAttrs: Object.keys(fpBefore.behavioralAttrCounts).sort(),
         missingEventHandlers: fpBefore.eventHandlers,
         missingLandmarks: fpBefore.landmarks,
         elementCountDrops: STRICT_COUNT_ELEMENTS.filter((el) => fpBefore.elementCounts[el] > 0).map(
@@ -5129,6 +5151,7 @@ function verifyRefinement(beforePath, afterPath) {
       allMissingFormActions.push(...diff.missingFormActions);
       allMissingInputNames.push(...diff.missingInputNames);
       allMissingIds.push(...diff.missingIds);
+      allMissingBehavioralAttrs.push(...diff.missingBehavioralAttrs);
       allMissingEventHandlers.push(...diff.missingEventHandlers);
       allMissingLandmarks.push(...diff.missingLandmarks);
       for (const drop of diff.elementCountDrops) {
@@ -5142,6 +5165,10 @@ function verifyRefinement(beforePath, afterPath) {
     const missingFormActions = diffCountMaps(fpBefore.formActionCounts, fpAfter.formActionCounts);
     const missingInputNames = diffCountMaps(fpBefore.inputNameCounts, fpAfter.inputNameCounts);
     const missingIds = diffCountMaps(fpBefore.idCounts, fpAfter.idCounts);
+    const missingBehavioralAttrs = diffCountMaps(
+      fpBefore.behavioralAttrCounts,
+      fpAfter.behavioralAttrCounts
+    );
     const missingEventHandlers = diffCountMaps(
       fpBefore.eventHandlerCounts,
       fpAfter.eventHandlerCounts
@@ -5161,7 +5188,7 @@ function verifyRefinement(beforePath, afterPath) {
     if (fpBefore.h1Count > 0 && fpAfter.h1Count < fpBefore.h1Count) {
       h1Preserved = false;
     }
-    const hasFileIssues = missingHrefs.length > 0 || missingFormActions.length > 0 || missingInputNames.length > 0 || missingIds.length > 0 || missingEventHandlers.length > 0 || missingLandmarks.length > 0 || elementCountDrops.length > 0;
+    const hasFileIssues = missingHrefs.length > 0 || missingFormActions.length > 0 || missingInputNames.length > 0 || missingIds.length > 0 || missingBehavioralAttrs.length > 0 || missingEventHandlers.length > 0 || missingLandmarks.length > 0 || elementCountDrops.length > 0;
     if (hasFileIssues) {
       fileDiffs.push({
         file: relFile,
@@ -5170,6 +5197,7 @@ function verifyRefinement(beforePath, afterPath) {
         missingFormActions,
         missingInputNames,
         missingIds,
+        missingBehavioralAttrs,
         missingEventHandlers,
         missingLandmarks,
         elementCountDrops
@@ -5179,10 +5207,11 @@ function verifyRefinement(beforePath, afterPath) {
     allMissingFormActions.push(...missingFormActions);
     allMissingInputNames.push(...missingInputNames);
     allMissingIds.push(...missingIds);
+    allMissingBehavioralAttrs.push(...missingBehavioralAttrs);
     allMissingEventHandlers.push(...missingEventHandlers);
     allMissingLandmarks.push(...missingLandmarks);
   }
-  const behaviorPreserved = fileDiffs.length === 0 && allMissingHrefs.length === 0 && allMissingFormActions.length === 0 && allMissingInputNames.length === 0 && allMissingIds.length === 0 && allMissingEventHandlers.length === 0 && allMissingLandmarks.length === 0 && allElementCountDrops.length === 0 && h1Preserved;
+  const behaviorPreserved = fileDiffs.length === 0 && allMissingHrefs.length === 0 && allMissingFormActions.length === 0 && allMissingInputNames.length === 0 && allMissingIds.length === 0 && allMissingBehavioralAttrs.length === 0 && allMissingEventHandlers.length === 0 && allMissingLandmarks.length === 0 && allElementCountDrops.length === 0 && h1Preserved;
   const auditImproved = auditAfter.summary.total < auditBefore.summary.total && newRuleRegressions.length === 0;
   return {
     beforePath: resolve3(beforePath),
@@ -5195,6 +5224,7 @@ function verifyRefinement(beforePath, afterPath) {
     missingFormActions: allMissingFormActions,
     missingInputNames: allMissingInputNames,
     missingIds: allMissingIds,
+    missingBehavioralAttrs: allMissingBehavioralAttrs,
     missingEventHandlers: allMissingEventHandlers,
     missingLandmarks: allMissingLandmarks,
     elementCountDrops: allElementCountDrops,
@@ -5290,6 +5320,9 @@ function main() {
       if (report.missingFormActions.length) console.log(`  Missing form actions: ${report.missingFormActions.join(", ")}`);
       if (report.missingInputNames.length) console.log(`  Missing input names: ${report.missingInputNames.join(", ")}`);
       if (report.missingIds.length) console.log(`  Missing IDs: ${report.missingIds.join(", ")}`);
+      if (report.missingBehavioralAttrs.length) {
+        console.log(`  Changed/missing attributes: ${report.missingBehavioralAttrs.join(", ")}`);
+      }
       if (report.missingEventHandlers.length) console.log(`  Missing handlers: ${report.missingEventHandlers.join(", ")}`);
       if (report.missingLandmarks.length) console.log(`  Missing landmarks: ${report.missingLandmarks.join(", ")}`);
       if (report.elementCountDrops.length) {

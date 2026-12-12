@@ -26,6 +26,7 @@ export interface BehavioralFingerprint {
   inputNameCounts: Record<string, number>;
   ids: string[];
   idCounts: Record<string, number>;
+  behavioralAttrCounts: Record<string, number>;
   buttonCount: number;
   h1Count: number;
   landmarks: string[];
@@ -41,6 +42,7 @@ export interface FileBehaviorDiff {
   missingFormActions: string[];
   missingInputNames: string[];
   missingIds: string[];
+  missingBehavioralAttrs: string[];
   missingEventHandlers: string[];
   missingLandmarks: string[];
   elementCountDrops: Array<{ element: keyof ElementCounts; before: number; after: number }>;
@@ -57,6 +59,7 @@ export interface RefineVerificationReport {
   missingFormActions: string[];
   missingInputNames: string[];
   missingIds: string[];
+  missingBehavioralAttrs: string[];
   missingEventHandlers: string[];
   missingLandmarks: string[];
   elementCountDrops: Array<{
@@ -129,6 +132,7 @@ export function extractFingerprint(markup: string): BehavioralFingerprint {
   const formActionCounts: Record<string, number> = {};
   const inputNameCounts: Record<string, number> = {};
   const idCounts: Record<string, number> = {};
+  const behavioralAttrCounts: Record<string, number> = {};
   const eventHandlerCounts: Record<string, number> = {};
   const elementCounts: ElementCounts = {
     a: 0,
@@ -168,8 +172,42 @@ export function extractFingerprint(markup: string): BehavioralFingerprint {
         inc(idCounts, val);
       }
 
+      // Track critical behavioral HTML/JSX attributes: type, required, disabled, method, for/htmlFor, target
+      if (
+        attrLower === 'type' &&
+        val.length > 0 &&
+        (lower === 'input' || lower === 'button' || lower === 'select' || lower === 'textarea')
+      ) {
+        const normalizedType = val.startsWith('{') ? val : val.toLowerCase();
+        inc(behavioralAttrCounts, `${lower}[type=${normalizedType}]`);
+      } else if (
+        attrLower === 'required' &&
+        (lower === 'input' || lower === 'select' || lower === 'textarea')
+      ) {
+        const key = val.length > 0 ? `${lower}[required=${val}]` : `${lower}[required]`;
+        inc(behavioralAttrCounts, key);
+      } else if (
+        attrLower === 'disabled' &&
+        (lower === 'input' ||
+          lower === 'button' ||
+          lower === 'select' ||
+          lower === 'textarea' ||
+          lower === 'fieldset')
+      ) {
+        const key = val.length > 0 ? `${lower}[disabled=${val}]` : `${lower}[disabled]`;
+        inc(behavioralAttrCounts, key);
+      } else if (attrLower === 'method' && val.length > 0 && lower === 'form') {
+        const normalizedMethod = val.startsWith('{') ? val : val.toLowerCase();
+        inc(behavioralAttrCounts, `form[method=${normalizedMethod}]`);
+      } else if ((attrLower === 'for' || attr.name === 'htmlFor') && val.length > 0 && lower === 'label') {
+        inc(behavioralAttrCounts, `label[for=${val}]`);
+      } else if (attrLower === 'target' && val.length > 0 && (lower === 'a' || lower === 'form' || tag.name === 'Link')) {
+        inc(behavioralAttrCounts, `${lower}[target=${val}]`);
+      }
+
       if (isEventHandlerAttr(attr.name)) {
-        inc(eventHandlerCounts, attr.name);
+        const handlerKey = val.length > 0 ? `${attr.name}=${val}` : attr.name;
+        inc(eventHandlerCounts, handlerKey);
       }
     }
   }
@@ -185,6 +223,7 @@ export function extractFingerprint(markup: string): BehavioralFingerprint {
     inputNameCounts,
     ids: Object.keys(idCounts).sort(),
     idCounts,
+    behavioralAttrCounts,
     buttonCount: elementCounts.button,
     h1Count: elementCounts.h1,
     landmarks,
@@ -227,6 +266,7 @@ export function verifyRefinement(
   const allMissingFormActions: string[] = [];
   const allMissingInputNames: string[] = [];
   const allMissingIds: string[] = [];
+  const allMissingBehavioralAttrs: string[] = [];
   const allMissingEventHandlers: string[] = [];
   const allMissingLandmarks: string[] = [];
   const allElementCountDrops: Array<{
@@ -249,6 +289,7 @@ export function verifyRefinement(
         missingFormActions: fpBefore.formActions,
         missingInputNames: fpBefore.inputNames,
         missingIds: fpBefore.ids,
+        missingBehavioralAttrs: Object.keys(fpBefore.behavioralAttrCounts).sort(),
         missingEventHandlers: fpBefore.eventHandlers,
         missingLandmarks: fpBefore.landmarks,
         elementCountDrops: STRICT_COUNT_ELEMENTS.filter((el) => fpBefore.elementCounts[el] > 0).map(
@@ -260,6 +301,7 @@ export function verifyRefinement(
       allMissingFormActions.push(...diff.missingFormActions);
       allMissingInputNames.push(...diff.missingInputNames);
       allMissingIds.push(...diff.missingIds);
+      allMissingBehavioralAttrs.push(...diff.missingBehavioralAttrs);
       allMissingEventHandlers.push(...diff.missingEventHandlers);
       allMissingLandmarks.push(...diff.missingLandmarks);
       for (const drop of diff.elementCountDrops) {
@@ -274,6 +316,10 @@ export function verifyRefinement(
     const missingFormActions = diffCountMaps(fpBefore.formActionCounts, fpAfter.formActionCounts);
     const missingInputNames = diffCountMaps(fpBefore.inputNameCounts, fpAfter.inputNameCounts);
     const missingIds = diffCountMaps(fpBefore.idCounts, fpAfter.idCounts);
+    const missingBehavioralAttrs = diffCountMaps(
+      fpBefore.behavioralAttrCounts,
+      fpAfter.behavioralAttrCounts
+    );
     const missingEventHandlers = diffCountMaps(
       fpBefore.eventHandlerCounts,
       fpAfter.eventHandlerCounts
@@ -306,6 +352,7 @@ export function verifyRefinement(
       missingFormActions.length > 0 ||
       missingInputNames.length > 0 ||
       missingIds.length > 0 ||
+      missingBehavioralAttrs.length > 0 ||
       missingEventHandlers.length > 0 ||
       missingLandmarks.length > 0 ||
       elementCountDrops.length > 0;
@@ -318,6 +365,7 @@ export function verifyRefinement(
         missingFormActions,
         missingInputNames,
         missingIds,
+        missingBehavioralAttrs,
         missingEventHandlers,
         missingLandmarks,
         elementCountDrops
@@ -328,6 +376,7 @@ export function verifyRefinement(
     allMissingFormActions.push(...missingFormActions);
     allMissingInputNames.push(...missingInputNames);
     allMissingIds.push(...missingIds);
+    allMissingBehavioralAttrs.push(...missingBehavioralAttrs);
     allMissingEventHandlers.push(...missingEventHandlers);
     allMissingLandmarks.push(...missingLandmarks);
   }
@@ -338,6 +387,7 @@ export function verifyRefinement(
     allMissingFormActions.length === 0 &&
     allMissingInputNames.length === 0 &&
     allMissingIds.length === 0 &&
+    allMissingBehavioralAttrs.length === 0 &&
     allMissingEventHandlers.length === 0 &&
     allMissingLandmarks.length === 0 &&
     allElementCountDrops.length === 0 &&
@@ -358,6 +408,7 @@ export function verifyRefinement(
     missingFormActions: allMissingFormActions,
     missingInputNames: allMissingInputNames,
     missingIds: allMissingIds,
+    missingBehavioralAttrs: allMissingBehavioralAttrs,
     missingEventHandlers: allMissingEventHandlers,
     missingLandmarks: allMissingLandmarks,
     elementCountDrops: allElementCountDrops,
