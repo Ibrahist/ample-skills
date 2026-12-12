@@ -36,6 +36,75 @@ export interface PaletteContrastReport {
 const OKLCH_PARSE_REGEX =
   /^oklch\(\s*(0(?:\.\d+)?|1(?:\.0+)?|\d{1,3}(?:\.\d+)?%)\s+(0(?:\.\d+)?)\s+(\d{1,3}(?:\.\d+)?)(?:\s*\/\s*(0(?:\.\d+)?|1(?:\.0+)?|\d{1,3}%))?\s*\)$/;
 
+const HEX_PARSE_REGEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+export function formatOklch(l: number, c: number, h: number): string {
+  const rl = Math.max(0, Math.min(1, l)).toFixed(3);
+  const rc = Math.max(0, Math.min(0.4, c)).toFixed(3);
+  const rh = (((h % 360) + 360) % 360).toFixed(1);
+  return `oklch(${rl} ${rc} ${rh})`;
+}
+
+function srgbChannelToLinear(channel: number): number {
+  return channel <= 0.04045
+    ? channel / 12.92
+    : Math.pow((channel + 0.055) / 1.055, 2.4);
+}
+
+/**
+ * Converts a 3-digit or 6-digit hex color string into a CSS oklch(L C H) string
+ * using Björn Ottosson's exact linear sRGB -> OKLab -> OKLCH transform.
+ */
+export function hexToOklch(hex: string): string {
+  const clean = hex.trim();
+  if (!HEX_PARSE_REGEX.test(clean)) {
+    throw new Error(`Invalid hex color string: "${hex}". Expected #RGB or #RRGGBB.`);
+  }
+  const digits =
+    clean.length === 4
+      ? clean
+          .slice(1)
+          .split('')
+          .map((ch) => ch + ch)
+          .join('')
+      : clean.slice(1);
+  const r = srgbChannelToLinear(parseInt(digits.slice(0, 2), 16) / 255);
+  const g = srgbChannelToLinear(parseInt(digits.slice(2, 4), 16) / 255);
+  const b = srgbChannelToLinear(parseInt(digits.slice(4, 6), 16) / 255);
+
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bk = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+
+  const C = Math.sqrt(a * a + bk * bk);
+  let H = (Math.atan2(bk, a) * 180) / Math.PI;
+  if (H < 0) H += 360;
+  if (C < 1e-4) H = 0;
+
+  return formatOklch(L, C, H);
+}
+
+/**
+ * Accepts either CSS oklch(...) or #RGB/#RRGGBB hex and returns a valid oklch(...) string.
+ * Preserves valid OKLCH strings verbatim so designer coordinates are never altered.
+ */
+export function normalizeColorToOklch(input: string): string {
+  const trimmed = input.trim();
+  if (OKLCH_PARSE_REGEX.test(trimmed)) {
+    return trimmed;
+  }
+  if (HEX_PARSE_REGEX.test(trimmed)) {
+    return hexToOklch(trimmed);
+  }
+  throw new Error(
+    `Invalid color "${input}". Provide a CSS oklch(L C H) value or hex color (#RGB / #RRGGBB).`
+  );
+}
+
 export function parseOklch(input: string): OklchColor {
   const match = input.trim().match(OKLCH_PARSE_REGEX);
   if (!match) {
@@ -193,4 +262,126 @@ export function checkPaletteContrast(palette: Palette): PaletteContrastReport {
     failures,
     pass: failures.length === 0
   };
+}
+
+export interface CompanionShadeSuggestion {
+  mode: 'light' | 'dark';
+  oklch: string;
+  hex: string;
+  ratioOnBg: number;
+  ratioOnSurface: number;
+  reason: string;
+}
+
+function tuneColorAlongHue(
+  h: number,
+  c: number,
+  startL: number,
+  direction: 'darker' | 'lighter',
+  against: string[],
+  minRatio: number
+): string {
+  let l = startL;
+  const step = direction === 'darker' ? -0.01 : 0.01;
+  for (let i = 0; i < 95; i++) {
+    const candidate = formatOklch(l, c, h);
+    if (against.every((bg) => contrastRatio(candidate, bg) >= minRatio)) {
+      return candidate;
+    }
+    l += step;
+    if (l <= 0.04 || l >= 0.98) break;
+  }
+  return formatOklch(direction === 'darker' ? 0.18 : 0.92, Math.min(c, 0.04), h);
+}
+
+/**
+ * Derives primaryHover, primaryActive, onPrimary, and focusRing from an exact designer brand color
+ * without ever mutating the designer's primary color itself.
+ */
+export function deriveBrandPrimaryRoles(
+  brandOklch: string,
+  modeColors: SemanticColorSet,
+  mode: 'light' | 'dark'
+): {
+  updated: SemanticColorSet;
+  companionSuggestion?: CompanionShadeSuggestion;
+} {
+  const parsed = parseOklch(brandOklch);
+  const updated: SemanticColorSet = { ...modeColors, primary: brandOklch };
+
+  const lightInk = formatOklch(0.985, 0.005, parsed.h);
+  const darkInk = formatOklch(0.145, 0.012, parsed.h);
+  const onPrimary =
+    contrastRatio(lightInk, brandOklch) >= contrastRatio(darkInk, brandOklch)
+      ? lightInk
+      : darkInk;
+  updated.onPrimary = onPrimary;
+
+  const safeDir: 'darker' | 'lighter' = onPrimary === darkInk ? 'lighter' : 'darker';
+  const naturalDelta = mode === 'light' ? -0.05 : 0.05;
+  const hoverNatural = formatOklch(Math.max(0.06, Math.min(0.95, parsed.l + naturalDelta)), parsed.c, parsed.h);
+  const activeNatural = formatOklch(Math.max(0.04, Math.min(0.97, parsed.l + naturalDelta * 1.8)), parsed.c, parsed.h);
+
+  updated.primaryHover =
+    contrastRatio(onPrimary, hoverNatural) >= 4.5
+      ? hoverNatural
+      : tuneColorAlongHue(
+          parsed.h,
+          parsed.c,
+          Math.max(0.06, Math.min(0.95, parsed.l + (safeDir === 'lighter' ? 0.05 : -0.05))),
+          safeDir,
+          [onPrimary],
+          4.5
+        );
+
+  updated.primaryActive =
+    contrastRatio(onPrimary, activeNatural) >= 4.5
+      ? activeNatural
+      : tuneColorAlongHue(
+          parsed.h,
+          parsed.c,
+          Math.max(0.04, Math.min(0.97, parsed.l + (safeDir === 'lighter' ? 0.09 : -0.09))),
+          safeDir,
+          [onPrimary],
+          4.5
+        );
+
+  // Derive focusRing along the brand hue so it always meets >= 3.0:1 against bg and surface
+  const focusDir: 'darker' | 'lighter' = mode === 'light' ? 'darker' : 'lighter';
+  updated.focusRing = tuneColorAlongHue(
+    parsed.h,
+    Math.max(parsed.c, 0.08),
+    parsed.l,
+    focusDir,
+    [modeColors.bg, modeColors.surface],
+    3.2
+  );
+
+  // Check if the designer's untouched primary passes >= 3.0:1 on bg & surface
+  const ratioOnBg = Math.round(contrastRatio(brandOklch, modeColors.bg) * 100) / 100;
+  const ratioOnSurface = Math.round(contrastRatio(brandOklch, modeColors.surface) * 100) / 100;
+
+  let companionSuggestion: CompanionShadeSuggestion | undefined;
+  if (ratioOnBg < 3.0 || ratioOnSurface < 3.0) {
+    const companion = tuneColorAlongHue(
+      parsed.h,
+      parsed.c,
+      parsed.l,
+      focusDir,
+      [modeColors.bg, modeColors.surface],
+      3.5
+    );
+    const compBg = Math.round(contrastRatio(companion, modeColors.bg) * 100) / 100;
+    const compSurf = Math.round(contrastRatio(companion, modeColors.surface) * 100) / 100;
+    companionSuggestion = {
+      mode,
+      oklch: companion,
+      hex: oklchToHex(companion),
+      ratioOnBg: compBg,
+      ratioOnSurface: compSurf,
+      reason: `Designer primary ${brandOklch} (${oklchToHex(brandOklch)}) has ${ratioOnBg}:1 on ${mode} bg and ${ratioOnSurface}:1 on ${mode} surface (WCAG 2.2 AA requires >= 3.0:1 for UI controls).`
+    };
+  }
+
+  return { updated, companionSuggestion };
 }

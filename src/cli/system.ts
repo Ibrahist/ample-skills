@@ -28,6 +28,7 @@ function main(): void {
   let bodyFont: string | undefined;
   let format: 'css' | 'tailwind' | 'json' | 'all' = 'css';
   let outDir: string | undefined;
+  let force = false;
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
@@ -79,6 +80,8 @@ function main(): void {
     } else if (arg === '--out' && next) {
       outDir = next;
       i++;
+    } else if (arg === '--force') {
+      force = true;
     }
   }
 
@@ -102,11 +105,24 @@ function main(): void {
 
   const contrast = checkPaletteContrast(bundle.palette);
   if (!contrast.pass) {
-    console.error('[WARN] Selected palette has contrast violations:');
+    console.error('[ERROR] Selected palette has WCAG 2.2 AA contrast violations:');
     for (const f of contrast.failures) {
       console.error(
-        `  - [${f.mode}] ${f.check.pair}: ${f.check.ratio}:1 < ${f.check.required}:1`
+        `  - [${f.mode}] ${f.check.pair}: ${f.check.ratio}:1 < ${f.check.required}:1 (${f.check.fg} on ${f.check.bg})`
       );
+    }
+    if (bundle.companionSuggestions.length > 0) {
+      console.error('');
+      console.error('Designer color was preserved unchanged. Accessible companion shade suggestions:');
+      for (const s of bundle.companionSuggestions) {
+        console.error(
+          `  - [${s.mode}] ${s.reason}\n    [Suggestion] Use companion shade ${s.oklch} (${s.hex}) — ${s.ratioOnBg}:1 on bg, ${s.ratioOnSurface}:1 on surface.`
+        );
+      }
+    }
+    if (!force) {
+      console.error('\nNo files were written. Pass --force to write tokens despite contrast failures.');
+      process.exit(1);
     }
     process.exitCode = 1;
   }

@@ -12,6 +12,49 @@ import { join } from "node:path";
 
 // src/system/contrast.ts
 var OKLCH_PARSE_REGEX = /^oklch\(\s*(0(?:\.\d+)?|1(?:\.0+)?|\d{1,3}(?:\.\d+)?%)\s+(0(?:\.\d+)?)\s+(\d{1,3}(?:\.\d+)?)(?:\s*\/\s*(0(?:\.\d+)?|1(?:\.0+)?|\d{1,3}%))?\s*\)$/;
+var HEX_PARSE_REGEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+function formatOklch(l, c, h) {
+  const rl = Math.max(0, Math.min(1, l)).toFixed(3);
+  const rc = Math.max(0, Math.min(0.4, c)).toFixed(3);
+  const rh = ((h % 360 + 360) % 360).toFixed(1);
+  return `oklch(${rl} ${rc} ${rh})`;
+}
+function srgbChannelToLinear(channel) {
+  return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+}
+function hexToOklch(hex) {
+  const clean = hex.trim();
+  if (!HEX_PARSE_REGEX.test(clean)) {
+    throw new Error(`Invalid hex color string: "${hex}". Expected #RGB or #RRGGBB.`);
+  }
+  const digits = clean.length === 4 ? clean.slice(1).split("").map((ch) => ch + ch).join("") : clean.slice(1);
+  const r = srgbChannelToLinear(parseInt(digits.slice(0, 2), 16) / 255);
+  const g = srgbChannelToLinear(parseInt(digits.slice(2, 4), 16) / 255);
+  const b = srgbChannelToLinear(parseInt(digits.slice(4, 6), 16) / 255);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bk = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const C = Math.sqrt(a * a + bk * bk);
+  let H = Math.atan2(bk, a) * 180 / Math.PI;
+  if (H < 0) H += 360;
+  if (C < 1e-4) H = 0;
+  return formatOklch(L, C, H);
+}
+function normalizeColorToOklch(input) {
+  const trimmed = input.trim();
+  if (OKLCH_PARSE_REGEX.test(trimmed)) {
+    return trimmed;
+  }
+  if (HEX_PARSE_REGEX.test(trimmed)) {
+    return hexToOklch(trimmed);
+  }
+  throw new Error(
+    `Invalid color "${input}". Provide a CSS oklch(L C H) value or hex color (#RGB / #RRGGBB).`
+  );
+}
 function parseOklch(input) {
   const match = input.trim().match(OKLCH_PARSE_REGEX);
   if (!match) {
@@ -135,6 +178,80 @@ function checkPaletteContrast(palette) {
     failures,
     pass: failures.length === 0
   };
+}
+function tuneColorAlongHue(h, c, startL, direction, against, minRatio) {
+  let l = startL;
+  const step = direction === "darker" ? -0.01 : 0.01;
+  for (let i = 0; i < 95; i++) {
+    const candidate = formatOklch(l, c, h);
+    if (against.every((bg) => contrastRatio(candidate, bg) >= minRatio)) {
+      return candidate;
+    }
+    l += step;
+    if (l <= 0.04 || l >= 0.98) break;
+  }
+  return formatOklch(direction === "darker" ? 0.18 : 0.92, Math.min(c, 0.04), h);
+}
+function deriveBrandPrimaryRoles(brandOklch, modeColors, mode) {
+  const parsed = parseOklch(brandOklch);
+  const updated = { ...modeColors, primary: brandOklch };
+  const lightInk = formatOklch(0.985, 5e-3, parsed.h);
+  const darkInk = formatOklch(0.145, 0.012, parsed.h);
+  const onPrimary = contrastRatio(lightInk, brandOklch) >= contrastRatio(darkInk, brandOklch) ? lightInk : darkInk;
+  updated.onPrimary = onPrimary;
+  const safeDir = onPrimary === darkInk ? "lighter" : "darker";
+  const naturalDelta = mode === "light" ? -0.05 : 0.05;
+  const hoverNatural = formatOklch(Math.max(0.06, Math.min(0.95, parsed.l + naturalDelta)), parsed.c, parsed.h);
+  const activeNatural = formatOklch(Math.max(0.04, Math.min(0.97, parsed.l + naturalDelta * 1.8)), parsed.c, parsed.h);
+  updated.primaryHover = contrastRatio(onPrimary, hoverNatural) >= 4.5 ? hoverNatural : tuneColorAlongHue(
+    parsed.h,
+    parsed.c,
+    Math.max(0.06, Math.min(0.95, parsed.l + (safeDir === "lighter" ? 0.05 : -0.05))),
+    safeDir,
+    [onPrimary],
+    4.5
+  );
+  updated.primaryActive = contrastRatio(onPrimary, activeNatural) >= 4.5 ? activeNatural : tuneColorAlongHue(
+    parsed.h,
+    parsed.c,
+    Math.max(0.04, Math.min(0.97, parsed.l + (safeDir === "lighter" ? 0.09 : -0.09))),
+    safeDir,
+    [onPrimary],
+    4.5
+  );
+  const focusDir = mode === "light" ? "darker" : "lighter";
+  updated.focusRing = tuneColorAlongHue(
+    parsed.h,
+    Math.max(parsed.c, 0.08),
+    parsed.l,
+    focusDir,
+    [modeColors.bg, modeColors.surface],
+    3.2
+  );
+  const ratioOnBg = Math.round(contrastRatio(brandOklch, modeColors.bg) * 100) / 100;
+  const ratioOnSurface = Math.round(contrastRatio(brandOklch, modeColors.surface) * 100) / 100;
+  let companionSuggestion;
+  if (ratioOnBg < 3 || ratioOnSurface < 3) {
+    const companion = tuneColorAlongHue(
+      parsed.h,
+      parsed.c,
+      parsed.l,
+      focusDir,
+      [modeColors.bg, modeColors.surface],
+      3.5
+    );
+    const compBg = Math.round(contrastRatio(companion, modeColors.bg) * 100) / 100;
+    const compSurf = Math.round(contrastRatio(companion, modeColors.surface) * 100) / 100;
+    companionSuggestion = {
+      mode,
+      oklch: companion,
+      hex: oklchToHex(companion),
+      ratioOnBg: compBg,
+      ratioOnSurface: compSurf,
+      reason: `Designer primary ${brandOklch} (${oklchToHex(brandOklch)}) has ${ratioOnBg}:1 on ${mode} bg and ${ratioOnSurface}:1 on ${mode} surface (WCAG 2.2 AA requires >= 3.0:1 for UI controls).`
+    };
+  }
+  return { updated, companionSuggestion };
 }
 
 // src/system/exporters.ts
@@ -4877,6 +4994,7 @@ function selectSystemBundle(request) {
   const excludeFonts = new Set(request.excludeFontIds ?? []);
   const overrides = request.designerOverrides ?? {};
   const suggestionsNote = [];
+  const companionSuggestions = [];
   let palette;
   if (request.paletteId) {
     const found = catalogs.palettes.find((p) => p.id === request.paletteId);
@@ -4894,11 +5012,22 @@ function selectSystemBundle(request) {
     );
   }
   if (overrides.primaryOklch) {
-    palette.light.primary = overrides.primaryOklch;
-    palette.dark.primary = overrides.primaryOklch;
+    const normalizedPrimary = normalizeColorToOklch(overrides.primaryOklch);
+    const lightDerived = deriveBrandPrimaryRoles(normalizedPrimary, palette.light, "light");
+    const darkDerived = deriveBrandPrimaryRoles(normalizedPrimary, palette.dark, "dark");
+    palette.light = lightDerived.updated;
+    palette.dark = darkDerived.updated;
     suggestionsNote.push(
-      `[Designer Asset Preserved] Kept designer-provided primary color (${overrides.primaryOklch}); filled remaining semantic roles only.`
+      `[Designer Asset Preserved] Kept designer-provided primary color (${normalizedPrimary}); derived primaryHover, primaryActive, onPrimary, and focusRing along the brand hue for light and dark modes.`
     );
+    for (const suggestion of [lightDerived.companionSuggestion, darkDerived.companionSuggestion]) {
+      if (suggestion) {
+        companionSuggestions.push(suggestion);
+        suggestionsNote.push(
+          `[Suggestion] ${suggestion.reason} Companion accessible shade for ${suggestion.mode} mode: ${suggestion.oklch} (${suggestion.hex}, ${suggestion.ratioOnBg}:1 on bg, ${suggestion.ratioOnSurface}:1 on surface).`
+        );
+      }
+    }
   }
   let font;
   if (request.fontId) {
@@ -4954,7 +5083,8 @@ function selectSystemBundle(request) {
     scale,
     requiredScripts,
     designerOverrides: overrides,
-    suggestionsNote
+    suggestionsNote,
+    companionSuggestions
   };
 }
 
@@ -4976,6 +5106,7 @@ function main() {
   let bodyFont;
   let format = "css";
   let outDir;
+  let force = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     const next = args[i + 1];
@@ -5026,6 +5157,8 @@ function main() {
     } else if (arg === "--out" && next) {
       outDir = next;
       i++;
+    } else if (arg === "--force") {
+      force = true;
     }
   }
   const bundle = selectSystemBundle({
@@ -5047,11 +5180,25 @@ function main() {
   });
   const contrast = checkPaletteContrast(bundle.palette);
   if (!contrast.pass) {
-    console.error("[WARN] Selected palette has contrast violations:");
+    console.error("[ERROR] Selected palette has WCAG 2.2 AA contrast violations:");
     for (const f of contrast.failures) {
       console.error(
-        `  - [${f.mode}] ${f.check.pair}: ${f.check.ratio}:1 < ${f.check.required}:1`
+        `  - [${f.mode}] ${f.check.pair}: ${f.check.ratio}:1 < ${f.check.required}:1 (${f.check.fg} on ${f.check.bg})`
       );
+    }
+    if (bundle.companionSuggestions.length > 0) {
+      console.error("");
+      console.error("Designer color was preserved unchanged. Accessible companion shade suggestions:");
+      for (const s of bundle.companionSuggestions) {
+        console.error(
+          `  - [${s.mode}] ${s.reason}
+    [Suggestion] Use companion shade ${s.oklch} (${s.hex}) \u2014 ${s.ratioOnBg}:1 on bg, ${s.ratioOnSurface}:1 on surface.`
+        );
+      }
+    }
+    if (!force) {
+      console.error("\nNo files were written. Pass --force to write tokens despite contrast failures.");
+      process.exit(1);
     }
     process.exitCode = 1;
   }

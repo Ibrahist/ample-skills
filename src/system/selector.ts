@@ -9,6 +9,11 @@ import type {
   ToneTag
 } from '../schemas/index.js';
 import { loadAllCatalogs } from './catalogs.js';
+import {
+  deriveBrandPrimaryRoles,
+  normalizeColorToOklch,
+  type CompanionShadeSuggestion
+} from './contrast.js';
 
 export interface SelectionRequest {
   industry?: IndustryTag;
@@ -38,6 +43,7 @@ export interface SystemBundle {
   requiredScripts: ScriptTag[];
   designerOverrides: NonNullable<SelectionRequest['designerOverrides']>;
   suggestionsNote: string[];
+  companionSuggestions: CompanionShadeSuggestion[];
 }
 
 const LANGUAGE_TO_SCRIPTS: Record<string, ScriptTag[]> = {
@@ -119,6 +125,7 @@ export function selectSystemBundle(request: SelectionRequest): SystemBundle {
   const excludeFonts = new Set(request.excludeFontIds ?? []);
   const overrides = request.designerOverrides ?? {};
   const suggestionsNote: string[] = [];
+  const companionSuggestions: CompanionShadeSuggestion[] = [];
 
   // 1. Palette selection (with anti-repetition exclusion)
   let palette: Palette;
@@ -142,11 +149,22 @@ export function selectSystemBundle(request: SelectionRequest): SystemBundle {
   }
 
   if (overrides.primaryOklch) {
-    palette.light.primary = overrides.primaryOklch;
-    palette.dark.primary = overrides.primaryOklch;
+    const normalizedPrimary = normalizeColorToOklch(overrides.primaryOklch);
+    const lightDerived = deriveBrandPrimaryRoles(normalizedPrimary, palette.light, 'light');
+    const darkDerived = deriveBrandPrimaryRoles(normalizedPrimary, palette.dark, 'dark');
+    palette.light = lightDerived.updated;
+    palette.dark = darkDerived.updated;
     suggestionsNote.push(
-      `[Designer Asset Preserved] Kept designer-provided primary color (${overrides.primaryOklch}); filled remaining semantic roles only.`
+      `[Designer Asset Preserved] Kept designer-provided primary color (${normalizedPrimary}); derived primaryHover, primaryActive, onPrimary, and focusRing along the brand hue for light and dark modes.`
     );
+    for (const suggestion of [lightDerived.companionSuggestion, darkDerived.companionSuggestion]) {
+      if (suggestion) {
+        companionSuggestions.push(suggestion);
+        suggestionsNote.push(
+          `[Suggestion] ${suggestion.reason} Companion accessible shade for ${suggestion.mode} mode: ${suggestion.oklch} (${suggestion.hex}, ${suggestion.ratioOnBg}:1 on bg, ${suggestion.ratioOnSurface}:1 on surface).`
+        );
+      }
+    }
   }
 
   // 2. Font pairing selection (enforcing language/script coverage + anti-repetition)
@@ -233,6 +251,7 @@ export function selectSystemBundle(request: SelectionRequest): SystemBundle {
     scale,
     requiredScripts,
     designerOverrides: overrides,
-    suggestionsNote
+    suggestionsNote,
+    companionSuggestions
   };
 }
