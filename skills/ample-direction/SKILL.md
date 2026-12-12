@@ -38,10 +38,10 @@ See [references/intake-questions.md](references/intake-questions.md) for gap-fil
 
 ### Step 3: Propose 3 Clearly Different Directions
 
-Run the offline proposer script to pull 3 distinct, non-repeating candidates from the 32+ palettes and 32+ open-licensed font pairings:
+Run the bundled offline proposer script relative to this skill directory (no `pnpm install` required) to pull 3 distinct, non-repeating candidates from `assets/data/palettes.json` and `assets/data/fonts.json`:
 
 ```bash
-pnpm run direction -- \
+node scripts/propose-directions.mjs \
   --product "Meridian Ledger" \
   --audience "European finance controllers" \
   --industry fintech \

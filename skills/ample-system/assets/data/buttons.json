@@ -1,0 +1,198 @@
+[
+  {
+    "id": "crisp-utilitarian",
+    "name": "Crisp Utilitarian",
+    "description": "Tight corner radii, crisp 1px borders, and restrained elevation suited to data-dense SaaS, developer tools, and finance workspaces.",
+    "tones": ["precise", "technical", "utilitarian", "minimal"],
+    "radius": "6px",
+    "fontWeight": 500,
+    "letterSpacing": "-0.005em",
+    "transition": "background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease",
+    "sizes": {
+      "sm": { "height": "32px", "paddingX": "12px", "paddingY": "6px", "fontSize": "0.8125rem", "gap": "6px", "iconSize": "15px" },
+      "md": { "height": "40px", "paddingX": "16px", "paddingY": "8px", "fontSize": "0.875rem", "gap": "8px", "iconSize": "17px" },
+      "lg": { "height": "46px", "paddingX": "22px", "paddingY": "11px", "fontSize": "0.9375rem", "gap": "8px", "iconSize": "18px" }
+    },
+    "variants": {
+      "primary": {
+        "default": { "background": "var(--color-primary)", "color": "var(--color-on-primary)", "border": "1px solid transparent", "shadow": "0 1px 2px oklch(0 0 0 / 0.08)" },
+        "hover": { "background": "var(--color-primary-hover)", "color": "var(--color-on-primary)", "border": "1px solid transparent", "shadow": "0 2px 4px oklch(0 0 0 / 0.12)" },
+        "focusVisible": { "background": "var(--color-primary)", "color": "var(--color-on-primary)", "border": "1px solid transparent", "shadow": "none", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-primary-active)", "color": "var(--color-on-primary)", "border": "1px solid transparent", "shadow": "none" },
+        "disabled": { "background": "var(--color-surface-muted)", "color": "var(--color-text-muted)", "border": "1px solid var(--color-border)", "shadow": "none", "opacity": "0.6", "cursor": "not-allowed" },
+        "loading": { "background": "var(--color-primary)", "color": "var(--color-on-primary)", "border": "1px solid transparent", "shadow": "none", "opacity": "0.85", "cursor": "progress" }
+      },
+      "secondary": {
+        "default": { "background": "var(--color-secondary)", "color": "var(--color-on-secondary)", "border": "1px solid var(--color-border-strong)", "shadow": "none" },
+        "hover": { "background": "var(--color-secondary-hover)", "color": "var(--color-on-secondary)", "border": "1px solid var(--color-border-strong)", "shadow": "none" },
+        "focusVisible": { "background": "var(--color-secondary)", "color": "var(--color-on-secondary)", "border": "1px solid var(--color-border-strong)", "shadow": "none", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-surface-muted)", "color": "var(--color-text)", "border": "1px solid var(--color-border-strong)", "shadow": "none" },
+        "disabled": { "background": "var(--color-surface-muted)", "color": "var(--color-text-muted)", "border": "1px solid var(--color-border)", "shadow": "none", "opacity": "0.6", "cursor": "not-allowed" },
+        "loading": { "background": "var(--color-secondary)", "color": "var(--color-on-secondary)", "border": "1px solid var(--color-border-strong)", "shadow": "none", "opacity": "0.85", "cursor": "progress" }
+      },
+      "tertiary": {
+        "default": { "background": "transparent", "color": "var(--color-text)", "border": "1px solid transparent", "shadow": "none" },
+        "hover": { "background": "var(--color-surface-muted)", "color": "var(--color-text)", "border": "1px solid transparent", "shadow": "none" },
+        "focusVisible": { "background": "transparent", "color": "var(--color-text)", "border": "1px solid transparent", "shadow": "none", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-secondary)", "color": "var(--color-on-secondary)", "border": "1px solid transparent", "shadow": "none" },
+        "disabled": { "background": "transparent", "color": "var(--color-text-muted)", "border": "1px solid transparent", "shadow": "none", "opacity": "0.55", "cursor": "not-allowed" },
+        "loading": { "background": "transparent", "color": "var(--color-text)", "border": "1px solid transparent", "shadow": "none", "opacity": "0.8", "cursor": "progress" }
+      },
+      "destructive": {
+        "default": { "background": "var(--color-danger)", "color": "var(--color-on-danger)", "border": "1px solid transparent", "shadow": "0 1px 2px oklch(0 0 0 / 0.08)" },
+        "hover": { "background": "var(--color-danger-hover)", "color": "var(--color-on-danger)", "border": "1px solid transparent", "shadow": "0 2px 4px oklch(0 0 0 / 0.12)" },
+        "focusVisible": { "background": "var(--color-danger)", "color": "var(--color-on-danger)", "border": "1px solid transparent", "shadow": "none", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-danger-hover)", "color": "var(--color-on-danger)", "border": "1px solid transparent", "shadow": "none" },
+        "disabled": { "background": "var(--color-surface-muted)", "color": "var(--color-text-muted)", "border": "1px solid var(--color-border)", "shadow": "none", "opacity": "0.6", "cursor": "not-allowed" },
+        "loading": { "background": "var(--color-danger)", "color": "var(--color-on-danger)", "border": "1px solid transparent", "shadow": "none", "opacity": "0.85", "cursor": "progress" }
+      }
+    }
+  },
+  {
+    "id": "editorial-hairline",
+    "name": "Editorial Hairline",
+    "description": "Sharp 2px corners, generous horizontal breathing room, and refined print-inspired borders suited to hospitality, publishing, and architecture.",
+    "tones": ["editorial", "luxurious", "calm", "authoritative"],
+    "radius": "2px",
+    "fontWeight": 500,
+    "letterSpacing": "0.04em",
+    "transition": "background-color 180ms ease, color 180ms ease, border-color 180ms ease",
+    "sizes": {
+      "sm": { "height": "36px", "paddingX": "16px", "paddingY": "8px", "fontSize": "0.8125rem", "gap": "8px", "iconSize": "15px" },
+      "md": { "height": "44px", "paddingX": "24px", "paddingY": "10px", "fontSize": "0.875rem", "gap": "8px", "iconSize": "16px" },
+      "lg": { "height": "52px", "paddingX": "30px", "paddingY": "14px", "fontSize": "0.9375rem", "gap": "10px", "iconSize": "18px" }
+    },
+    "variants": {
+      "primary": {
+        "default": { "background": "var(--color-primary)", "color": "var(--color-on-primary)", "border": "1px solid var(--color-primary)", "shadow": "none" },
+        "hover": { "background": "var(--color-primary-hover)", "color": "var(--color-on-primary)", "border": "1px solid var(--color-primary-hover)", "shadow": "none" },
+        "focusVisible": { "background": "var(--color-primary)", "color": "var(--color-on-primary)", "border": "1px solid var(--color-primary)", "shadow": "none", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-primary-active)", "color": "var(--color-on-primary)", "border": "1px solid var(--color-primary-active)", "shadow": "none" },
+        "disabled": { "background": "var(--color-surface-muted)", "color": "var(--color-text-muted)", "border": "1px solid var(--color-border)", "shadow": "none", "opacity": "0.55", "cursor": "not-allowed" },
+        "loading": { "background": "var(--color-primary)", "color": "var(--color-on-primary)", "border": "1px solid var(--color-primary)", "shadow": "none", "opacity": "0.8", "cursor": "progress" }
+      },
+      "secondary": {
+        "default": { "background": "transparent", "color": "var(--color-text)", "border": "1px solid var(--color-border-strong)", "shadow": "none" },
+        "hover": { "background": "var(--color-surface-muted)", "color": "var(--color-text)", "border": "1px solid var(--color-text)", "shadow": "none" },
+        "focusVisible": { "background": "transparent", "color": "var(--color-text)", "border": "1px solid var(--color-text)", "shadow": "none", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-secondary)", "color": "var(--color-on-secondary)", "border": "1px solid var(--color-text)", "shadow": "none" },
+        "disabled": { "background": "transparent", "color": "var(--color-text-muted)", "border": "1px solid var(--color-border)", "shadow": "none", "opacity": "0.55", "cursor": "not-allowed" },
+        "loading": { "background": "transparent", "color": "var(--color-text)", "border": "1px solid var(--color-border-strong)", "shadow": "none", "opacity": "0.8", "cursor": "progress" }
+      },
+      "tertiary": {
+        "default": { "background": "transparent", "color": "var(--color-text)", "border": "1px solid transparent", "shadow": "none" },
+        "hover": { "background": "transparent", "color": "var(--color-primary)", "border": "1px solid transparent", "shadow": "none" },
+        "focusVisible": { "background": "transparent", "color": "var(--color-text)", "border": "1px solid transparent", "shadow": "none", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-surface-muted)", "color": "var(--color-text)", "border": "1px solid transparent", "shadow": "none" },
+        "disabled": { "background": "transparent", "color": "var(--color-text-muted)", "border": "1px solid transparent", "shadow": "none", "opacity": "0.5", "cursor": "not-allowed" },
+        "loading": { "background": "transparent", "color": "var(--color-text)", "border": "1px solid transparent", "shadow": "none", "opacity": "0.75", "cursor": "progress" }
+      },
+      "destructive": {
+        "default": { "background": "var(--color-danger)", "color": "var(--color-on-danger)", "border": "1px solid var(--color-danger)", "shadow": "none" },
+        "hover": { "background": "var(--color-danger-hover)", "color": "var(--color-on-danger)", "border": "1px solid var(--color-danger-hover)", "shadow": "none" },
+        "focusVisible": { "background": "var(--color-danger)", "color": "var(--color-on-danger)", "border": "1px solid var(--color-danger)", "shadow": "none", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-danger-hover)", "color": "var(--color-on-danger)", "border": "1px solid var(--color-danger-hover)", "shadow": "none" },
+        "disabled": { "background": "var(--color-surface-muted)", "color": "var(--color-text-muted)", "border": "1px solid var(--color-border)", "shadow": "none", "opacity": "0.55", "cursor": "not-allowed" },
+        "loading": { "background": "var(--color-danger)", "color": "var(--color-on-danger)", "border": "1px solid var(--color-danger)", "shadow": "none", "opacity": "0.8", "cursor": "progress" }
+      }
+    }
+  },
+  {
+    "id": "warm-pill",
+    "name": "Warm Pill",
+    "description": "Full pill radius with welcoming touch targets suited to consumer products, hospitality booking, wellness, and friendly education.",
+    "tones": ["warm", "friendly", "organic", "playful"],
+    "radius": "9999px",
+    "fontWeight": 600,
+    "letterSpacing": "0em",
+    "transition": "background-color 150ms ease, box-shadow 150ms ease, transform 100ms ease",
+    "sizes": {
+      "sm": { "height": "36px", "paddingX": "16px", "paddingY": "8px", "fontSize": "0.875rem", "gap": "6px", "iconSize": "16px" },
+      "md": { "height": "44px", "paddingX": "22px", "paddingY": "10px", "fontSize": "0.9375rem", "gap": "8px", "iconSize": "18px" },
+      "lg": { "height": "52px", "paddingX": "28px", "paddingY": "13px", "fontSize": "1rem", "gap": "10px", "iconSize": "20px" }
+    },
+    "variants": {
+      "primary": {
+        "default": { "background": "var(--color-primary)", "color": "var(--color-on-primary)", "border": "1px solid transparent", "shadow": "0 2px 6px oklch(0 0 0 / 0.1)" },
+        "hover": { "background": "var(--color-primary-hover)", "color": "var(--color-on-primary)", "border": "1px solid transparent", "shadow": "0 4px 10px oklch(0 0 0 / 0.14)" },
+        "focusVisible": { "background": "var(--color-primary)", "color": "var(--color-on-primary)", "border": "1px solid transparent", "shadow": "none", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-primary-active)", "color": "var(--color-on-primary)", "border": "1px solid transparent", "shadow": "none" },
+        "disabled": { "background": "var(--color-surface-muted)", "color": "var(--color-text-muted)", "border": "1px solid var(--color-border)", "shadow": "none", "opacity": "0.6", "cursor": "not-allowed" },
+        "loading": { "background": "var(--color-primary)", "color": "var(--color-on-primary)", "border": "1px solid transparent", "shadow": "none", "opacity": "0.85", "cursor": "progress" }
+      },
+      "secondary": {
+        "default": { "background": "var(--color-secondary)", "color": "var(--color-on-secondary)", "border": "1px solid var(--color-border)", "shadow": "none" },
+        "hover": { "background": "var(--color-secondary-hover)", "color": "var(--color-on-secondary)", "border": "1px solid var(--color-border-strong)", "shadow": "none" },
+        "focusVisible": { "background": "var(--color-secondary)", "color": "var(--color-on-secondary)", "border": "1px solid var(--color-border-strong)", "shadow": "none", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-surface-muted)", "color": "var(--color-text)", "border": "1px solid var(--color-border-strong)", "shadow": "none" },
+        "disabled": { "background": "var(--color-surface-muted)", "color": "var(--color-text-muted)", "border": "1px solid var(--color-border)", "shadow": "none", "opacity": "0.6", "cursor": "not-allowed" },
+        "loading": { "background": "var(--color-secondary)", "color": "var(--color-on-secondary)", "border": "1px solid var(--color-border)", "shadow": "none", "opacity": "0.85", "cursor": "progress" }
+      },
+      "tertiary": {
+        "default": { "background": "transparent", "color": "var(--color-text)", "border": "1px solid transparent", "shadow": "none" },
+        "hover": { "background": "var(--color-surface-muted)", "color": "var(--color-text)", "border": "1px solid transparent", "shadow": "none" },
+        "focusVisible": { "background": "transparent", "color": "var(--color-text)", "border": "1px solid transparent", "shadow": "none", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-secondary)", "color": "var(--color-on-secondary)", "border": "1px solid transparent", "shadow": "none" },
+        "disabled": { "background": "transparent", "color": "var(--color-text-muted)", "border": "1px solid transparent", "shadow": "none", "opacity": "0.55", "cursor": "not-allowed" },
+        "loading": { "background": "transparent", "color": "var(--color-text)", "border": "1px solid transparent", "shadow": "none", "opacity": "0.8", "cursor": "progress" }
+      },
+      "destructive": {
+        "default": { "background": "var(--color-danger)", "color": "var(--color-on-danger)", "border": "1px solid transparent", "shadow": "0 2px 6px oklch(0 0 0 / 0.1)" },
+        "hover": { "background": "var(--color-danger-hover)", "color": "var(--color-on-danger)", "border": "1px solid transparent", "shadow": "0 4px 10px oklch(0 0 0 / 0.14)" },
+        "focusVisible": { "background": "var(--color-danger)", "color": "var(--color-on-danger)", "border": "1px solid transparent", "shadow": "none", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-danger-hover)", "color": "var(--color-on-danger)", "border": "1px solid transparent", "shadow": "none" },
+        "disabled": { "background": "var(--color-surface-muted)", "color": "var(--color-text-muted)", "border": "1px solid var(--color-border)", "shadow": "none", "opacity": "0.6", "cursor": "not-allowed" },
+        "loading": { "background": "var(--color-danger)", "color": "var(--color-on-danger)", "border": "1px solid transparent", "shadow": "none", "opacity": "0.85", "cursor": "progress" }
+      }
+    }
+  },
+  {
+    "id": "tactile-hardware",
+    "name": "Tactile Hardware",
+    "description": "Zero-radius mechanical switches with crisp offset shadows and decisive press states suited to industrial design, hardware, and avant-garde portfolios.",
+    "tones": ["brutalist", "bold", "crafted", "avant-garde"],
+    "radius": "0px",
+    "fontWeight": 600,
+    "letterSpacing": "0.02em",
+    "transition": "background-color 120ms ease, box-shadow 120ms ease, transform 80ms ease",
+    "sizes": {
+      "sm": { "height": "34px", "paddingX": "14px", "paddingY": "6px", "fontSize": "0.8125rem", "gap": "6px", "iconSize": "15px" },
+      "md": { "height": "42px", "paddingX": "20px", "paddingY": "10px", "fontSize": "0.875rem", "gap": "8px", "iconSize": "17px" },
+      "lg": { "height": "50px", "paddingX": "26px", "paddingY": "12px", "fontSize": "0.9375rem", "gap": "10px", "iconSize": "19px" }
+    },
+    "variants": {
+      "primary": {
+        "default": { "background": "var(--color-primary)", "color": "var(--color-on-primary)", "border": "1.5px solid var(--color-text)", "shadow": "3px 3px 0 var(--color-text)" },
+        "hover": { "background": "var(--color-primary-hover)", "color": "var(--color-on-primary)", "border": "1.5px solid var(--color-text)", "shadow": "4px 4px 0 var(--color-text)" },
+        "focusVisible": { "background": "var(--color-primary)", "color": "var(--color-on-primary)", "border": "1.5px solid var(--color-text)", "shadow": "3px 3px 0 var(--color-text)", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-primary-active)", "color": "var(--color-on-primary)", "border": "1.5px solid var(--color-text)", "shadow": "1px 1px 0 var(--color-text)" },
+        "disabled": { "background": "var(--color-surface-muted)", "color": "var(--color-text-muted)", "border": "1.5px solid var(--color-border)", "shadow": "none", "opacity": "0.6", "cursor": "not-allowed" },
+        "loading": { "background": "var(--color-primary)", "color": "var(--color-on-primary)", "border": "1.5px solid var(--color-text)", "shadow": "2px 2px 0 var(--color-text)", "opacity": "0.85", "cursor": "progress" }
+      },
+      "secondary": {
+        "default": { "background": "var(--color-surface)", "color": "var(--color-text)", "border": "1.5px solid var(--color-text)", "shadow": "3px 3px 0 var(--color-border-strong)" },
+        "hover": { "background": "var(--color-surface-muted)", "color": "var(--color-text)", "border": "1.5px solid var(--color-text)", "shadow": "4px 4px 0 var(--color-text)" },
+        "focusVisible": { "background": "var(--color-surface)", "color": "var(--color-text)", "border": "1.5px solid var(--color-text)", "shadow": "3px 3px 0 var(--color-border-strong)", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-secondary)", "color": "var(--color-on-secondary)", "border": "1.5px solid var(--color-text)", "shadow": "1px 1px 0 var(--color-text)" },
+        "disabled": { "background": "var(--color-surface-muted)", "color": "var(--color-text-muted)", "border": "1.5px solid var(--color-border)", "shadow": "none", "opacity": "0.6", "cursor": "not-allowed" },
+        "loading": { "background": "var(--color-surface)", "color": "var(--color-text)", "border": "1.5px solid var(--color-text)", "shadow": "2px 2px 0 var(--color-border-strong)", "opacity": "0.85", "cursor": "progress" }
+      },
+      "tertiary": {
+        "default": { "background": "transparent", "color": "var(--color-text)", "border": "1.5px solid transparent", "shadow": "none" },
+        "hover": { "background": "var(--color-surface-muted)", "color": "var(--color-text)", "border": "1.5px solid var(--color-border-strong)", "shadow": "none" },
+        "focusVisible": { "background": "transparent", "color": "var(--color-text)", "border": "1.5px solid var(--color-border-strong)", "shadow": "none", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-secondary)", "color": "var(--color-on-secondary)", "border": "1.5px solid var(--color-text)", "shadow": "none" },
+        "disabled": { "background": "transparent", "color": "var(--color-text-muted)", "border": "1.5px solid transparent", "shadow": "none", "opacity": "0.55", "cursor": "not-allowed" },
+        "loading": { "background": "transparent", "color": "var(--color-text)", "border": "1.5px solid transparent", "shadow": "none", "opacity": "0.8", "cursor": "progress" }
+      },
+      "destructive": {
+        "default": { "background": "var(--color-danger)", "color": "var(--color-on-danger)", "border": "1.5px solid var(--color-text)", "shadow": "3px 3px 0 var(--color-text)" },
+        "hover": { "background": "var(--color-danger-hover)", "color": "var(--color-on-danger)", "border": "1.5px solid var(--color-text)", "shadow": "4px 4px 0 var(--color-text)" },
+        "focusVisible": { "background": "var(--color-danger)", "color": "var(--color-on-danger)", "border": "1.5px solid var(--color-text)", "shadow": "3px 3px 0 var(--color-text)", "outline": "2px solid var(--color-focus-ring)" },
+        "active": { "background": "var(--color-danger-hover)", "color": "var(--color-on-danger)", "border": "1.5px solid var(--color-text)", "shadow": "1px 1px 0 var(--color-text)" },
+        "disabled": { "background": "var(--color-surface-muted)", "color": "var(--color-text-muted)", "border": "1.5px solid var(--color-border)", "shadow": "none", "opacity": "0.6", "cursor": "not-allowed" },
+        "loading": { "background": "var(--color-danger)", "color": "var(--color-on-danger)", "border": "1.5px solid var(--color-text)", "shadow": "2px 2px 0 var(--color-text)", "opacity": "0.85", "cursor": "progress" }
+      }
+    }
+  }
+]

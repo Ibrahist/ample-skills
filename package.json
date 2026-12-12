@@ -6,7 +6,9 @@
   "license": "MIT",
   "packageManager": "pnpm@10.28.0",
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild"]
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   },
   "repository": {
     "type": "git",
@@ -23,7 +25,8 @@
     "ample-refine": "./dist/cli/refine.js"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && pnpm run bundle:skills",
+    "bundle:skills": "tsx src/cli/bundle-skills.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests",
     "test": "vitest run",
@@ -32,10 +35,11 @@
     "system": "tsx src/cli/system.ts",
     "direction": "tsx src/cli/direction.ts",
     "refine": "tsx src/cli/refine.ts",
+    "check:bundles": "tsx src/cli/bundle-skills.ts --check",
     "check:contrast": "tsx src/cli/check-contrast.ts",
     "check:data": "tsx src/cli/validate-data.ts",
     "check:skills": "tsx src/cli/validate-skills.ts",
-    "verify": "pnpm run typecheck && pnpm run lint && pnpm run check:data && pnpm run check:contrast && pnpm run check:skills && pnpm run test"
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm run check:data && pnpm run check:contrast && pnpm run check:skills && pnpm run check:bundles && pnpm run test"
   },
   "dependencies": {
     "yaml": "^2.7.0",
@@ -44,6 +48,7 @@
   "devDependencies": {
     "@eslint/js": "^9.22.0",
     "@types/node": "^22.13.10",
+    "esbuild": "^0.28.2",
     "eslint": "^9.22.0",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",

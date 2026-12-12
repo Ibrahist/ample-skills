@@ -2,13 +2,15 @@ import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const currentDir = dirname(fileURLToPath(import.meta.url));
+function getCurrentDir(): string {
+  return dirname(fileURLToPath(import.meta.url));
+}
 
 /**
  * Resolves the repository root regardless of whether code runs from src/ or dist/.
  */
 export function getRepoRoot(): string {
-  let dir = currentDir;
+  let dir = getCurrentDir();
   for (let i = 0; i < 6; i++) {
     if (existsSync(resolve(dir, 'package.json')) && existsSync(resolve(dir, 'data'))) {
       return dir;
@@ -23,7 +25,16 @@ export function getRepoRoot(): string {
   return process.cwd();
 }
 
+/**
+ * Resolves a data catalog JSON file.
+ * Checks bundled skill assets (`../assets/data/<filename>`) first so standalone copied skills
+ * work without the repository, then falls back to `<repo>/data/<filename>`.
+ */
 export function getDataPath(filename: string): string {
+  const bundledPath = resolve(getCurrentDir(), '..', 'assets', 'data', filename);
+  if (existsSync(bundledPath)) {
+    return bundledPath;
+  }
   return resolve(getRepoRoot(), 'data', filename);
 }
 

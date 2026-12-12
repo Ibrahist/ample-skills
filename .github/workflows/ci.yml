@@ -33,7 +33,10 @@ jobs:
         run: pnpm run lint
 
       - name: Build TypeScript
-        run: pnpm run build
+        run: pnpm exec tsc -p tsconfig.json
+
+      - name: Verify bundled skills have not drifted
+        run: pnpm run check:bundles
 
       - name: Validate Zod data catalogs
         run: pnpm run check:data

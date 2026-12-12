@@ -36,22 +36,18 @@ Apply approved changes in a clean sequence (see [references/safe-refactor-patter
 
 ### Step 3: Verify Behavior & Audit Delta Offline
 
-Re-run `ample-audit` on the refined target to confirm findings decreased with zero new rule regressions:
+Re-run the bundled verifier relative to this skill directory (no `pnpm install` required) when comparing before/after directories or snapshots:
 
 ```bash
-pnpm run audit -- <target-directory>
+node scripts/verify-refine.mjs --before <before-dir> --after <after-dir>
 ```
 
-When comparing before/after directories or snapshots, run the deterministic behavioral parity check:
-
-```bash
-pnpm run refine -- --before <before-dir> --after <after-dir>
-```
+You can also run `ample-audit`'s bundled `scripts/run-audit.mjs <target-directory>` directly on the refined target to confirm findings decreased with zero new rule regressions.
 
 Confirm:
 - Audit finding count decreased and zero new rule regressions were introduced.
-- All links (`href`), form `action`s, input `name`s, event handlers, landmarks, and `<h1>` structure remain intact.
-- All color pairs pass WCAG 2.2 AA contrast (`pnpm run check:contrast`).
+- All links (`href`), form `action`s, input `name`s, interactive `id`s, button counts, event handlers, landmarks, and `<h1>` structure remain intact.
+- All color pairs pass WCAG 2.2 AA contrast.
 
 ### Step 4: Report Summary
 

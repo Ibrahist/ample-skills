@@ -27,15 +27,15 @@ Before judging findings, read any available brand docs, `README`, `.ampleignore.
 
 ### Step 2: Run the Deterministic Offline Scanner
 
-Run the scanner from the `ample-skills` repository or bundled script against the target project directory:
+Run the bundled scanner script relative to this skill directory (no `pnpm install` required):
 
 ```bash
-pnpm run audit -- <target-directory>
+node scripts/run-audit.mjs <target-directory>
 # Or for machine-readable output:
-pnpm run audit -- <target-directory> --json
+node scripts/run-audit.mjs <target-directory> --json
 ```
 
-The scanner runs completely offline, sends zero telemetry, and evaluates the 10 core rules defined in `data/audit-rules.json`:
+The scanner runs completely offline, sends zero telemetry, and evaluates the 10 core rules bundled in `assets/data/audit-rules.json`:
 
 1. `unprompted-purple-blue-gradient` (high)
 2. `gradient-headline-text` (high)

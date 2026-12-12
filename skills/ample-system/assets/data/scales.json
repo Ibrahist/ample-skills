@@ -1,0 +1,158 @@
+[
+  {
+    "id": "compact-precision",
+    "name": "Compact Precision",
+    "description": "Tight 4px rhythm, subtle crisp corners, hairline elevation, and snappy state transitions for workspaces and B2B SaaS.",
+    "tones": ["precise", "technical", "utilitarian", "authoritative"],
+    "spacingBasePx": 4,
+    "spacing": {
+      "1": "0.25rem",
+      "2": "0.5rem",
+      "3": "0.75rem",
+      "4": "1rem",
+      "6": "1.5rem",
+      "8": "2rem",
+      "12": "3rem",
+      "16": "4rem",
+      "24": "6rem"
+    },
+    "radius": {
+      "none": "0px",
+      "sm": "4px",
+      "md": "6px",
+      "lg": "10px",
+      "pill": "9999px"
+    },
+    "shadow": {
+      "none": "none",
+      "sm": "0 1px 2px oklch(0 0 0 / 0.06)",
+      "md": "0 4px 12px oklch(0 0 0 / 0.08)",
+      "lg": "0 12px 28px oklch(0 0 0 / 0.12)"
+    },
+    "motion": {
+      "durationFast": "120ms",
+      "durationNormal": "180ms",
+      "durationSlow": "260ms",
+      "easingStandard": "cubic-bezier(0.2, 0, 0, 1)",
+      "easingEmphasized": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "reducedMotionRule": "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }"
+    }
+  },
+  {
+    "id": "editorial-airy",
+    "name": "Editorial Airy",
+    "description": "Generous vertical cadence, crisp minimal corners, flat border-first surfaces, and unhurried transitions for restaurants, magazines, and hospitality.",
+    "tones": ["editorial", "warm", "luxurious", "calm"],
+    "spacingBasePx": 4,
+    "spacing": {
+      "1": "0.25rem",
+      "2": "0.5rem",
+      "3": "0.875rem",
+      "4": "1.25rem",
+      "6": "1.75rem",
+      "8": "2.5rem",
+      "12": "3.75rem",
+      "16": "5rem",
+      "24": "7.5rem"
+    },
+    "radius": {
+      "none": "0px",
+      "sm": "2px",
+      "md": "4px",
+      "lg": "8px",
+      "pill": "9999px"
+    },
+    "shadow": {
+      "none": "none",
+      "sm": "0 1px 3px oklch(0.2 0.02 60 / 0.06)",
+      "md": "0 8px 24px oklch(0.2 0.02 60 / 0.08)",
+      "lg": "0 18px 40px oklch(0.2 0.02 60 / 0.12)"
+    },
+    "motion": {
+      "durationFast": "160ms",
+      "durationNormal": "240ms",
+      "durationSlow": "380ms",
+      "easingStandard": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+      "easingEmphasized": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "reducedMotionRule": "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }"
+    }
+  },
+  {
+    "id": "architectural-sharp",
+    "name": "Architectural Sharp",
+    "description": "Zero-radius mechanical grids, hard offset depth, and crisp linear-like transitions suited to hardware portfolios, studios, and brutalist work.",
+    "tones": ["brutalist", "bold", "crafted", "avant-garde"],
+    "spacingBasePx": 4,
+    "spacing": {
+      "1": "0.25rem",
+      "2": "0.5rem",
+      "3": "0.75rem",
+      "4": "1rem",
+      "6": "1.5rem",
+      "8": "2.25rem",
+      "12": "3.5rem",
+      "16": "4.5rem",
+      "24": "6.5rem"
+    },
+    "radius": {
+      "none": "0px",
+      "sm": "0px",
+      "md": "2px",
+      "lg": "4px",
+      "pill": "9999px"
+    },
+    "shadow": {
+      "none": "none",
+      "sm": "2px 2px 0 var(--color-border-strong)",
+      "md": "4px 4px 0 var(--color-text)",
+      "lg": "6px 6px 0 var(--color-text)"
+    },
+    "motion": {
+      "durationFast": "90ms",
+      "durationNormal": "140ms",
+      "durationSlow": "220ms",
+      "easingStandard": "cubic-bezier(0.2, 0, 0, 1)",
+      "easingEmphasized": "cubic-bezier(0.12, 0.8, 0.32, 1)",
+      "reducedMotionRule": "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }"
+    }
+  },
+  {
+    "id": "soft-concentric",
+    "name": "Soft Concentric",
+    "description": "Stepped concentric radii (6px inner to 16px outer), gentle diffuse shadows, and friendly tactile transitions for consumer and climate products.",
+    "tones": ["friendly", "organic", "playful", "minimal"],
+    "spacingBasePx": 4,
+    "spacing": {
+      "1": "0.25rem",
+      "2": "0.5rem",
+      "3": "0.75rem",
+      "4": "1rem",
+      "6": "1.5rem",
+      "8": "2rem",
+      "12": "3rem",
+      "16": "4.25rem",
+      "24": "6rem"
+    },
+    "radius": {
+      "none": "0px",
+      "sm": "6px",
+      "md": "10px",
+      "lg": "16px",
+      "pill": "9999px"
+    },
+    "shadow": {
+      "none": "none",
+      "sm": "0 2px 6px oklch(0 0 0 / 0.05)",
+      "md": "0 6px 18px oklch(0 0 0 / 0.08)",
+      "lg": "0 16px 36px oklch(0 0 0 / 0.12)"
+    },
+    "motion": {
+      "durationFast": "140ms",
+      "durationNormal": "210ms",
+      "durationSlow": "320ms",
+      "easingStandard": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      "easingEmphasized": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "reducedMotionRule": "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }"
+    }
+  }
+]
