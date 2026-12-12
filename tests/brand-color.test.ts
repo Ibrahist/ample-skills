@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  checkPaletteContrast,
   contrastRatio,
   parseOklch,
   selectSystemBundle
@@ -78,6 +79,22 @@ describe('Brand primary derivation, hex input, and contrast guidance (Item 4)', 
       expect(existsSync(join(outDir, 'tokens.css'))).toBe(false);
     } finally {
       rmSync(outDir, { recursive: true, force: true });
+    }
+  });
+
+  it('falls back to pure black or pure white for mid-grey brand colors like #777777 and #757575 (Item 6)', () => {
+    for (const hex of ['#777777', '#757575']) {
+      const bundle = selectSystemBundle({
+        industry: 'saas',
+        tones: ['precise'],
+        designerOverrides: { primaryOklch: hex }
+      });
+      const report = checkPaletteContrast(bundle.palette);
+      expect(
+        report.failures,
+        `Brand grey ${hex} failed WCAG 2.2 AA: ${JSON.stringify(report.failures)}`
+      ).toEqual([]);
+      expect(report.pass).toBe(true);
     }
   });
 });

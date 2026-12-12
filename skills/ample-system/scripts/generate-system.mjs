@@ -197,9 +197,25 @@ function deriveBrandPrimaryRoles(brandOklch, modeColors, mode) {
   const updated = { ...modeColors, primary: brandOklch };
   const lightInk = formatOklch(0.985, 5e-3, parsed.h);
   const darkInk = formatOklch(0.145, 0.012, parsed.h);
-  const onPrimary = contrastRatio(lightInk, brandOklch) >= contrastRatio(darkInk, brandOklch) ? lightInk : darkInk;
+  const pureWhite = formatOklch(1, 0, 0);
+  const pureBlack = formatOklch(0, 0, 0);
+  const rLight = contrastRatio(lightInk, brandOklch);
+  const rDark = contrastRatio(darkInk, brandOklch);
+  let onPrimary = rLight >= rDark ? lightInk : darkInk;
+  let isDarkText = onPrimary === darkInk;
+  if (Math.max(rLight, rDark) < 4.5) {
+    const rPureWhite = contrastRatio(pureWhite, brandOklch);
+    const rPureBlack = contrastRatio(pureBlack, brandOklch);
+    if (rPureBlack >= rPureWhite) {
+      onPrimary = pureBlack;
+      isDarkText = true;
+    } else {
+      onPrimary = pureWhite;
+      isDarkText = false;
+    }
+  }
   updated.onPrimary = onPrimary;
-  const safeDir = onPrimary === darkInk ? "lighter" : "darker";
+  const safeDir = isDarkText ? "lighter" : "darker";
   const naturalDelta = mode === "light" ? -0.05 : 0.05;
   const hoverNatural = formatOklch(Math.max(0.06, Math.min(0.95, parsed.l + naturalDelta)), parsed.c, parsed.h);
   const activeNatural = formatOklch(Math.max(0.04, Math.min(0.97, parsed.l + naturalDelta * 1.8)), parsed.c, parsed.h);
