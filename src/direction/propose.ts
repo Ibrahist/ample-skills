@@ -9,8 +9,9 @@ import type {
 } from '../schemas/index.js';
 import { loadAllCatalogs } from '../system/catalogs.js';
 import {
-  fontCoversScripts,
-  resolveScriptsForLanguages
+  filterFontsForScripts,
+  resolveScriptsForLanguages,
+  stableTieHash
 } from '../system/selector.js';
 
 export interface DirectionBrief {
@@ -95,13 +96,20 @@ export function proposeDirections(brief: DirectionBrief): DirectionProposal[] {
   const usedTemperatures = new Set<string>();
   const usedHeadingCategories = new Set<string>();
 
-  const scriptFonts = catalogs.fonts.filter((f) => fontCoversScripts(f, scripts));
+  const scriptFonts = filterFontsForScripts(catalogs.fonts, scripts);
   if (scriptFonts.length === 0) {
     throw new Error(
       `No font pairing in the catalog covers all required scripts [${scripts.join(', ')}] for languages [${(brief.languages ?? ['en']).join(', ')}].`
     );
   }
   const fontPool = scriptFonts;
+  const tieSeed = [
+    brief.product,
+    brief.audience,
+    brief.industry,
+    brief.tones.join(','),
+    scripts.join(',')
+  ].join('|');
 
   const options: Array<'A' | 'B' | 'C'> = ['A', 'B', 'C'];
   const proposals: DirectionProposal[] = [];
@@ -109,6 +117,7 @@ export function proposeDirections(brief: DirectionBrief): DirectionProposal[] {
   for (let i = 0; i < 3; i++) {
     const archetype = ARCHETYPES[i]!;
     const option = options[i]!;
+    const optionSeed = `${tieSeed}|${option}`;
 
     // Pick a palette not yet used, preferring distinct temperature for true variety
     const availPalettes = catalogs.palettes.filter((p) => !usedPalettes.has(p.id));
@@ -122,7 +131,7 @@ export function proposeDirections(brief: DirectionBrief): DirectionProposal[] {
       const bScore =
         scoreItem(b.industries, b.tones, brief.industry, brief.tones, archetype.toneBias) +
         bTempBonus;
-      return bScore - aScore || a.id.localeCompare(b.id);
+      return bScore - aScore || stableTieHash(optionSeed, a.id) - stableTieHash(optionSeed, b.id);
     })[0]!;
     usedPalettes.add(chosenPalette.id);
     usedTemperatures.add(chosenPalette.temperature);
@@ -139,7 +148,7 @@ export function proposeDirections(brief: DirectionBrief): DirectionProposal[] {
       const bScore =
         scoreItem(b.industries, b.tones, brief.industry, brief.tones, archetype.toneBias) +
         bCatBonus;
-      return bScore - aScore || a.id.localeCompare(b.id);
+      return bScore - aScore || stableTieHash(optionSeed, a.id) - stableTieHash(optionSeed, b.id);
     })[0]!;
     usedFonts.add(chosenFont.id);
     usedHeadingCategories.add(chosenFont.heading.category);
@@ -166,7 +175,7 @@ export function proposeDirections(brief: DirectionBrief): DirectionProposal[] {
         brief.tones,
         archetype.toneBias
       );
-      return bScore - aScore || a.id.localeCompare(b.id);
+      return bScore - aScore || stableTieHash(optionSeed, a.id) - stableTieHash(optionSeed, b.id);
     })[i % catalogs.icons.length]!;
 
     const licenses = Array.from(

@@ -135,6 +135,66 @@ export function fontCoversScripts(
   );
 }
 
+export const DEDICATED_NON_LATIN_SCRIPTS = new Set<ScriptTag>([
+  'arabic',
+  'hebrew',
+  'devanagari',
+  'thai',
+  'cjk'
+]);
+
+/**
+ * Returns true if a pairing is specifically built for a non-Latin script
+ * (Arabic, Hebrew, Devanagari, Thai, or CJK) rather than Latin-first typography.
+ */
+export function isDedicatedNonLatinPairing(
+  pairing: FontPairing | ResolvedFontPairing
+): boolean {
+  for (const script of DEDICATED_NON_LATIN_SCRIPTS) {
+    if (
+      pairing.heading.scripts.includes(script) &&
+      pairing.body.scripts.includes(script)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Filters font pairings that cover all required scripts and excludes script-specific
+ * non-Latin pairings when none of those scripts was requested.
+ */
+export function filterFontsForScripts(
+  fonts: FontPairing[],
+  requiredScripts: ScriptTag[]
+): FontPairing[] {
+  const requestsDedicatedNonLatin = requiredScripts.some((s) =>
+    DEDICATED_NON_LATIN_SCRIPTS.has(s)
+  );
+  return fonts.filter((pairing) => {
+    if (!fontCoversScripts(pairing, requiredScripts)) return false;
+    if (!requestsDedicatedNonLatin && isDedicatedNonLatinPairing(pairing)) {
+      return false;
+    }
+    return true;
+  });
+}
+
+/**
+ * Deterministic FNV-1a hash for non-alphabetical tie-breaking so different briefs
+ * do not collapse onto alphabetically early IDs while identical briefs remain deterministic.
+ */
+export function stableTieHash(seed: string, itemId: string): number {
+  const input = `${seed}::${itemId}`;
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
 function scoreMatch(
   itemIndustries: string[],
   itemTones: string[],
@@ -163,7 +223,13 @@ export function selectSystemBundle(request: SelectionRequest): SystemBundle {
   const suggestionsNote: string[] = [];
   const companionSuggestions: CompanionShadeSuggestion[] = [];
 
-  // 1. Palette selection (with anti-repetition exclusion)
+  const tieSeed = [
+    request.industry ?? 'general',
+    tones.join(','),
+    requiredScripts.join(',')
+  ].join('|');
+
+  // 1. Palette selection (with anti-repetition exclusion and non-alphabetical tie-breaking)
   let palette: Palette;
   if (request.paletteId) {
     const found = catalogs.palettes.find((p) => p.id === request.paletteId);
@@ -176,7 +242,7 @@ export function selectSystemBundle(request: SelectionRequest): SystemBundle {
       (a, b) =>
         scoreMatch(b.industries, b.tones, request.industry, tones) -
           scoreMatch(a.industries, a.tones, request.industry, tones) ||
-        a.id.localeCompare(b.id)
+        stableTieHash(tieSeed, a.id) - stableTieHash(tieSeed, b.id)
     );
     palette = structuredClone(ranked[0]!);
     suggestionsNote.push(
@@ -203,16 +269,14 @@ export function selectSystemBundle(request: SelectionRequest): SystemBundle {
     }
   }
 
-  // 2. Font pairing selection (enforcing language/script coverage + anti-repetition)
+  // 2. Font pairing selection (Latin-first for Latin briefs + script coverage + anti-repetition)
   let font: FontPairing;
   if (request.fontId) {
     const found = catalogs.fonts.find((f) => f.id === request.fontId);
     if (!found) throw new Error(`Unknown font pairing id: "${request.fontId}"`);
     font = structuredClone(found);
   } else {
-    const scriptCompatible = catalogs.fonts.filter((f) =>
-      fontCoversScripts(f, requiredScripts)
-    );
+    const scriptCompatible = filterFontsForScripts(catalogs.fonts, requiredScripts);
     if (scriptCompatible.length === 0) {
       throw new Error(
         `No font pairing in the catalog covers all required scripts [${requiredScripts.join(', ')}] for languages [${(request.languages ?? ['en']).join(', ')}]. Provide a custom font via --brand-heading-font / --brand-body-font or split language-specific font stacks.`
@@ -224,7 +288,7 @@ export function selectSystemBundle(request: SelectionRequest): SystemBundle {
       (a, b) =>
         scoreMatch(b.industries, b.tones, request.industry, tones) -
           scoreMatch(a.industries, a.tones, request.industry, tones) ||
-        a.id.localeCompare(b.id)
+        stableTieHash(tieSeed, a.id) - stableTieHash(tieSeed, b.id)
     );
     font = structuredClone(ranked[0]!);
     suggestionsNote.push(
@@ -285,7 +349,8 @@ export function selectSystemBundle(request: SelectionRequest): SystemBundle {
     : [...catalogs.buttons].sort(
         (a, b) =>
           scoreMatch([], b.tones, undefined, tones) -
-            scoreMatch([], a.tones, undefined, tones) || a.id.localeCompare(b.id)
+            scoreMatch([], a.tones, undefined, tones) ||
+          stableTieHash(tieSeed, a.id) - stableTieHash(tieSeed, b.id)
       )[0];
   if (!button) throw new Error(`Unknown button preset id: "${request.buttonId}"`);
 
@@ -297,7 +362,7 @@ export function selectSystemBundle(request: SelectionRequest): SystemBundle {
         (a, b) =>
           scoreMatch(b.industries, b.tones, request.industry, tones) -
             scoreMatch(a.industries, a.tones, request.industry, tones) ||
-          a.id.localeCompare(b.id)
+          stableTieHash(tieSeed, a.id) - stableTieHash(tieSeed, b.id)
       )[0];
   if (!icon) throw new Error(`Unknown icon set id: "${iconId}"`);
 
@@ -307,7 +372,8 @@ export function selectSystemBundle(request: SelectionRequest): SystemBundle {
     : [...catalogs.scales].sort(
         (a, b) =>
           scoreMatch([], b.tones, undefined, tones) -
-            scoreMatch([], a.tones, undefined, tones) || a.id.localeCompare(b.id)
+            scoreMatch([], a.tones, undefined, tones) ||
+          stableTieHash(tieSeed, a.id) - stableTieHash(tieSeed, b.id)
       )[0];
   if (!scale) throw new Error(`Unknown scale preset id: "${request.scaleId}"`);
 

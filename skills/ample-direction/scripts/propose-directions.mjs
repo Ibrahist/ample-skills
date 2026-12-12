@@ -4479,6 +4479,42 @@ function fontCoversScripts(pairing, requiredScripts) {
     (script) => pairing.heading.scripts.includes(script) && pairing.body.scripts.includes(script)
   );
 }
+var DEDICATED_NON_LATIN_SCRIPTS = /* @__PURE__ */ new Set([
+  "arabic",
+  "hebrew",
+  "devanagari",
+  "thai",
+  "cjk"
+]);
+function isDedicatedNonLatinPairing(pairing) {
+  for (const script of DEDICATED_NON_LATIN_SCRIPTS) {
+    if (pairing.heading.scripts.includes(script) && pairing.body.scripts.includes(script)) {
+      return true;
+    }
+  }
+  return false;
+}
+function filterFontsForScripts(fonts, requiredScripts) {
+  const requestsDedicatedNonLatin = requiredScripts.some(
+    (s) => DEDICATED_NON_LATIN_SCRIPTS.has(s)
+  );
+  return fonts.filter((pairing) => {
+    if (!fontCoversScripts(pairing, requiredScripts)) return false;
+    if (!requestsDedicatedNonLatin && isDedicatedNonLatinPairing(pairing)) {
+      return false;
+    }
+    return true;
+  });
+}
+function stableTieHash(seed, itemId) {
+  const input = `${seed}::${itemId}`;
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
 
 // src/direction/propose.ts
 var ARCHETYPES = [
@@ -4522,18 +4558,26 @@ function proposeDirections(brief) {
   const usedFonts = new Set(brief.excludeFontIds ?? []);
   const usedTemperatures = /* @__PURE__ */ new Set();
   const usedHeadingCategories = /* @__PURE__ */ new Set();
-  const scriptFonts = catalogs.fonts.filter((f) => fontCoversScripts(f, scripts));
+  const scriptFonts = filterFontsForScripts(catalogs.fonts, scripts);
   if (scriptFonts.length === 0) {
     throw new Error(
       `No font pairing in the catalog covers all required scripts [${scripts.join(", ")}] for languages [${(brief.languages ?? ["en"]).join(", ")}].`
     );
   }
   const fontPool = scriptFonts;
+  const tieSeed = [
+    brief.product,
+    brief.audience,
+    brief.industry,
+    brief.tones.join(","),
+    scripts.join(",")
+  ].join("|");
   const options = ["A", "B", "C"];
   const proposals = [];
   for (let i = 0; i < 3; i++) {
     const archetype = ARCHETYPES[i];
     const option = options[i];
+    const optionSeed = `${tieSeed}|${option}`;
     const availPalettes = catalogs.palettes.filter((p) => !usedPalettes.has(p.id));
     const paletteCandidates = availPalettes.length > 0 ? availPalettes : catalogs.palettes;
     const chosenPalette = [...paletteCandidates].sort((a, b) => {
@@ -4541,7 +4585,7 @@ function proposeDirections(brief) {
       const bTempBonus = usedTemperatures.has(b.temperature) ? 0 : 3;
       const aScore = scoreItem(a.industries, a.tones, brief.industry, brief.tones, archetype.toneBias) + aTempBonus;
       const bScore = scoreItem(b.industries, b.tones, brief.industry, brief.tones, archetype.toneBias) + bTempBonus;
-      return bScore - aScore || a.id.localeCompare(b.id);
+      return bScore - aScore || stableTieHash(optionSeed, a.id) - stableTieHash(optionSeed, b.id);
     })[0];
     usedPalettes.add(chosenPalette.id);
     usedTemperatures.add(chosenPalette.temperature);
@@ -4552,7 +4596,7 @@ function proposeDirections(brief) {
       const bCatBonus = usedHeadingCategories.has(b.heading.category) ? 0 : 3;
       const aScore = scoreItem(a.industries, a.tones, brief.industry, brief.tones, archetype.toneBias) + aCatBonus;
       const bScore = scoreItem(b.industries, b.tones, brief.industry, brief.tones, archetype.toneBias) + bCatBonus;
-      return bScore - aScore || a.id.localeCompare(b.id);
+      return bScore - aScore || stableTieHash(optionSeed, a.id) - stableTieHash(optionSeed, b.id);
     })[0];
     usedFonts.add(chosenFont.id);
     usedHeadingCategories.add(chosenFont.heading.category);
@@ -4573,7 +4617,7 @@ function proposeDirections(brief) {
         brief.tones,
         archetype.toneBias
       );
-      return bScore - aScore || a.id.localeCompare(b.id);
+      return bScore - aScore || stableTieHash(optionSeed, a.id) - stableTieHash(optionSeed, b.id);
     })[i % catalogs.icons.length];
     const licenses = Array.from(
       new Set(

@@ -5102,6 +5102,42 @@ function fontCoversScripts(pairing, requiredScripts) {
     (script) => pairing.heading.scripts.includes(script) && pairing.body.scripts.includes(script)
   );
 }
+var DEDICATED_NON_LATIN_SCRIPTS = /* @__PURE__ */ new Set([
+  "arabic",
+  "hebrew",
+  "devanagari",
+  "thai",
+  "cjk"
+]);
+function isDedicatedNonLatinPairing(pairing) {
+  for (const script of DEDICATED_NON_LATIN_SCRIPTS) {
+    if (pairing.heading.scripts.includes(script) && pairing.body.scripts.includes(script)) {
+      return true;
+    }
+  }
+  return false;
+}
+function filterFontsForScripts(fonts, requiredScripts) {
+  const requestsDedicatedNonLatin = requiredScripts.some(
+    (s) => DEDICATED_NON_LATIN_SCRIPTS.has(s)
+  );
+  return fonts.filter((pairing) => {
+    if (!fontCoversScripts(pairing, requiredScripts)) return false;
+    if (!requestsDedicatedNonLatin && isDedicatedNonLatinPairing(pairing)) {
+      return false;
+    }
+    return true;
+  });
+}
+function stableTieHash(seed, itemId) {
+  const input = `${seed}::${itemId}`;
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
 function scoreMatch(itemIndustries, itemTones, industry, tones = []) {
   let score = 0;
   if (industry && itemIndustries.includes(industry)) {
@@ -5123,6 +5159,11 @@ function selectSystemBundle(request) {
   const overrides = request.designerOverrides ?? {};
   const suggestionsNote = [];
   const companionSuggestions = [];
+  const tieSeed = [
+    request.industry ?? "general",
+    tones.join(","),
+    requiredScripts.join(",")
+  ].join("|");
   let palette;
   if (request.paletteId) {
     const found = catalogs.palettes.find((p) => p.id === request.paletteId);
@@ -5132,7 +5173,7 @@ function selectSystemBundle(request) {
     const candidates = catalogs.palettes.filter((p) => !excludePalettes.has(p.id));
     const pool = candidates.length > 0 ? candidates : catalogs.palettes;
     const ranked = [...pool].sort(
-      (a, b) => scoreMatch(b.industries, b.tones, request.industry, tones) - scoreMatch(a.industries, a.tones, request.industry, tones) || a.id.localeCompare(b.id)
+      (a, b) => scoreMatch(b.industries, b.tones, request.industry, tones) - scoreMatch(a.industries, a.tones, request.industry, tones) || stableTieHash(tieSeed, a.id) - stableTieHash(tieSeed, b.id)
     );
     palette = structuredClone(ranked[0]);
     suggestionsNote.push(
@@ -5163,9 +5204,7 @@ function selectSystemBundle(request) {
     if (!found) throw new Error(`Unknown font pairing id: "${request.fontId}"`);
     font = structuredClone(found);
   } else {
-    const scriptCompatible = catalogs.fonts.filter(
-      (f) => fontCoversScripts(f, requiredScripts)
-    );
+    const scriptCompatible = filterFontsForScripts(catalogs.fonts, requiredScripts);
     if (scriptCompatible.length === 0) {
       throw new Error(
         `No font pairing in the catalog covers all required scripts [${requiredScripts.join(", ")}] for languages [${(request.languages ?? ["en"]).join(", ")}]. Provide a custom font via --brand-heading-font / --brand-body-font or split language-specific font stacks.`
@@ -5174,7 +5213,7 @@ function selectSystemBundle(request) {
     const nonExcluded = scriptCompatible.filter((f) => !excludeFonts.has(f.id));
     const pool = nonExcluded.length > 0 ? nonExcluded : scriptCompatible;
     const ranked = [...pool].sort(
-      (a, b) => scoreMatch(b.industries, b.tones, request.industry, tones) - scoreMatch(a.industries, a.tones, request.industry, tones) || a.id.localeCompare(b.id)
+      (a, b) => scoreMatch(b.industries, b.tones, request.industry, tones) - scoreMatch(a.industries, a.tones, request.industry, tones) || stableTieHash(tieSeed, a.id) - stableTieHash(tieSeed, b.id)
     );
     font = structuredClone(ranked[0]);
     suggestionsNote.push(
@@ -5221,16 +5260,16 @@ function selectSystemBundle(request) {
     );
   }
   const button = request.buttonId ? catalogs.buttons.find((b) => b.id === request.buttonId) : [...catalogs.buttons].sort(
-    (a, b) => scoreMatch([], b.tones, void 0, tones) - scoreMatch([], a.tones, void 0, tones) || a.id.localeCompare(b.id)
+    (a, b) => scoreMatch([], b.tones, void 0, tones) - scoreMatch([], a.tones, void 0, tones) || stableTieHash(tieSeed, a.id) - stableTieHash(tieSeed, b.id)
   )[0];
   if (!button) throw new Error(`Unknown button preset id: "${request.buttonId}"`);
   const iconId = overrides.iconSetId ?? request.iconId;
   const icon = iconId ? catalogs.icons.find((ic) => ic.id === iconId) : [...catalogs.icons].sort(
-    (a, b) => scoreMatch(b.industries, b.tones, request.industry, tones) - scoreMatch(a.industries, a.tones, request.industry, tones) || a.id.localeCompare(b.id)
+    (a, b) => scoreMatch(b.industries, b.tones, request.industry, tones) - scoreMatch(a.industries, a.tones, request.industry, tones) || stableTieHash(tieSeed, a.id) - stableTieHash(tieSeed, b.id)
   )[0];
   if (!icon) throw new Error(`Unknown icon set id: "${iconId}"`);
   const scale = request.scaleId ? catalogs.scales.find((s) => s.id === request.scaleId) : [...catalogs.scales].sort(
-    (a, b) => scoreMatch([], b.tones, void 0, tones) - scoreMatch([], a.tones, void 0, tones) || a.id.localeCompare(b.id)
+    (a, b) => scoreMatch([], b.tones, void 0, tones) - scoreMatch([], a.tones, void 0, tones) || stableTieHash(tieSeed, a.id) - stableTieHash(tieSeed, b.id)
   )[0];
   if (!scale) throw new Error(`Unknown scale preset id: "${request.scaleId}"`);
   return {
