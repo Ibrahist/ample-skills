@@ -1,0 +1,19 @@
+ample-skills — Self-Hosted Fonts for index.html
+==============================================
+
+1. Inter Variable
+   License: SIL Open Font License 1.1 (OFL-1.1)
+   License URL: https://scripts.sil.org/OFL
+   Source: https://fonts.google.com/specimen/Inter
+   Package: @fontsource-variable/inter
+   Files:
+     - inter-latin-wght-normal.woff2
+     - inter-latin-ext-wght-normal.woff2
+
+2. JetBrains Mono Variable
+   License: SIL Open Font License 1.1 (OFL-1.1)
+   License URL: https://scripts.sil.org/OFL
+   Source: https://fonts.google.com/specimen/JetBrains+Mono
+   Package: @fontsource-variable/jetbrains-mono
+   Files:
+     - jetbrains-mono-latin-wght-normal.woff2

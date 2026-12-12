@@ -1,0 +1,3087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ample-skills — Deliberate Front-End Design as Open Agent Skills</title>
+  <meta
+    name="description"
+    content="An open-source collection of four self-contained Agent Skills that help front-end developers build websites that look deliberately designed, not AI-generated. Offline, zero telemetry, WCAG 2.2 AA."
+  />
+  <style>
+    /* =========================================================================
+       Self-Hosted Inter Variable & JetBrains Mono Variable (OFL-1.1, offline)
+       ========================================================================= */
+    @font-face {
+      font-family: "Inter Variable";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 100 900;
+      src: url("docs/fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+
+    @font-face {
+      font-family: "Inter Variable";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 100 900;
+      src: url("docs/fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    @font-face {
+      font-family: "JetBrains Mono Variable";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 100 800;
+      src: url("docs/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    /* =========================================================================
+       Design Tokens — White, Orange & Black (WCAG 2.2 AA verified)
+       ========================================================================= */
+    :root {
+      --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Light surfaces & inks */
+      --bg: #ffffff;
+      --surface: #f7f6f3;
+      --surface-hover: #efece6;
+      --border: #e2e0da;
+      --border-strong: #0c0c0d;
+
+      --ink: #0c0c0d;            /* 19.55:1 on #fff */
+      --ink-muted: #52525b;      /* 7.73:1 on #fff, 7.15:1 on #f7f6f3 */
+
+      /* Black contrast bands */
+      --dark-bg: #0c0c0d;
+      --dark-surface: #161618;
+      --dark-surface-2: #1f1f23;
+      --dark-border: #2c2c32;
+      --dark-ink: #ffffff;       /* 19.55:1 on #0c0c0d */
+      --dark-muted: #b8b8c0;     /* 9.17:1 on #161618 */
+
+      /* Primary Orange system */
+      --orange: #ff5500;         /* 6.10:1 with #0c0c0d text; 3.21:1 UI control on #fff */
+      --orange-hover: #e64a00;   /* 4.98:1 with #0c0c0d text */
+      --orange-active: #cc4100;
+      --orange-text: #c43d08;    /* 5.23:1 on #fff, 4.84:1 on #f7f6f3 */
+      --orange-tint: #fff2eb;
+      --orange-tint-border: #f8cbb4;
+      --orange-on-dark: #ff6b2b; /* 6.88:1 on #0c0c0d, 6.36:1 on #161618 */
+
+      /* Concentric architectural radius scale */
+      --radius-xs: 2px;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 10px;
+
+      /* Spacing & layout */
+      --container: 1200px;
+      --gutter: clamp(1.25rem, 3vw, 2.5rem);
+      --section-y: clamp(4rem, 7vw, 6.5rem);
+
+      /* Motion */
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --dur-fast: 140ms;
+      --dur-base: 220ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      background: var(--bg);
+      color: var(--ink);
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.62;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: clip;
+    }
+
+    section[id] {
+      scroll-margin-top: 5.25rem;
+    }
+
+    code {
+      overflow-wrap: anywhere;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    a {
+      color: var(--orange-text);
+      text-underline-offset: 0.2em;
+      text-decoration-thickness: 1.5px;
+    }
+
+    a:hover {
+      color: var(--ink);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--orange);
+      outline-offset: 3px;
+      border-radius: var(--radius-xs);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--ink);
+      color: var(--dark-ink);
+      padding: 0.75rem 1.25rem;
+      font-weight: 600;
+      z-index: 1000;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+    }
+
+    .container {
+      width: min(var(--container), calc(100% - (var(--gutter) * 2)));
+      margin-inline: auto;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .bi {
+      display: inline-block;
+      vertical-align: -0.125em;
+      fill: currentColor;
+      flex: none;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .heading-with-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .heading-with-icon .bi {
+      color: var(--orange-text);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .step-head .bi {
+      color: var(--orange-on-dark);
+    }
+
+    .link-with-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--orange-text);
+      margin: 0 0 0.9rem;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--orange);
+      border-radius: 1px;
+      flex: none;
+    }
+
+    .dark-band .eyebrow {
+      color: var(--orange-on-dark);
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      letter-spacing: -0.028em;
+      line-height: 1.12;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5.2vw, 3.85rem);
+      font-weight: 800;
+      letter-spacing: -0.036em;
+      line-height: 1.06;
+    }
+
+    h2 {
+      font-size: clamp(1.75rem, 3vw, 2.55rem);
+      font-weight: 750;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    /* =========================================================================
+       Buttons — 4-tier tactile system (Black, Orange Primary, Secondary, Ghost)
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease),
+        transform var(--dur-fast) var(--ease);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--orange);
+      color: var(--ink);
+      border-color: var(--orange);
+    }
+
+    .btn-primary:hover {
+      background: var(--orange-hover);
+      border-color: var(--orange-hover);
+      color: var(--ink);
+    }
+
+    .btn-dark {
+      background: var(--ink);
+      color: var(--dark-ink);
+      border-color: var(--ink);
+    }
+
+    .btn-dark:hover {
+      background: #222226;
+      border-color: #222226;
+      color: var(--dark-ink);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      min-height: 2.15rem;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.8125rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* =========================================================================
+       Header / Navigation
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      min-height: 4.5rem;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      flex: none;
+    }
+
+    .brand-logo {
+      height: 30px;
+      width: auto;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      flex-wrap: wrap;
+    }
+
+    .site-nav a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 550;
+      transition: color var(--dur-fast) var(--ease);
+    }
+
+    .site-nav a:hover {
+      color: var(--ink);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex: none;
+    }
+
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+    }
+
+    .menu-toggle:hover {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+
+    .mobile-nav {
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      padding-block: 1rem 1.25rem;
+    }
+
+    .mobile-nav[hidden] {
+      display: none;
+    }
+
+    .mobile-nav-links {
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    .mobile-nav-links a {
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .mobile-nav-links a:hover {
+      background: var(--surface);
+      color: var(--orange-text);
+    }
+
+    .mobile-nav-actions {
+      margin-top: 0.9rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    /* =========================================================================
+       Hero — Asymmetric 12-Column Engineering Split
+       ========================================================================= */
+    .hero {
+      padding-block: clamp(3.25rem, 6vw, 5.25rem) clamp(3.5rem, 6vw, 5rem);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: start;
+    }
+
+    .hero-title-accent {
+      color: var(--orange-text);
+    }
+
+    .hero-lead {
+      margin-top: 1.35rem;
+      font-size: clamp(1.0625rem, 1.4vw, 1.2rem);
+      line-height: 1.6;
+      color: var(--ink-muted);
+      max-width: 56ch;
+    }
+
+    .hero-actions {
+      margin-top: 1.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .hero-meta-strip {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1.5px solid var(--ink);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .metric-val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-label {
+      margin-top: 0.3rem;
+      font-size: 0.8125rem;
+      line-height: 1.35;
+      color: var(--ink-muted);
+    }
+
+    /* Interactive Terminal Showcase */
+    .terminal-card {
+      background: var(--dark-bg);
+      color: var(--dark-ink);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: var(--dark-surface);
+      border-bottom: 1px solid var(--dark-border);
+    }
+
+    .terminal-tabs {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .term-tab {
+      background: transparent;
+      color: var(--dark-muted);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 0.3rem 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+    }
+
+    .term-tab:hover {
+      color: var(--dark-ink);
+      background: var(--dark-surface-2);
+    }
+
+    .term-tab[aria-selected="true"] {
+      background: var(--orange);
+      color: var(--ink);
+      border-color: var(--orange);
+    }
+
+    .terminal-status {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--orange-on-dark);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .terminal-body {
+      padding: 1.15rem 1.25rem 1.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    .terminal-panel[hidden] {
+      display: none;
+    }
+
+    .term-cmd {
+      color: var(--dark-ink);
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px dashed var(--dark-border);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .term-prompt {
+      color: var(--orange-on-dark);
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .term-out {
+      color: var(--dark-muted);
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .term-out strong {
+      color: var(--dark-ink);
+      font-weight: 650;
+    }
+
+    .term-out .hl {
+      color: var(--orange-on-dark);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       Dark Band — Pipeline & 5 Design Rules
+       ========================================================================= */
+    .dark-band {
+      background: var(--dark-bg);
+      color: var(--dark-ink);
+      padding-block: var(--section-y);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: end;
+      margin-bottom: 2.75rem;
+    }
+
+    .section-head p {
+      color: var(--ink-muted);
+      max-width: 54ch;
+    }
+
+    .dark-band .section-head p {
+      color: var(--dark-muted);
+    }
+
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--dark-border);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .pipeline-step {
+      background: var(--dark-surface);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--orange-on-dark);
+      letter-spacing: 0.06em;
+    }
+
+    .pipeline-step p {
+      font-size: 0.9rem;
+      color: var(--dark-muted);
+      line-height: 1.55;
+    }
+
+    .principles-row {
+      margin-top: 3rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--dark-border);
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .principles-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.95rem;
+    }
+
+    .principles-list li {
+      display: grid;
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      gap: 0.75rem;
+      padding-bottom: 0.95rem;
+      border-bottom: 1px solid var(--dark-border);
+    }
+
+    .principles-list li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .rule-idx {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--orange-on-dark);
+      padding-top: 0.15rem;
+    }
+
+    .principles-list strong {
+      display: block;
+      color: var(--dark-ink);
+      font-weight: 650;
+      margin-bottom: 0.2rem;
+    }
+
+    .principles-list span {
+      font-size: 0.9rem;
+      color: var(--dark-muted);
+    }
+
+    /* =========================================================================
+       Standard Light Sections
+       ========================================================================= */
+    .section {
+      padding-block: var(--section-y);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-surface {
+      background: var(--surface);
+    }
+
+    /* 2x2 Skills Matrix */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .skill-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: border-color var(--dur-fast) var(--ease);
+    }
+
+    .skill-card:hover {
+      border-color: var(--ink);
+    }
+
+    .skill-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .skill-icon-wrap {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: var(--dark-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .skill-card:nth-child(2) .skill-icon-wrap,
+    .skill-card:nth-child(3) .skill-icon-wrap {
+      background: var(--orange);
+      color: var(--ink);
+    }
+
+    .skill-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.55rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .skill-desc {
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+    }
+
+    .skill-bullets {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: grid;
+      gap: 0.4rem;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .skill-bullets li::marker {
+      color: var(--orange-text);
+    }
+
+    .skill-foot {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .skill-script {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      overflow-wrap: anywhere;
+    }
+
+    /* =========================================================================
+       Interactive Before & After Showcase
+       ========================================================================= */
+    .example-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .example-tab {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.6rem 1.05rem;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+    }
+
+    .example-tab:hover {
+      border-color: var(--ink);
+    }
+
+    .example-tab[aria-selected="true"] {
+      background: var(--ink);
+      color: var(--dark-ink);
+      border-color: var(--ink);
+    }
+
+    .example-tab .delta-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--radius-xs);
+      background: var(--orange-tint);
+      color: var(--orange-text);
+    }
+
+    .example-tab[aria-selected="true"] .delta-pill {
+      background: var(--orange);
+      color: var(--ink);
+    }
+
+    .example-panel[hidden] {
+      display: none;
+    }
+
+    .example-specs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      padding: 1.15rem 1.25rem;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 1.25rem;
+    }
+
+    .spec-k {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .spec-v {
+      margin-top: 0.25rem;
+      font-size: 0.9rem;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .shot-figure {
+      margin: 0;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .shot-figure.shot-after {
+      border-color: var(--ink);
+    }
+
+    .shot-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 650;
+    }
+
+    .badge-before {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-xs);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .badge-after {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-xs);
+      background: var(--orange);
+      color: var(--ink);
+    }
+
+    .shot-figure img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top;
+      background: var(--surface);
+    }
+
+    .shot-caption {
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================================================
+       Catalogs & Script Coverage Split
+       ========================================================================= */
+    .catalog-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .catalog-rows {
+      border-top: 1.5px solid var(--ink);
+    }
+
+    .catalog-row {
+      display: grid;
+      grid-template-columns: 7rem minmax(0, 1fr);
+      gap: 1.25rem;
+      padding-block: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      align-items: baseline;
+    }
+
+    .catalog-count {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--orange-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .catalog-row h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .catalog-row p {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    .scripts-panel {
+      background: var(--dark-bg);
+      color: var(--dark-ink);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      border: 1px solid var(--dark-border);
+    }
+
+    .scripts-panel h3 {
+      color: var(--dark-ink);
+      margin-bottom: 0.5rem;
+    }
+
+    .scripts-panel .sub {
+      font-size: 0.9rem;
+      color: var(--dark-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .script-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .script-chip {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--dark-surface);
+      border: 1px solid var(--dark-border);
+      color: var(--dark-ink);
+    }
+
+    .script-chip span {
+      color: var(--orange-on-dark);
+      margin-left: 0.35rem;
+    }
+
+    .outputs-box {
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--dark-border);
+    }
+
+    .outputs-box h4 {
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--orange-on-dark);
+      margin-bottom: 0.75rem;
+    }
+
+    .outputs-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.55rem;
+      font-size: 0.86rem;
+      color: var(--dark-muted);
+    }
+
+    .outputs-list code {
+      font-family: var(--font-mono);
+      color: var(--dark-ink);
+      font-size: 0.8rem;
+    }
+
+    /* =========================================================================
+       10 Audit Rules Ledger
+       ========================================================================= */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1.5px solid var(--ink);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    thead th {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.85rem 1rem;
+      background: var(--ink);
+      color: var(--dark-ink);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:hover {
+      background: var(--surface);
+    }
+
+    .sev-high, .sev-med {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-xs);
+    }
+
+    .sev-high {
+      background: var(--orange);
+      color: var(--ink);
+    }
+
+    .sev-med {
+      background: var(--surface);
+      border: 1px solid var(--ink);
+      color: var(--ink);
+    }
+
+    .ignore-strip {
+      margin-top: 1.75rem;
+      padding: 1.35rem 1.5rem;
+      background: var(--orange-tint);
+      border: 1.5px solid var(--orange-tint-border);
+      border-radius: var(--radius-md);
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .ignore-strip h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .ignore-strip p {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .code-inline-block {
+      background: var(--dark-bg);
+      color: var(--dark-ink);
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    /* =========================================================================
+       Quick Start & Copyable Command Blocks
+       ========================================================================= */
+    .quickstart-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    .qs-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .qs-card-full {
+      grid-column: 1 / -1;
+      border-color: var(--ink);
+    }
+
+    .qs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .os-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .os-btn {
+      background: transparent;
+      border: 0;
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--radius-xs);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .os-btn[aria-selected="true"] {
+      background: var(--ink);
+      color: var(--dark-ink);
+    }
+
+    .code-block-wrap {
+      position: relative;
+      background: var(--dark-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--dark-border);
+      overflow: hidden;
+    }
+
+    .code-block-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      background: var(--dark-surface);
+      border-bottom: 1px solid var(--dark-border);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--dark-muted);
+    }
+
+    .copy-btn {
+      background: var(--dark-surface-2);
+      color: var(--dark-ink);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-xs);
+      padding: 0.2rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+    }
+
+    .copy-btn:hover {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: var(--ink);
+    }
+
+    .code-block-wrap pre {
+      margin: 0;
+      padding: 0.95rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.65;
+      color: var(--dark-ink);
+      overflow-x: auto;
+    }
+
+    /* =========================================================================
+       CLI Reference Tabs
+       ========================================================================= */
+    .cli-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .cli-tab {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cli-tab:hover {
+      border-color: var(--ink);
+    }
+
+    .cli-tab[aria-selected="true"] {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: var(--ink);
+    }
+
+    .cli-panel[hidden] {
+      display: none;
+    }
+
+    /* =========================================================================
+       Verification, Limitations & FAQ
+       ========================================================================= */
+    .two-col-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .info-box {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+
+    .info-box h3 {
+      margin-bottom: 0.65rem;
+    }
+
+    .info-box p, .info-box li {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    .info-box ul {
+      margin: 0.75rem 0 0;
+      padding-left: 1.15rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .faq-list {
+      margin-top: 2rem;
+      border-top: 1.5px solid var(--ink);
+    }
+
+    .faq-list details {
+      border-bottom: 1px solid var(--border);
+      padding-block: 1rem;
+    }
+
+    .faq-list summary {
+      font-weight: 650;
+      font-size: 1rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .faq-list summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-plus {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--orange-text);
+      transition: transform var(--dur-fast) var(--ease);
+    }
+
+    .faq-list details[open] .faq-plus {
+      transform: rotate(45deg);
+    }
+
+    .faq-list details p {
+      margin-top: 0.7rem;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+      max-width: 72ch;
+    }
+
+    /* =========================================================================
+       Footer
+       ========================================================================= */
+    .site-footer {
+      background: var(--dark-bg);
+      color: var(--dark-ink);
+      padding-block: 4rem 3rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.15fr) minmax(0, 0.75fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .footer-logo {
+      height: 30px;
+      width: auto;
+      margin-bottom: 1rem;
+    }
+
+    .footer-desc {
+      color: var(--dark-muted);
+      font-size: 0.92rem;
+      max-width: 38ch;
+      margin-bottom: 1.25rem;
+    }
+
+    .repo-tree {
+      margin: 0;
+      padding: 1rem 1.15rem;
+      background: var(--dark-surface);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.65;
+      color: var(--dark-muted);
+      overflow-x: auto;
+    }
+
+    .repo-tree strong {
+      color: var(--dark-ink);
+    }
+
+    .footer-links-title {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--orange-on-dark);
+      margin-bottom: 0.85rem;
+    }
+
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .footer-links a {
+      color: var(--dark-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .footer-links a:hover {
+      color: var(--dark-ink);
+      text-decoration: underline;
+    }
+
+    .footer-bottom {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--dark-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--dark-muted);
+    }
+
+    /* =========================================================================
+       Responsive
+       ========================================================================= */
+    @media (max-width: 980px) {
+      .hero-grid,
+      .section-head,
+      .principles-row,
+      .catalog-layout,
+      .ignore-strip,
+      .two-col-split,
+      .footer-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .section-head {
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      .pipeline-grid,
+      .hero-meta-strip,
+      .example-specs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .skills-grid,
+      .comparison-grid,
+      .quickstart-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .site-nav {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --gutter: 1rem;
+        --section-y: 3.25rem;
+      }
+
+      .header-inner {
+        min-height: 4rem;
+        gap: 0.75rem;
+      }
+
+      .brand-logo {
+        height: 25px;
+      }
+
+      .header-github-btn {
+        display: none;
+      }
+
+      .hero {
+        padding-block: 2.25rem 2.75rem;
+      }
+
+      .hero-lead {
+        font-size: 1rem;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+
+      .hero-meta-strip {
+        margin-top: 2rem;
+        gap: 1rem;
+      }
+
+      .metric-val {
+        font-size: 1.4rem;
+      }
+
+      .terminal-bar {
+        flex-wrap: wrap;
+        padding: 0.65rem 0.85rem;
+      }
+
+      .terminal-body {
+        padding: 1rem;
+        font-size: 0.72rem;
+      }
+
+      .term-tab {
+        min-height: 2.15rem;
+        padding: 0.35rem 0.65rem;
+      }
+
+      .pipeline-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .pipeline-step,
+      .skill-card,
+      .qs-card,
+      .scripts-panel,
+      .info-box {
+        padding: 1.25rem;
+      }
+
+      .principles-row {
+        margin-top: 2rem;
+        padding-top: 2rem;
+        gap: 1.5rem;
+      }
+
+      .principles-list li {
+        grid-template-columns: 1.75rem minmax(0, 1fr);
+        gap: 0.55rem;
+      }
+
+      .example-switcher,
+      .cli-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 0.35rem;
+        margin-bottom: 1.25rem;
+        scrollbar-width: thin;
+      }
+
+      .example-tab,
+      .cli-tab {
+        flex: none;
+        white-space: nowrap;
+        min-height: 2.75rem;
+      }
+
+      .example-specs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 1rem;
+        gap: 0.85rem;
+      }
+
+      .shot-caption {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.45rem;
+      }
+
+      .catalog-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.3rem;
+        padding-block: 1rem;
+      }
+
+      .ignore-strip {
+        padding: 1.15rem;
+        gap: 1rem;
+      }
+
+      .code-block-wrap pre,
+      .code-inline-block,
+      .repo-tree {
+        font-size: 0.72rem;
+        padding: 0.85rem;
+      }
+
+      thead th,
+      tbody td {
+        padding: 0.7rem 0.75rem;
+        font-size: 0.82rem;
+      }
+
+      tbody td.mono {
+        min-width: 11rem;
+        word-break: break-word;
+      }
+
+      .os-switch {
+        width: 100%;
+      }
+
+      .os-btn {
+        flex: 1;
+        min-height: 2.35rem;
+      }
+
+      .faq-list summary {
+        font-size: 0.95rem;
+        padding-block: 0.2rem;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .example-specs,
+      .mobile-nav-actions {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .header-install-btn {
+        padding-inline: 0.65rem;
+        font-size: 0.78rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Bootstrap Icons v1.11.3 (MIT) — Self-hosted inline SVG sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
+    <symbol id="bi-github" viewBox="0 0 16 16">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
+    </symbol>
+    <symbol id="bi-terminal" viewBox="0 0 16 16">
+      <path d="M6 9a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3A.5.5 0 0 1 6 9M3.854 4.146a.5.5 0 1 0-.708.708L4.793 6.5 3.146 8.146a.5.5 0 1 0 .708.708l2-2a.5.5 0 0 0 0-.708z"/>
+      <path d="M2 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/>
+    </symbol>
+    <symbol id="bi-columns-gap" viewBox="0 0 16 16">
+      <path d="M6 1v3H1V1zM1 0a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1V1a1 1 0 0 0-1-1zm14 12v3h-5v-3zm-5-1a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1zM6 8v7H1V8zM1 7a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zm14-6v7h-5V1zm-5-1a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1V1a1 1 0 0 0-1-1z"/>
+    </symbol>
+    <symbol id="bi-file-earmark-text" viewBox="0 0 16 16">
+      <path d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5"/>
+      <path d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z"/>
+    </symbol>
+    <symbol id="bi-compass" viewBox="0 0 16 16">
+      <path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/>
+      <path d="m6.94 7.44 4.95-2.83-2.83 4.95-4.949 2.83 2.828-4.95z"/>
+    </symbol>
+    <symbol id="bi-palette2" viewBox="0 0 16 16">
+      <path d="M0 .5A.5.5 0 0 1 .5 0h5a.5.5 0 0 1 .5.5v5.277l4.147-4.131a.5.5 0 0 1 .707 0l3.535 3.536a.5.5 0 0 1 0 .708L10.261 10H15.5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5H3a3 3 0 0 1-2.121-.879A3 3 0 0 1 0 13.044m6-.21 7.328-7.3-2.829-2.828L6 7.188zM4.5 13a1.5 1.5 0 1 0-3 0 1.5 1.5 0 0 0 3 0M15 15v-4H9.258l-4.015 4zM0 .5v12.495zm0 12.495V13z"/>
+    </symbol>
+    <symbol id="bi-search" viewBox="0 0 16 16">
+      <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+    </symbol>
+    <symbol id="bi-shield-check" viewBox="0 0 16 16">
+      <path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/>
+      <path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
+    </symbol>
+    <symbol id="bi-grid-1x2" viewBox="0 0 16 16">
+      <path d="M6 1H1v14h5zm9 0h-5v5h5zm0 9v5h-5v-5zM0 1a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm9 0a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1zm1 8a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1z"/>
+    </symbol>
+    <symbol id="bi-clipboard" viewBox="0 0 16 16">
+      <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z"/>
+      <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z"/>
+    </symbol>
+    <symbol id="bi-check2" viewBox="0 0 16 16">
+      <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/>
+    </symbol>
+    <symbol id="bi-plus-lg" viewBox="0 0 16 16">
+      <path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/>
+    </symbol>
+    <symbol id="bi-patch-check" viewBox="0 0 16 16">
+      <path fill-rule="evenodd" d="M10.354 6.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7 8.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
+      <path d="m10.273 2.513-.921-.944.715-.698.622.637.89-.011a2.89 2.89 0 0 1 2.924 2.924l-.01.89.636.622a2.89 2.89 0 0 1 0 4.134l-.637.622.011.89a2.89 2.89 0 0 1-2.924 2.924l-.89-.01-.622.636a2.89 2.89 0 0 1-4.134 0l-.622-.637-.89.011a2.89 2.89 0 0 1-2.924-2.924l.01-.89-.636-.622a2.89 2.89 0 0 1 0-4.134l.637-.622-.011-.89a2.89 2.89 0 0 1 2.924-2.924l.89.01.622-.636a2.89 2.89 0 0 1 4.134 0l-.715.698a1.89 1.89 0 0 0-2.704 0l-.92.944-1.32-.016a1.89 1.89 0 0 0-1.911 1.912l.016 1.318-.944.921a1.89 1.89 0 0 0 0 2.704l.944.92-.016 1.32a1.89 1.89 0 0 0 1.912 1.911l1.318-.016.921.944a1.89 1.89 0 0 0 2.704 0l.92-.944 1.32.016a1.89 1.89 0 0 0 1.911-1.912l-.016-1.318.944-.921a1.89 1.89 0 0 0 0-2.704l-.944-.92.016-1.32a1.89 1.89 0 0 0-1.912-1.911z"/>
+    </symbol>
+    <symbol id="bi-info-circle" viewBox="0 0 16 16">
+      <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+      <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+    </symbol>
+    <symbol id="bi-arrow-up-right" viewBox="0 0 16 16">
+      <path fill-rule="evenodd" d="M14 2.5a.5.5 0 0 0-.5-.5h-6a.5.5 0 0 0 0 1h4.793L2.146 13.146a.5.5 0 0 0 .708.708L13 3.707V8.5a.5.5 0 0 0 1 0z"/>
+    </symbol>
+    <symbol id="bi-list" viewBox="0 0 16 16">
+      <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/>
+    </symbol>
+    <symbol id="bi-x-lg" viewBox="0 0 16 16">
+      <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+    </symbol>
+  </svg>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="#top" aria-label="ample-skills home">
+        <img
+          class="brand-logo"
+          src="docs/assets/ample-skills-c-logo.svg"
+          alt="ample-skills"
+          width="172"
+          height="30"
+        />
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#skills">Skills</a>
+        <a href="#examples">Examples</a>
+        <a href="#catalog">Catalogs</a>
+        <a href="#rules">Audit Rules</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#cli">CLI</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <a
+          class="btn btn-secondary btn-sm header-github-btn"
+          href="https://github.com/Ibrahist/ample-skills"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg class="bi" width="15" height="15" aria-hidden="true"><use href="#bi-github" /></svg>
+          GitHub
+        </a>
+        <a class="btn btn-primary btn-sm header-install-btn" href="#quickstart">
+          <svg class="bi" width="15" height="15" aria-hidden="true"><use href="#bi-terminal" /></svg>
+          Install Skills
+        </a>
+        <button
+          class="menu-toggle"
+          type="button"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Open navigation menu"
+        >
+          <svg class="bi" width="20" height="20" aria-hidden="true"><use href="#bi-list" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
+      <div class="container">
+        <div class="mobile-nav-links">
+          <a href="#skills">Skills</a>
+          <a href="#examples">Before &amp; After Examples</a>
+          <a href="#catalog">Catalogs &amp; Scripts</a>
+          <a href="#rules">Audit Rules</a>
+          <a href="#quickstart">Quick Start</a>
+          <a href="#cli">CLI Reference</a>
+          <a href="#faq">Verification &amp; FAQ</a>
+        </div>
+        <div class="mobile-nav-actions">
+          <a
+            class="btn btn-secondary btn-sm"
+            href="https://github.com/Ibrahist/ample-skills"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg class="bi" width="15" height="15" aria-hidden="true"><use href="#bi-github" /></svg>
+            GitHub
+          </a>
+          <a class="btn btn-primary btn-sm" href="#quickstart">
+            <svg class="bi" width="15" height="15" aria-hidden="true"><use href="#bi-terminal" /></svg>
+            Install Skills
+          </a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- =====================================================================
+         HERO
+         ===================================================================== -->
+    <section id="top" class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Agent Skills Specification · Offline · Zero Telemetry · MIT
+            </p>
+            <h1>
+              Build websites that look
+              <span class="hero-title-accent">deliberately designed</span>,
+              not AI-generated.
+            </h1>
+            <p class="hero-lead">
+              <strong>ample-skills</strong> is an open-source collection of four self-contained
+              Agent Skills for front-end developers working without a designer—or with only a
+              logo, a single brand color, or a rough mockup. Every script runs locally on Node.js
+              with bundled data catalogs and zero runtime dependencies.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#quickstart">
+                <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#bi-terminal" /></svg>
+                Install the 4 Skills
+              </a>
+              <a class="btn btn-dark" href="#examples">
+                <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#bi-columns-gap" /></svg>
+                Inspect Before &amp; After
+              </a>
+              <a class="btn btn-secondary" href="README.md">
+                <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#bi-file-earmark-text" /></svg>
+                Read README
+              </a>
+            </div>
+
+            <div class="hero-meta-strip" aria-label="Verified repository specifications">
+              <div>
+                <div class="metric-val">4</div>
+                <div class="metric-label">Self-contained Agent Skills (no pnpm install to run)</div>
+              </div>
+              <div>
+                <div class="metric-val">32</div>
+                <div class="metric-label">OKLCH palettes · 1,408 WCAG 2.2 AA pairs</div>
+              </div>
+              <div>
+                <div class="metric-val">54</div>
+                <div class="metric-label">Open-licensed font pairings across 12 scripts</div>
+              </div>
+              <div>
+                <div class="metric-val">10</div>
+                <div class="metric-label">Deterministic audit rules with ignore directives</div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="terminal-card" aria-label="Interactive skill CLI output preview">
+            <div class="terminal-bar">
+              <div class="terminal-tabs" role="tablist" aria-label="Sample CLI runs">
+                <button class="term-tab" role="tab" aria-selected="true" aria-controls="term-direction" id="tab-direction" type="button">direction</button>
+                <button class="term-tab" role="tab" aria-selected="false" aria-controls="term-system" id="tab-system" type="button">system</button>
+                <button class="term-tab" role="tab" aria-selected="false" aria-controls="term-audit" id="tab-audit" type="button">audit</button>
+                <button class="term-tab" role="tab" aria-selected="false" aria-controls="term-refine" id="tab-refine" type="button">refine</button>
+              </div>
+              <span class="terminal-status">100% Offline</span>
+            </div>
+
+            <div class="terminal-body">
+              <div class="terminal-panel" id="term-direction" role="tabpanel" aria-labelledby="tab-direction">
+                <div class="term-cmd"><span class="term-prompt">$ </span>node .agents/skills/ample-direction/scripts/propose-directions.mjs \
+  --product "Meridian Ledger" \
+  --audience "European finance controllers" \
+  --industry fintech --tone precise,authoritative --languages en,de</div>
+                <pre class="term-out">3 distinct design directions for Meridian Ledger:
+
+<strong>Direction A: Nordic Ledger — Structured &amp; Crisp</strong>
+  <span class="hl">Tokens:</span> palette=nordic-ledger | font=archivo-public (OFL-1.1)
+          button=crisp-utilitarian | icon=tabler | scale=compact-precision
+
+<strong>Direction B: Mahogany Counsel — Editorial &amp; Tactile</strong>
+  <span class="hl">Tokens:</span> palette=mahogany-counsel | font=spectral-plex (OFL-1.1)
+          button=editorial-hairline | icon=lucide | scale=editorial-airy
+
+<strong>Direction C: Obsidian &amp; Brass — Expressive &amp; Distinct</strong>
+  <span class="hl">Tokens:</span> palette=obsidian-brass | font=sora-inter-fira (OFL-1.1)
+          button=tactile-hardware | icon=remixicon | scale=architectural-sharp</pre>
+              </div>
+
+              <div class="terminal-panel" id="term-system" role="tabpanel" aria-labelledby="tab-system" hidden>
+                <div class="term-cmd"><span class="term-prompt">$ </span>node .agents/skills/ample-system/scripts/generate-system.mjs \
+  --palette nordic-ledger --font plex-precision \
+  --button crisp-utilitarian --icon lucide \
+  --scale compact-precision --format all --out ./design-tokens</div>
+                <pre class="term-out"><span class="hl">[OK]</span> Wrote ample-system tokens (all) to ./design-tokens
+  palette=nordic-ledger | font=plex-precision | button=crisp-utilitarian
+  icon=lucide | scale=compact-precision
+
+<strong>Generated standalone assets:</strong>
+  design-tokens/tokens.css            (OKLCH light/dark + @font-face)
+  design-tokens/tailwind-theme.css    (Tailwind CSS v4 @theme)
+  design-tokens/tokens.json           (W3C Design Tokens + AA report)
+  design-tokens/fonts/FONT_LICENSES.txt</pre>
+              </div>
+
+              <div class="terminal-panel" id="term-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+                <div class="term-cmd"><span class="term-prompt">$ </span>node .agents/skills/ample-audit/scripts/run-audit.mjs ./examples/saas/before</div>
+                <pre class="term-out">ample-audit report for examples/saas/before
+Scanned 2 file(s) | <strong>26 finding(s)</strong> (<span class="hl">15 high</span>, 11 medium, 0 low)
+
+<span class="hl">[HIGH]</span> index.html:18 (unprompted-purple-blue-gradient)
+  Why: Generic AI hero gradient disconnected from brand identity.
+  Fix: Replace with solid OKLCH surface token (--color-surface).
+
+<span class="hl">[MEDIUM]</span> index.html:12 (emoji-as-ui-icon)
+  Code: &lt;a class="brand" href="#top"&gt;...&lt;/a&gt;
+  Fix: Use one cohesive open-source icon set with aria-hidden="true".</pre>
+              </div>
+
+              <div class="terminal-panel" id="term-refine" role="tabpanel" aria-labelledby="tab-refine" hidden>
+                <div class="term-cmd"><span class="term-prompt">$ </span>node .agents/skills/ample-refine/scripts/verify-refine.mjs \
+  --before ./examples/saas/before --after ./examples/saas/after</div>
+                <pre class="term-out">ample-refine verification:
+  Audit findings: <strong>26 -&gt; 0</strong> (<span class="hl">IMPROVED</span>)
+  Interactive element counts: preserved
+  Links, forms, IDs, required/type/disabled &amp; handlers: preserved
+  Landmarks (&lt;header&gt;, &lt;nav&gt;, &lt;main&gt;, &lt;footer&gt;): preserved
+  Behavior &amp; structure preserved: <span class="hl">PASS</span></pre>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         WORKFLOW & 5 DESIGN RULES (HIGH-CONTRAST BLACK BAND)
+         ===================================================================== -->
+    <section class="dark-band" aria-labelledby="workflow-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              How The Four Skills Fit Together
+            </p>
+            <h2 id="workflow-heading">Direction first, tokens second, deterministic guardrails always.</h2>
+          </div>
+          <p>
+            Deterministic scripts handle contrast math, script filtering, static auditing, and
+            structural parity checks—leaving creative judgment to the developer and their agent.
+          </p>
+        </div>
+
+        <div class="pipeline-grid">
+          <article class="pipeline-step">
+            <div class="step-head">
+              <span class="step-num">01 / DIRECTION</span>
+              <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#bi-compass" /></svg>
+            </div>
+            <h3>Establish visual intent</h3>
+            <p>Ask at most 4 brief questions and propose 3 genuinely distinct design directions tied to the product and audience.</p>
+          </article>
+          <article class="pipeline-step">
+            <div class="step-head">
+              <span class="step-num">02 / SYSTEM</span>
+              <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#bi-palette2" /></svg>
+            </div>
+            <h3>Compile accessible tokens</h3>
+            <p>Export WCAG 2.2 AA OKLCH light/dark palettes, self-hosted fonts, 6-state buttons, icons, and reduced-motion scales.</p>
+          </article>
+          <article class="pipeline-step">
+            <div class="step-head">
+              <span class="step-num">03 / AUDIT</span>
+              <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#bi-search" /></svg>
+            </div>
+            <h3>Catch AI clichés statically</h3>
+            <p>Scan HTML, JSX, TSX, Vue, Svelte, Astro, and CSS against 10 deterministic rules with exact file, line, and fix guidance.</p>
+          </article>
+          <article class="pipeline-step">
+            <div class="step-head">
+              <span class="step-num">04 / REFINE</span>
+              <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#bi-shield-check" /></svg>
+            </div>
+            <h3>Apply small, verified diffs</h3>
+            <p>Apply only approved fixes and verify that links, form attributes, IDs, handlers, and landmarks stay intact.</p>
+          </article>
+        </div>
+
+        <div class="principles-row">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Non-Negotiable Design Rules
+            </p>
+            <h2>Five rules enforced across every skill.</h2>
+          </div>
+          <ol class="principles-list">
+            <li>
+              <span class="rule-idx">01</span>
+              <div>
+                <strong>A designer's choices always win.</strong>
+                <span>Existing brand colors, fonts, logos, and mockups are never mutated. Skills fill only the gaps and label every proposal <code>[Suggestion]</code>.</span>
+              </div>
+            </li>
+            <li>
+              <span class="rule-idx">02</span>
+              <div>
+                <strong>Every recommendation ties back to product and audience.</strong>
+                <span>No aesthetic advice disconnected from real users, domain expectations, or target languages.</span>
+              </div>
+            </li>
+            <li>
+              <span class="rule-idx">03</span>
+              <div>
+                <strong>Never replace one default with another.</strong>
+                <span>32 palettes and 54 font pairings tagged by industry, tone, and Unicode scripts, with seeded non-alphabetical tie-breaking and exclusion flags.</span>
+              </div>
+            </li>
+            <li>
+              <span class="rule-idx">04</span>
+              <div>
+                <strong>Intentional exceptions are supported.</strong>
+                <span>When the brief calls for a flagged motif, suppress only that rule with <code>ample&#45;ignore&#45;next&#45;line</code>, <code>ample&#45;ignore&#45;file</code>, or <code>.ampleignore.json</code>.</span>
+              </div>
+            </li>
+            <li>
+              <span class="rule-idx">05</span>
+              <div>
+                <strong>Accessibility and performance outrank style.</strong>
+                <span>Every catalog palette passes WCAG 2.2 AA across 44 light/dark pairs, every scale includes a reduced-motion guard, and self-hosted fonts are the default.</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         THE 4 SKILLS (2x2 MATRIX)
+         ===================================================================== -->
+    <section id="skills" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Self-Contained Agent Skills
+            </p>
+            <h2>Four modular skills. Copy and run with Node.js.</h2>
+          </div>
+          <p>
+            Each folder under <code class="mono">skills/ample-*</code> follows the vendor-neutral
+            <a href="https://agentskills.io/specification" target="_blank" rel="noopener noreferrer">Agent Skills specification</a>
+            and bundles its own ESM script and JSON data assets—no <code class="mono">pnpm install</code> required.
+          </p>
+        </div>
+
+        <div class="skills-grid">
+          <article class="skill-card">
+            <div class="skill-head">
+              <div class="skill-icon-wrap" aria-hidden="true">
+                <svg class="bi" width="18" height="18"><use href="#bi-compass" /></svg>
+              </div>
+              <span class="skill-tag">01 · Pre-UI Brief</span>
+            </div>
+            <h3>ample-direction</h3>
+            <p class="skill-desc">
+              Run before writing UI code to establish a deliberate design direction instead of falling into default template habits.
+            </p>
+            <ul class="skill-bullets">
+              <li>Asks at most 4 targeted questions about product, audience, tone, assets, and stack.</li>
+              <li>Proposes 3 genuinely distinct directions (Structured, Editorial, Expressive) with varied palette temperatures and type pairings.</li>
+              <li>Gates decorative display fonts on brief relevance and strictly matches requested Unicode scripts.</li>
+            </ul>
+            <div class="skill-foot">
+              <code class="skill-script">skills/ample-direction/scripts/propose-directions.mjs</code>
+              <a class="link-with-icon" href="skills/ample-direction/SKILL.md">View SKILL.md <svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-arrow-up-right" /></svg></a>
+            </div>
+          </article>
+
+          <article class="skill-card">
+            <div class="skill-head">
+              <div class="skill-icon-wrap" aria-hidden="true">
+                <svg class="bi" width="18" height="18"><use href="#bi-grid-1x2" /></svg>
+              </div>
+              <span class="skill-tag">02 · Design Tokens</span>
+            </div>
+            <h3>ample-system</h3>
+            <p class="skill-desc">
+              Turns the chosen direction—plus any existing brand color or designer font—into production-ready accessible design tokens.
+            </p>
+            <ul class="skill-bullets">
+              <li>Exports OKLCH light/dark roles, self-hosted per-subset <code>@font-face</code> rules, 4 button variants × 6 states, 1 icon set, and motion scales.</li>
+              <li>Accepts <code>--brand-primary</code> in <code>#RRGGBB</code> or <code>oklch()</code>, deriving hover, active, <code>onPrimary</code>, and focus ring without mutating the brand color.</li>
+              <li>Refuses to write failing contrast tokens unless <code>--force</code> is passed, suggesting an accessible companion shade instead.</li>
+            </ul>
+            <div class="skill-foot">
+              <code class="skill-script">skills/ample-system/scripts/generate-system.mjs</code>
+              <a class="link-with-icon" href="skills/ample-system/SKILL.md">View SKILL.md <svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-arrow-up-right" /></svg></a>
+            </div>
+          </article>
+
+          <article class="skill-card">
+            <div class="skill-head">
+              <div class="skill-icon-wrap" aria-hidden="true">
+                <svg class="bi" width="18" height="18"><use href="#bi-search" /></svg>
+              </div>
+              <span class="skill-tag">03 · Static Scanner</span>
+            </div>
+            <h3>ample-audit</h3>
+            <p class="skill-desc">
+              Scans an existing front-end project and reports generic AI-look patterns with file, line, severity, rationale, and actionable fix guidance.
+            </p>
+            <ul class="skill-bullets">
+              <li>Covers HTML, JSX, TSX, Vue, Svelte, Astro, CSS, SCSS, and MDX files offline.</li>
+              <li>Supports CI gating via <code>--fail-on high|medium|low</code> and machine-readable <code>--json</code> reports.</li>
+              <li>Warns on mistyped ignore rule IDs instead of silently suppressing everything on the line.</li>
+            </ul>
+            <div class="skill-foot">
+              <code class="skill-script">skills/ample-audit/scripts/run-audit.mjs</code>
+              <a class="link-with-icon" href="skills/ample-audit/SKILL.md">View SKILL.md <svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-arrow-up-right" /></svg></a>
+            </div>
+          </article>
+
+          <article class="skill-card">
+            <div class="skill-head">
+              <div class="skill-icon-wrap" aria-hidden="true">
+                <svg class="bi" width="18" height="18"><use href="#bi-shield-check" /></svg>
+              </div>
+              <span class="skill-tag">04 · Parity Verifier</span>
+            </div>
+            <h3>ample-refine</h3>
+            <p class="skill-desc">
+              Applies approved audit fixes in small, reviewable diffs and verifies that interactive behavior and page structure remain unchanged.
+            </p>
+            <ul class="skill-bullets">
+              <li>Parses HTML/JSX markup per file to compare element counts (<code>&lt;a&gt;</code>, <code>&lt;button&gt;</code>, <code>&lt;form&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, <code>&lt;textarea&gt;</code>, <code>&lt;h1&gt;</code>).</li>
+              <li>Checks hrefs (including JSX <code>href={...}</code>), form actions, IDs, behavioral attributes (<code>type</code>, <code>required</code>, <code>disabled</code>, <code>method</code>, <code>for</code>, <code>target</code>), and event handler values.</li>
+              <li>Confirms audit findings strictly decrease while preserving semantic landmarks.</li>
+            </ul>
+            <div class="skill-foot">
+              <code class="skill-script">skills/ample-refine/scripts/verify-refine.mjs</code>
+              <a class="link-with-icon" href="skills/ample-refine/SKILL.md">View SKILL.md <svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-arrow-up-right" /></svg></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         BEFORE & AFTER EXAMPLES (INTERACTIVE SWITCHER)
+         ===================================================================== -->
+    <section id="examples" class="section section-surface">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Verified Sample Transformations
+            </p>
+            <h2>Three real sample sites, before and after.</h2>
+          </div>
+          <p>
+            Each sample starts with planted AI design clichés in <code class="mono">before/</code>
+            and is refined using distinct <code class="mono">ample-system</code> tokens and
+            self-hosted open-licensed fonts. All three score <strong>0 audit findings</strong>, pass
+            behavioral parity, and meet WCAG 2.2 AA in light and dark modes.
+          </p>
+        </div>
+
+        <div class="example-switcher" role="tablist" aria-label="Sample sites">
+          <button class="example-tab" role="tab" aria-selected="true" aria-controls="ex-saas" id="tab-ex-saas" type="button">
+            01 · Meridian Ledger (SaaS)
+            <span class="delta-pill">26 -&gt; 0</span>
+          </button>
+          <button class="example-tab" role="tab" aria-selected="false" aria-controls="ex-restaurant" id="tab-ex-restaurant" type="button">
+            02 · Osteria Sorella (Restaurant)
+            <span class="delta-pill">20 -&gt; 0</span>
+          </button>
+          <button class="example-tab" role="tab" aria-selected="false" aria-controls="ex-portfolio" id="tab-ex-portfolio" type="button">
+            03 · Kaito Takahashi (Portfolio)
+            <span class="delta-pill">20 -&gt; 0</span>
+          </button>
+        </div>
+
+        <!-- Example 1: SaaS -->
+        <div class="example-panel" id="ex-saas" role="tabpanel" aria-labelledby="tab-ex-saas">
+          <div class="example-specs">
+            <div>
+              <div class="spec-k">Palette</div>
+              <div class="spec-v mono">nordic-ledger</div>
+            </div>
+            <div>
+              <div class="spec-k">Typography</div>
+              <div class="spec-v">IBM Plex Sans + IBM Plex Mono (OFL-1.1)</div>
+            </div>
+            <div>
+              <div class="spec-k">Button Preset</div>
+              <div class="spec-v mono">crisp-utilitarian</div>
+            </div>
+            <div>
+              <div class="spec-k">Icon Set</div>
+              <div class="spec-v">Lucide (ISC)</div>
+            </div>
+          </div>
+          <div class="comparison-grid">
+            <figure class="shot-figure">
+              <div class="shot-header">
+                <span>Before Refinement</span>
+                <span class="badge-before">26 findings</span>
+              </div>
+              <img src="docs/screenshots/saas-before.png" alt="Meridian Ledger SaaS site before ample-skills refinement showing purple gradient hero and AI clichés" loading="lazy" />
+              <figcaption class="shot-caption">
+                <span>Purple gradient hero, emoji icons, glass cards, vague copy</span>
+                <a href="examples/saas/before/index.html">Open before HTML</a>
+              </figcaption>
+            </figure>
+            <figure class="shot-figure shot-after">
+              <div class="shot-header">
+                <span>After ample-skills</span>
+                <span class="badge-after">0 findings · AA PASS</span>
+              </div>
+              <img src="docs/screenshots/saas-after.png" alt="Meridian Ledger SaaS site after ample-skills refinement with crisp Nordic Ledger palette and IBM Plex typography" loading="lazy" />
+              <figcaption class="shot-caption">
+                <span>Left-aligned financial rail, self-hosted Plex fonts, parity verified</span>
+                <a href="examples/saas/after/index.html">Open after HTML</a>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Example 2: Restaurant -->
+        <div class="example-panel" id="ex-restaurant" role="tabpanel" aria-labelledby="tab-ex-restaurant" hidden>
+          <div class="example-specs">
+            <div>
+              <div class="spec-k">Palette</div>
+              <div class="spec-v mono">roman-terracotta</div>
+            </div>
+            <div>
+              <div class="spec-k">Typography</div>
+              <div class="spec-v">Fraunces + Plus Jakarta Sans (OFL-1.1)</div>
+            </div>
+            <div>
+              <div class="spec-k">Button Preset</div>
+              <div class="spec-v mono">editorial-hairline</div>
+            </div>
+            <div>
+              <div class="spec-k">Icon Set</div>
+              <div class="spec-v">Phosphor (MIT)</div>
+            </div>
+          </div>
+          <div class="comparison-grid">
+            <figure class="shot-figure">
+              <div class="shot-header">
+                <span>Before Refinement</span>
+                <span class="badge-before">20 findings</span>
+              </div>
+              <img src="docs/screenshots/restaurant-before.png" alt="Osteria Sorella restaurant site before refinement" loading="lazy" />
+              <figcaption class="shot-caption">
+                <span>Centered slide-deck layout, uniform pill radii, generic blurbs</span>
+                <a href="examples/restaurant/before/index.html">Open before HTML</a>
+              </figcaption>
+            </figure>
+            <figure class="shot-figure shot-after">
+              <div class="shot-header">
+                <span>After ample-skills</span>
+                <span class="badge-after">0 findings · AA PASS</span>
+              </div>
+              <img src="docs/screenshots/restaurant-after.png" alt="Osteria Sorella restaurant site after refinement with warm terracotta palette and Fraunces editorial serif" loading="lazy" />
+              <figcaption class="shot-caption">
+                <span>Warm editorial menu pacing, self-hosted Fraunces, intact booking form</span>
+                <a href="examples/restaurant/after/index.html">Open after HTML</a>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Example 3: Portfolio -->
+        <div class="example-panel" id="ex-portfolio" role="tabpanel" aria-labelledby="tab-ex-portfolio" hidden>
+          <div class="example-specs">
+            <div>
+              <div class="spec-k">Palette</div>
+              <div class="spec-v mono">tokyo-vermilion</div>
+            </div>
+            <div>
+              <div class="spec-k">Typography</div>
+              <div class="spec-v">Space Grotesk + IBM Plex Sans + JetBrains Mono (OFL-1.1)</div>
+            </div>
+            <div>
+              <div class="spec-k">Button Preset</div>
+              <div class="spec-v mono">tactile-hardware</div>
+            </div>
+            <div>
+              <div class="spec-k">Icon Set</div>
+              <div class="spec-v">Remix Icon (Apache-2.0)</div>
+            </div>
+          </div>
+          <div class="comparison-grid">
+            <figure class="shot-figure">
+              <div class="shot-header">
+                <span>Before Refinement</span>
+                <span class="badge-before">20 findings</span>
+              </div>
+              <img src="docs/screenshots/portfolio-before.png" alt="Kaito Takahashi hardware portfolio before refinement" loading="lazy" />
+              <figcaption class="shot-caption">
+                <span>Gradient-clipped headline, frosted glass grid, fabricated stats</span>
+                <a href="examples/portfolio/before/index.html">Open before HTML</a>
+              </figcaption>
+            </figure>
+            <figure class="shot-figure shot-after">
+              <div class="shot-header">
+                <span>After ample-skills</span>
+                <span class="badge-after">0 findings · AA PASS</span>
+              </div>
+              <img src="docs/screenshots/portfolio-after.png" alt="Kaito Takahashi hardware portfolio after refinement with architectural vermilion grid and Space Grotesk typography" loading="lazy" />
+              <figcaption class="shot-caption">
+                <span>High-contrast hardware showcase, real spec rhythm, 0 violations</span>
+                <a href="examples/portfolio/after/index.html">Open after HTML</a>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CATALOGS & SCRIPT COVERAGE
+         ===================================================================== -->
+    <section id="catalog" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Zod-Validated Data Catalogs
+            </p>
+            <h2>Broad curated variety, strictly validated offline.</h2>
+          </div>
+          <p>
+            All palettes, font pairings, button styles, icon sets, scale presets, and audit rules
+            live as Zod-validated JSON in <code class="mono">data/</code> and are bundled directly
+            into each self-contained skill.
+          </p>
+        </div>
+
+        <div class="catalog-layout">
+          <div class="catalog-rows">
+            <div class="catalog-row">
+              <div class="catalog-count">32</div>
+              <div>
+                <h3>OKLCH Light &amp; Dark Palettes</h3>
+                <p>Tagged by industry, tone, and temperature (warm, cool, neutral). CI verifies all <strong>1,408</strong> semantic color pairs against WCAG 2.2 AA (4.5:1 text, 3.0:1 UI controls and focus rings).</p>
+              </div>
+            </div>
+            <div class="catalog-row">
+              <div class="catalog-count">54</div>
+              <div>
+                <h3>Open-Licensed Font Pairings</h3>
+                <p>Strictly <code>OFL-1.1</code> and <code>Apache-2.0</code> typefaces with explicit type scales, weights, fallbacks, and Unicode script metadata. Latin-first selection for Latin briefs; at least 3 distinct pairings per non-Latin script.</p>
+              </div>
+            </div>
+            <div class="catalog-row">
+              <div class="catalog-count">4 × 6</div>
+              <div>
+                <h3>Button Variants &amp; Interactive States</h3>
+                <p>4 presets (<code>crisp-utilitarian</code>, <code>editorial-hairline</code>, <code>warm-pill</code>, <code>tactile-hardware</code>) defining primary, secondary, tertiary, and destructive buttons across default, hover, focus-visible, active, disabled, and loading states.</p>
+              </div>
+            </div>
+            <div class="catalog-row">
+              <div class="catalog-count">6 + 4</div>
+              <div>
+                <h3>Icon Sets &amp; Spacing / Motion Scales</h3>
+                <p>One cohesive icon set per project (Lucide, Phosphor, Tabler, Heroicons, Remix Icon, Iconoir) with size/stroke rules, plus 4 spacing, concentric radius, shadow, and <code>prefers-reduced-motion</code> scale presets.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="scripts-panel" aria-label="Multilingual script coverage and output formats">
+            <h3>12 Verified Script Groups</h3>
+            <p class="sub">
+              Self-hosted <code class="mono">@font-face</code> rules emit exact Fontsource subset
+              filenames and <code class="mono">unicode-range</code> blocks—verified in headless
+              Chrome across all 12 groups.
+            </p>
+            <div class="script-chips">
+              <span class="script-chip">Latin / Ext<span>en, de, fr, pl</span></span>
+              <span class="script-chip">Cyrillic<span>ru, uk</span></span>
+              <span class="script-chip">Greek<span>el</span></span>
+              <span class="script-chip">Vietnamese<span>vi</span></span>
+              <span class="script-chip">Arabic<span>ar, fa</span></span>
+              <span class="script-chip">Hebrew<span>he</span></span>
+              <span class="script-chip">Devanagari<span>hi, mr</span></span>
+              <span class="script-chip">Thai<span>th</span></span>
+              <span class="script-chip">Japanese<span>ja</span></span>
+              <span class="script-chip">Chinese (Simp.)<span>zh, zh-CN</span></span>
+              <span class="script-chip">Chinese (Trad.)<span>zh-Hant, zh-TW</span></span>
+              <span class="script-chip">Korean<span>ko</span></span>
+            </div>
+
+            <div class="outputs-box">
+              <h4>Export Formats (--format all)</h4>
+              <ul class="outputs-list">
+                <li><code>tokens.css</code> — OKLCH light/dark variables, self-hosted <code>@font-face</code>, button states, reduced-motion guard.</li>
+                <li><code>tailwind-theme.css</code> — Tailwind CSS v4 <code>@theme</code> bridge mapped directly to CSS custom properties.</li>
+                <li><code>tokens.json</code> — W3C Design Tokens JSON with contrast audit and font license metadata.</li>
+                <li><code>fonts/FONT_LICENSES.txt</code> — Exact open licenses and Fontsource package commands for offline <code>.woff2</code> hosting.</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         10 DETERMINISTIC AUDIT RULES
+         ===================================================================== -->
+    <section id="rules" class="section section-surface">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Deterministic Pattern Detection
+            </p>
+            <h2>All 10 audit rules in ample-audit.</h2>
+          </div>
+          <p>
+            Each rule has dedicated positive and negative test fixtures in Vitest to keep false
+            positives low—such as distinguishing a single blurred navbar or a dynamic product list
+            from pervasive glassmorphism or cloned 3-card feature rows.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rule ID</th>
+                <th>Severity</th>
+                <th>Category</th>
+                <th>What It Catches</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">unprompted-purple-blue-gradient</td>
+                <td><span class="sev-high">High</span></td>
+                <td>Color</td>
+                <td>Default purple/indigo-to-blue/cyan hero or section gradients unrelated to the brand.</td>
+              </tr>
+              <tr>
+                <td class="mono">gradient-headline-text</td>
+                <td><span class="sev-high">High</span></td>
+                <td>Typography</td>
+                <td>Gradient-clipped display headings whose multi-stop fills create unpredictable WCAG 2.2 AA contrast across letterforms.</td>
+              </tr>
+              <tr>
+                <td class="mono">vague-hero-copy</td>
+                <td><span class="sev-high">High</span></td>
+                <td>Copy</td>
+                <td>Generic AI buzzword slogans instead of concrete facts about what the product does and who it serves.</td>
+              </tr>
+              <tr>
+                <td class="mono">invented-testimonials-or-stats</td>
+                <td><span class="sev-high">High</span></td>
+                <td>Copy</td>
+                <td>Placeholder personas, fabricated customer quotes, or invented usage statistics used as social proof.</td>
+              </tr>
+              <tr>
+                <td class="mono">missing-reduced-motion-guard</td>
+                <td><span class="sev-high">High</span></td>
+                <td>Accessibility</td>
+                <td>CSS animations or transitions without a <code>@media (prefers-reduced-motion: reduce)</code> safeguard.</td>
+              </tr>
+              <tr>
+                <td class="mono">identical-three-card-row</td>
+                <td><span class="sev-med">Medium</span></td>
+                <td>Layout</td>
+                <td>Monotonous 3-column feature grids repeating identical icon-heading-blurb boxes (including static 3-item <code>.map()</code> arrays).</td>
+              </tr>
+              <tr>
+                <td class="mono">emoji-as-ui-icon</td>
+                <td><span class="sev-med">Medium</span></td>
+                <td>Iconography</td>
+                <td>Unicode presentation emojis substituted for UI icons in nav items, buttons, or headings (ignores plain text ticks like <code>✓</code>).</td>
+              </tr>
+              <tr>
+                <td class="mono">glassmorphism-everywhere</td>
+                <td><span class="sev-med">Medium</span></td>
+                <td>Surface</td>
+                <td>Repeated <code>backdrop-filter</code> / frosted glass cards across multiple containers (allows a single sticky navbar).</td>
+              </tr>
+              <tr>
+                <td class="mono">uniform-large-radius</td>
+                <td><span class="sev-med">Medium</span></td>
+                <td>Surface</td>
+                <td>Oversized 20px–32px / <code>rounded-2xl</code>–<code>3xl</code> corners stamped indiscriminately onto cards, inputs, and buttons.</td>
+              </tr>
+              <tr>
+                <td class="mono">centered-everything-layout</td>
+                <td><span class="sev-med">Medium</span></td>
+                <td>Layout</td>
+                <td>Pervasive center alignment across heroes, section headers, and body copy with no left reading rail.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ignore-strip">
+          <div>
+            <h3>Intentional brand exceptions</h3>
+            <p>
+              Every rule can be suppressed per line, per file, or project-wide in
+              <code>.ampleignore.json</code> when the design brief explicitly calls for that motif.
+              Unknown rule IDs emit a warning and suppress nothing.
+            </p>
+          </div>
+          <pre class="code-inline-block">&lt;!-- ample&#45;ignore&#45;next&#45;line unprompted-purple-blue-gradient --&gt;
+&lt;!-- ample&#45;ignore&#45;next&#45;line emoji-as-ui-icon, vague-hero-copy --&gt;
+/* ample&#45;ignore&#45;file glassmorphism-everywhere */</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         QUICK START: INSTALL, NEW PROJECT & EXISTING PROJECT
+         ===================================================================== -->
+    <section id="quickstart" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Get Started In Two Minutes
+            </p>
+            <h2>Install into any project with Node.js 20+.</h2>
+          </div>
+          <p>
+            Copy the four bundled folders into your agent's skills directory. All generated tokens
+            (<code class="mono">tokens.css</code>, <code class="mono">tailwind-theme.css</code>,
+            <code class="mono">tokens.json</code>) are plain static files—your site keeps working
+            even if you remove the skills later.
+          </p>
+        </div>
+
+        <div class="quickstart-grid">
+          <div class="qs-card qs-card-full">
+            <div class="qs-head">
+              <div>
+                <h3>1. Copy the self-contained skills into your project</h3>
+                <p style="color: var(--ink-muted); font-size: 0.9rem; margin-top: 0.25rem;">
+                  Requires Node.js &gt;= 20 LTS. Relative paths always resolve against your current working directory.
+                </p>
+              </div>
+              <div class="os-switch" role="tablist" aria-label="Install shell selector">
+                <button class="os-btn" role="tab" aria-selected="true" aria-controls="os-unix" id="tab-os-unix" type="button">macOS / Linux</button>
+                <button class="os-btn" role="tab" aria-selected="false" aria-controls="os-win" id="tab-os-win" type="button">Windows PowerShell</button>
+              </div>
+            </div>
+
+            <div class="code-block-wrap" id="os-unix" role="tabpanel" aria-labelledby="tab-os-unix">
+              <div class="code-block-top">
+                <span>bash</span>
+                <button class="copy-btn" type="button" data-copy-target="code-install-unix"><svg class="bi" width="13" height="13" aria-hidden="true"><use href="#bi-clipboard" /></svg><span>Copy</span></button>
+              </div>
+              <pre id="code-install-unix">git clone https://github.com/Ibrahist/ample-skills.git
+cp -R ample-skills/skills/ample-* /path/to/your-project/.agents/skills/</pre>
+            </div>
+
+            <div class="code-block-wrap" id="os-win" role="tabpanel" aria-labelledby="tab-os-win" hidden>
+              <div class="code-block-top">
+                <span>powershell</span>
+                <button class="copy-btn" type="button" data-copy-target="code-install-win"><svg class="bi" width="13" height="13" aria-hidden="true"><use href="#bi-clipboard" /></svg><span>Copy</span></button>
+              </div>
+              <pre id="code-install-win">git clone https://github.com/Ibrahist/ample-skills.git
+New-Item -ItemType Directory -Force -Path "\path\to\your-project\.agents\skills"
+Copy-Item -Recurse -Force "ample-skills\skills\ample-*" "\path\to\your-project\.agents\skills\"</pre>
+            </div>
+          </div>
+
+          <div class="qs-card">
+            <h3>2. New project workflow</h3>
+            <p style="color: var(--ink-muted); font-size: 0.9rem;">
+              Propose 3 design directions before writing UI code, then compile tokens with your selected direction or brand color.
+            </p>
+            <div class="code-block-wrap">
+              <div class="code-block-top">
+                <span>direction + system</span>
+                <button class="copy-btn" type="button" data-copy-target="code-new-proj"><svg class="bi" width="13" height="13" aria-hidden="true"><use href="#bi-clipboard" /></svg><span>Copy</span></button>
+              </div>
+              <pre id="code-new-proj">node .agents/skills/ample-direction/scripts/propose-directions.mjs \
+  --product "Meridian Ledger" \
+  --audience "European finance controllers" \
+  --industry fintech --tone precise,authoritative --languages en,de
+
+node .agents/skills/ample-system/scripts/generate-system.mjs \
+  --palette nordic-ledger --font plex-precision \
+  --format all --out ./design-tokens</pre>
+            </div>
+          </div>
+
+          <div class="qs-card">
+            <h3>3. Existing project workflow &amp; CI gate</h3>
+            <p style="color: var(--ink-muted); font-size: 0.9rem;">
+              Audit an existing codebase, apply only the fixes you approve, then verify parity and findings reduction.
+            </p>
+            <div class="code-block-wrap">
+              <div class="code-block-top">
+                <span>audit + verify-refine</span>
+                <button class="copy-btn" type="button" data-copy-target="code-existing-proj"><svg class="bi" width="13" height="13" aria-hidden="true"><use href="#bi-clipboard" /></svg><span>Copy</span></button>
+              </div>
+              <pre id="code-existing-proj">node .agents/skills/ample-audit/scripts/run-audit.mjs ./src --fail-on high
+
+node .agents/skills/ample-refine/scripts/verify-refine.mjs \
+  --before ./src-before --after ./src</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         COMMAND REFERENCE (INTERACTIVE TABS)
+         ===================================================================== -->
+    <section id="cli" class="section section-surface">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              CLI Reference
+            </p>
+            <h2>Every command, option, and default.</h2>
+          </div>
+          <p>
+            All five bundled scripts support <code class="mono">-h</code> / <code class="mono">--help</code>,
+            validate enum values strictly, reject unknown flags with clean exit codes, and work
+            identically standalone or via <code class="mono">pnpm run</code>.
+          </p>
+        </div>
+
+        <div class="cli-tabs" role="tablist" aria-label="CLI scripts">
+          <button class="cli-tab" role="tab" aria-selected="true" aria-controls="cli-direction" id="tab-cli-direction" type="button">propose-directions.mjs</button>
+          <button class="cli-tab" role="tab" aria-selected="false" aria-controls="cli-system" id="tab-cli-system" type="button">generate-system.mjs</button>
+          <button class="cli-tab" role="tab" aria-selected="false" aria-controls="cli-audit" id="tab-cli-audit" type="button">run-audit.mjs</button>
+          <button class="cli-tab" role="tab" aria-selected="false" aria-controls="cli-refine" id="tab-cli-refine" type="button">verify-refine.mjs</button>
+          <button class="cli-tab" role="tab" aria-selected="false" aria-controls="cli-contrast" id="tab-cli-contrast" type="button">check-contrast.mjs</button>
+        </div>
+
+        <div class="cli-panel" id="cli-direction" role="tabpanel" aria-labelledby="tab-cli-direction">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Option</th><th>Description</th><th>Default</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">--product &lt;name&gt;</td><td>Product or site name tied into every rationale line.</td><td class="mono">this product</td></tr>
+                <tr><td class="mono">--audience &lt;desc&gt;</td><td>Primary audience description.</td><td class="mono">its primary users</td></tr>
+                <tr><td class="mono">--industry &lt;tag&gt;</td><td>Validated tag: <code>saas</code>, <code>developer-tools</code>, <code>fintech</code>, <code>ecommerce</code>, <code>restaurant</code>, <code>hospitality</code>, <code>portfolio</code>, <code>agency</code>, <code>editorial</code>, <code>healthcare</code>, <code>education</code>, <code>climate</code>, <code>hardware</code>, <code>nonprofit</code>, <code>architecture</code>, <code>music</code>, <code>legal</code>, <code>craft</code>, <code>media</code>, <code>civic</code>.</td><td class="mono">saas</td></tr>
+                <tr><td class="mono">--tone &lt;t1,t2&gt;</td><td>Comma-separated tones: <code>precise</code>, <code>warm</code>, <code>editorial</code>, <code>playful</code>, <code>minimal</code>, <code>brutalist</code>, <code>luxurious</code>, <code>technical</code>, <code>organic</code>, <code>bold</code>, <code>calm</code>, <code>utilitarian</code>, <code>crafted</code>, <code>authoritative</code>, <code>friendly</code>, <code>avant-garde</code>.</td><td class="mono">precise</td></tr>
+                <tr><td class="mono">--languages &lt;l1,l2&gt;</td><td>ISO-639-1 / BCP-47 codes covering all 12 script groups (including <code>zh</code>, <code>zh-Hant</code>, <code>ja</code>, <code>ko</code>, <code>ar</code>, <code>he</code>, <code>hi</code>, <code>th</code>).</td><td class="mono">en</td></tr>
+                <tr><td class="mono">--exclude-palettes / --exclude-fonts</td><td>Comma-separated IDs to skip so favorites are never repeated.</td><td>None</td></tr>
+                <tr><td class="mono">--json / --help</td><td>Emit machine-readable JSON or print usage and exit 0.</td><td>Off</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cli-panel" id="cli-system" role="tabpanel" aria-labelledby="tab-cli-system" hidden>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Option</th><th>Description</th><th>Default</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">--industry / --tone / --languages</td><td>Auto-score tokens for domain, tone, and script coverage.</td><td class="mono">languages=en</td></tr>
+                <tr><td class="mono">--palette / --font / --button / --icon / --scale</td><td>Explicit catalog IDs overriding auto-scoring.</td><td>Auto-scored</td></tr>
+                <tr><td class="mono">--brand-primary &lt;color&gt;</td><td>Designer primary color (<code>oklch(L C H)</code> or <code>#RGB</code>/<code>#RRGGBB</code>); derives hover, active, <code>onPrimary</code>, and focus ring for light &amp; dark without changing the brand color.</td><td>None</td></tr>
+                <tr><td class="mono">--brand-heading-font / --brand-body-font</td><td>Designer-supplied family (marked <code>unknown, supplied by designer</code>; no loading code emitted).</td><td>None</td></tr>
+                <tr><td class="mono">--format &lt;fmt&gt;</td><td><code>css</code>, <code>tailwind</code>, <code>json</code>, or <code>all</code>.</td><td class="mono">css</td></tr>
+                <tr><td class="mono">--font-loading &lt;mode&gt;</td><td><code>self-hosted</code> (default), <code>cdn</code> (opt-in), or <code>none</code>.</td><td class="mono">self-hosted</td></tr>
+                <tr><td class="mono">--out &lt;dir&gt; / --force</td><td>Write files into directory; <code>--force</code> writes even if a custom brand color fails WCAG AA.</td><td>Stdout / Off</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cli-panel" id="cli-audit" role="tabpanel" aria-labelledby="tab-cli-audit" hidden>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Argument / Option</th><th>Description</th><th>Default</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">[target]</td><td>File or directory to scan (resolved relative to current working directory).</td><td class="mono">.</td></tr>
+                <tr><td class="mono">--fail-on &lt;severity&gt;</td><td>Exit non-zero if findings meet threshold: <code>high</code>, <code>medium</code>, or <code>low</code>.</td><td>Never fail</td></tr>
+                <tr><td class="mono">--json / --help</td><td>Emit JSON report or print usage and exit 0.</td><td>Off</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cli-panel" id="cli-refine" role="tabpanel" aria-labelledby="tab-cli-refine" hidden>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Option</th><th>Description</th><th>Default</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">--before &lt;path&gt;</td><td>Original file or directory before applying refinement diffs (required).</td><td>—</td></tr>
+                <tr><td class="mono">--after &lt;path&gt;</td><td>Refined file or directory to compare against original (required).</td><td>—</td></tr>
+                <tr><td class="mono">--json / --help</td><td>Emit machine-readable verification report or print usage and exit 0.</td><td>Off</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cli-panel" id="cli-contrast" role="tabpanel" aria-labelledby="tab-cli-contrast" hidden>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Command</th><th>Description</th><th>Thresholds</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">skills/ample-system/scripts/check-contrast.mjs</td>
+                  <td>Audits all 32 catalog palettes across both light and dark modes (1,408 semantic pairs) and exits non-zero on any failure.</td>
+                  <td class="mono">Text &gt;= 4.5:1 · UI &gt;= 3.0:1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VERIFICATION, LIMITATIONS & FAQ
+         ===================================================================== -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Verification, Transparency &amp; FAQ
+            </p>
+            <h2>Honest about what is verified and what isn't.</h2>
+          </div>
+          <p>
+            No inflated claims: every automated check runs in CI, and known static-analysis
+            boundaries are documented upfront.
+          </p>
+        </div>
+
+        <div class="two-col-split">
+          <div class="info-box">
+            <h3 class="heading-with-icon">
+              <svg class="bi" width="18" height="18" aria-hidden="true"><use href="#bi-patch-check" /></svg>
+              Automated Verification &amp; Tested Agents
+            </h3>
+            <p>
+              <strong>ample-skills</strong> follows the open Agent Skills specification. No external
+              coding agent runtime has been formally recorded in an install-and-invoke matrix yet—PRs
+              adding verified agent runs (agent name, exact version, and date) are welcome.
+            </p>
+            <ul>
+              <li><strong>139 Vitest tests</strong> across 22 suites, including standalone empty-project runs on Node.js 22 LTS (CI) and Node.js 26 (local).</li>
+              <li><strong>Agent Skills validation</strong> via <code>skills-ref validate</code> in GitHub Actions CI.</li>
+              <li><strong>Headless Chrome font verification</strong> across all 12 script groups (<code>ar</code>, <code>he</code>, <code>hi</code>, <code>th</code>, <code>ja</code>, <code>zh</code>, <code>zh-Hant</code>, <code>ko</code>, <code>ru</code>, <code>el</code>, <code>vi</code>, <code>de</code>).</li>
+            </ul>
+          </div>
+
+          <div class="info-box">
+            <h3 class="heading-with-icon">
+              <svg class="bi" width="18" height="18" aria-hidden="true"><use href="#bi-info-circle" /></svg>
+              Known Limitations
+            </h3>
+            <p>
+              Deterministic scripts stay fast and offline by operating on static source files rather
+              than executing your application runtime.
+            </p>
+            <ul>
+              <li><strong>Static audit scope:</strong> Dynamically constructed Tailwind classes (<code>from-${color}-600</code>) or runtime CSS-in-JS are not evaluated.</li>
+              <li><strong>Static parity verification:</strong> <code>verify-refine.mjs</code> checks element counts, hrefs, IDs, behavioral attributes, handlers, and landmarks, but cannot verify runtime JS logic or visual layout regressions—always run your own E2E tests.</li>
+              <li><strong>Unsupported or mixed scripts:</strong> Scripts outside the 12 curated groups (e.g. Ethiopic) or unrelated multi-script mixes (<code>ar,ja,th</code>) intentionally fail with a clear error rather than proposing incompatible fonts.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-list" aria-label="Frequently Asked Questions">
+          <details open>
+            <summary>
+              Does ample-skills send telemetry or make network requests?
+              <span class="faq-plus" aria-hidden="true"><svg class="bi" width="16" height="16"><use href="#bi-plus-lg" /></svg></span>
+            </summary>
+            <p>
+              No. Every script executes 100% offline with zero telemetry. Even font loading defaults
+              to self-hosted <code>@font-face</code> rules with <code>FONT_LICENSES.txt</code>;
+              CDN imports are strictly opt-in via <code>--font-loading cdn</code>.
+            </p>
+          </details>
+          <details>
+            <summary>
+              Do users of my website need ample-skills installed at runtime?
+              <span class="faq-plus" aria-hidden="true"><svg class="bi" width="16" height="16"><use href="#bi-plus-lg" /></svg></span>
+            </summary>
+            <p>
+              No. Generated files (<code>tokens.css</code>, <code>tailwind-theme.css</code>, and
+              <code>tokens.json</code>) are plain static assets with zero runtime dependency on
+              <code>ample-skills</code>.
+            </p>
+          </details>
+          <details>
+            <summary>
+              Why OKLCH instead of HEX or HSL?
+              <span class="faq-plus" aria-hidden="true"><svg class="bi" width="16" height="16"><use href="#bi-plus-lg" /></svg></span>
+            </summary>
+            <p>
+              OKLCH provides perceptually uniform lightness, making hover/active derivation,
+              light/dark pairing, and predictable WCAG 2.2 AA contrast far more reliable than HSL.
+              <code>tokens.json</code> also exports sRGB hex fallbacks.
+            </p>
+          </details>
+          <details>
+            <summary>
+              What happens if my brand color fails WCAG 2.2 AA contrast?
+              <span class="faq-plus" aria-hidden="true"><svg class="bi" width="16" height="16"><use href="#bi-plus-lg" /></svg></span>
+            </summary>
+            <p>
+              <code>generate-system.mjs</code> never alters your designer's brand color. It derives
+              hover, active, <code>onPrimary</code> (falling back to pure black or white when
+              needed), and focus ring tokens, explains any failing contrast ratio, prints an
+              accessible companion shade in <code>oklch()</code> and <code>#RRGGBB</code>, and
+              refuses to write failing files unless you explicitly pass <code>--force</code>.
+            </p>
+          </details>
+          <details>
+            <summary>
+              How do I update, undo fixes, or remove ample-skills?
+              <span class="faq-plus" aria-hidden="true"><svg class="bi" width="16" height="16"><use href="#bi-plus-lg" /></svg></span>
+            </summary>
+            <p>
+              Pull the latest repository and re-copy <code>skills/ample-*</code> to update. Because
+              <code>ample-refine</code> works in small commits, undo any change with
+              <code>git restore &lt;file&gt;</code> or <code>git revert &lt;sha&gt;</code>. To
+              remove, delete the four <code>ample-*</code> folders from <code>.agents/skills/</code>
+              (and <code>.ampleignore.json</code> if created).
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER & REPOSITORY STRUCTURE
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img
+            class="footer-logo"
+            src="docs/assets/ample-skills-c-logo-dark.svg"
+            alt="ample-skills"
+            width="172"
+            height="30"
+          />
+          <p class="footer-desc">
+            Open-source Agent Skills for deliberate front-end design. Built with TypeScript,
+            Zod, Vitest, OKLCH contrast checks, and self-hosted Inter Variable.
+          </p>
+          <a
+            class="btn btn-primary btn-sm"
+            href="https://github.com/Ibrahist/ample-skills"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg class="bi" width="15" height="15" aria-hidden="true"><use href="#bi-github" /></svg>
+            View on GitHub
+          </a>
+        </div>
+
+        <div>
+          <div class="footer-links-title">Repository Structure</div>
+          <pre class="repo-tree"><strong>ample-skills/</strong>
+├── skills/
+│   ├── ample-direction/   # Bundled script + data
+│   ├── ample-system/      # Bundled scripts + data
+│   ├── ample-audit/       # Bundled script + rules
+│   └── ample-refine/      # Bundled verifier
+├── data/                  # 32 palettes, 54 fonts, 10 rules
+├── src/                   # Schemas, contrast, parser, CLIs
+├── tests/                 # 22 Vitest suites (139 tests)
+├── examples/              # SaaS, restaurant, portfolio
+└── docs/                  # Logos, fonts, screenshots</pre>
+        </div>
+
+        <div>
+          <div class="footer-links-title">Governance &amp; Docs</div>
+          <ul class="footer-links">
+            <li><a href="README.md">README</a></li>
+            <li><a href="CONTRIBUTING.md">Contributing Guide</a></li>
+            <li><a href="CODE_OF_CONDUCT.md">Code of Conduct</a></li>
+            <li><a href="SECURITY.md">Security Policy</a></li>
+            <li><a href="CHANGELOG.md">Changelog</a></li>
+            <li><a href="THIRD_PARTY_LICENSES.md">Third-Party Licenses</a></li>
+            <li><a href="LICENSE">MIT License</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>MIT License · Made for developers who care about design.</span>
+        <span class="mono">Font: Inter Variable (OFL-1.1) · Icons: Bootstrap Icons (MIT)</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      function wireTablist(selector) {
+        const list = document.querySelector(selector);
+        if (!list) return;
+        const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+
+        function activate(tab) {
+          for (const t of tabs) {
+            const selected = t === tab;
+            t.setAttribute('aria-selected', String(selected));
+            const panelId = t.getAttribute('aria-controls');
+            const panel = panelId ? document.getElementById(panelId) : null;
+            if (panel) panel.hidden = !selected;
+          }
+        }
+
+        for (const tab of tabs) {
+          tab.addEventListener('click', function () {
+            activate(tab);
+          });
+          tab.addEventListener('keydown', function (event) {
+            const idx = tabs.indexOf(tab);
+            if (event.key === 'ArrowRight') {
+              event.preventDefault();
+              const next = tabs[(idx + 1) % tabs.length];
+              activate(next);
+              next.focus();
+            } else if (event.key === 'ArrowLeft') {
+              event.preventDefault();
+              const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+              activate(prev);
+              prev.focus();
+            }
+          });
+        }
+      }
+
+      wireTablist('.terminal-tabs');
+      wireTablist('.example-switcher');
+      wireTablist('.os-switch');
+      wireTablist('.cli-tabs');
+
+      const menuToggle = document.getElementById('menu-toggle');
+      const mobileNav = document.getElementById('mobile-nav');
+      if (menuToggle && mobileNav) {
+        const menuIconUse = menuToggle.querySelector('use');
+        function setMenuOpen(open) {
+          menuToggle.setAttribute('aria-expanded', String(open));
+          menuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+          mobileNav.hidden = !open;
+          if (menuIconUse) menuIconUse.setAttribute('href', open ? '#bi-x-lg' : '#bi-list');
+        }
+
+        menuToggle.addEventListener('click', function () {
+          setMenuOpen(mobileNav.hidden);
+        });
+
+        mobileNav.addEventListener('click', function (event) {
+          if (event.target && event.target.closest('a')) {
+            setMenuOpen(false);
+          }
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && !mobileNav.hidden) {
+            setMenuOpen(false);
+            menuToggle.focus();
+          }
+        });
+      }
+
+      const copyButtons = document.querySelectorAll('[data-copy-target]');
+      for (const btn of copyButtons) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.getAttribute('data-copy-target');
+          const el = targetId ? document.getElementById(targetId) : null;
+          if (!el || !navigator.clipboard) return;
+          const label = btn.querySelector('span');
+          const useEl = btn.querySelector('use');
+          navigator.clipboard.writeText(el.textContent || '').then(function () {
+            if (label) label.textContent = 'Copied';
+            if (useEl) useEl.setAttribute('href', '#bi-check2');
+            window.setTimeout(function () {
+              if (label) label.textContent = 'Copy';
+              if (useEl) useEl.setAttribute('href', '#bi-clipboard');
+            }, 1400);
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
