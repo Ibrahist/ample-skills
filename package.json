@@ -1,0 +1,49 @@
+{
+  "name": "ample-skills",
+  "version": "1.0.0",
+  "description": "Open-source collection of Agent Skills that helps front-end developers build websites that look deliberately designed, not AI-generated.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ample-skills/ample-skills.git"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "bin": {
+    "ample-audit": "./dist/cli/audit.js",
+    "ample-system": "./dist/cli/system.js",
+    "ample-direction": "./dist/cli/direction.js",
+    "ample-refine": "./dist/cli/refine.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "audit": "tsx src/cli/audit.ts",
+    "system": "tsx src/cli/system.ts",
+    "direction": "tsx src/cli/direction.ts",
+    "refine": "tsx src/cli/refine.ts",
+    "check:contrast": "tsx src/cli/check-contrast.ts",
+    "check:data": "tsx src/cli/validate-data.ts",
+    "check:skills": "tsx src/cli/validate-skills.ts",
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm run check:data && pnpm run check:contrast && pnpm run check:skills && pnpm run test"
+  },
+  "dependencies": {
+    "yaml": "^2.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/node": "^22.13.10",
+    "eslint": "^9.22.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.8"
+  }
+}
