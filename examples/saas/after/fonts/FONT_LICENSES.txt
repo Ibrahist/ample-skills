@@ -8,19 +8,19 @@ Font Family: IBM Plex Sans
   Source:      https://fonts.google.com/specimen/IBM+Plex+Sans
   Scripts:     latin, latin-ext, cyrillic, greek, vietnamese
   Fontsource:  pnpm add @fontsource/ibm-plex-sans
-  Expected file: ./fonts/ibm-plex-sans-latin-400-normal.woff2
-  Expected file: ./fonts/ibm-plex-sans-latin-500-normal.woff2
-  Expected file: ./fonts/ibm-plex-sans-latin-600-normal.woff2
-  Expected file: ./fonts/ibm-plex-sans-latin-700-normal.woff2
+  Expected file: ./fonts/ibm-plex-sans-latin-400-normal.woff2 (subset: latin, from @fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2)
+  Expected file: ./fonts/ibm-plex-sans-latin-500-normal.woff2 (subset: latin, from @fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2)
+  Expected file: ./fonts/ibm-plex-sans-latin-600-normal.woff2 (subset: latin, from @fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2)
+  Expected file: ./fonts/ibm-plex-sans-latin-700-normal.woff2 (subset: latin, from @fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2)
 
 Font Family: IBM Plex Mono
   License:     OFL-1.1 (https://scripts.sil.org/OFL)
   Source:      https://fonts.google.com/specimen/IBM+Plex+Mono
   Scripts:     latin, latin-ext, cyrillic, vietnamese
   Fontsource:  pnpm add @fontsource/ibm-plex-mono
-  Expected file: ./fonts/ibm-plex-mono-latin-400-normal.woff2
-  Expected file: ./fonts/ibm-plex-mono-latin-500-normal.woff2
-  Expected file: ./fonts/ibm-plex-mono-latin-600-normal.woff2
+  Expected file: ./fonts/ibm-plex-mono-latin-400-normal.woff2 (subset: latin, from @fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2)
+  Expected file: ./fonts/ibm-plex-mono-latin-500-normal.woff2 (subset: latin, from @fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2)
+  Expected file: ./fonts/ibm-plex-mono-latin-600-normal.woff2 (subset: latin, from @fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2)
 
 License Texts:
 - SIL Open Font License 1.1 (OFL-1.1): https://scripts.sil.org/OFL

@@ -255,6 +255,99 @@ function deriveBrandPrimaryRoles(brandOklch, modeColors, mode) {
 }
 
 // src/system/exporters.ts
+var FONTSOURCE_SUBSETS = {
+  latin: {
+    subset: "latin",
+    unicodeRange: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+  },
+  "latin-ext": {
+    subset: "latin-ext",
+    unicodeRange: "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+  },
+  cyrillic: {
+    subset: "cyrillic",
+    unicodeRange: "U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116"
+  },
+  greek: {
+    subset: "greek",
+    unicodeRange: "U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF"
+  },
+  vietnamese: {
+    subset: "vietnamese",
+    unicodeRange: "U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB"
+  },
+  arabic: {
+    subset: "arabic",
+    unicodeRange: "U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+1EE00-1EEFF"
+  },
+  hebrew: {
+    subset: "hebrew",
+    unicodeRange: "U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F"
+  },
+  devanagari: {
+    subset: "devanagari",
+    unicodeRange: "U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A"
+  },
+  thai: {
+    subset: "thai",
+    unicodeRange: "U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC"
+  },
+  cjk: {
+    subset: "japanese",
+    unicodeRange: "U+3000-303F, U+3040-309F, U+30A0-30FF, U+4E00-9FFF, U+FF00-FFEF",
+    isCjk: true
+  }
+};
+function resolveSubsetsForFont(spec, requiredScripts) {
+  const ordered = [];
+  const addIfSupported = (script) => {
+    if (!ordered.includes(script) && spec.scripts.includes(script)) {
+      ordered.push(script);
+    }
+  };
+  for (const s of requiredScripts) {
+    if (s !== "latin" && s !== "latin-ext") addIfSupported(s);
+  }
+  if (requiredScripts.includes("latin-ext")) addIfSupported("latin-ext");
+  addIfSupported("latin");
+  return ordered.length > 0 ? ordered : ["latin"];
+}
+function getExpectedFontAssets(spec, weights, requiredScripts) {
+  const slug = fontSlug(spec.family);
+  const subsets = resolveSubsetsForFont(spec, requiredScripts);
+  const descriptors = [];
+  for (const script of subsets) {
+    const info = FONTSOURCE_SUBSETS[script];
+    const useVariable = spec.variable && !info.isCjk;
+    const pkg = useVariable ? `@fontsource-variable/${slug}` : `@fontsource/${slug}`;
+    if (useVariable) {
+      const minW = weights[0] ?? 400;
+      const maxW = weights[weights.length - 1] ?? 700;
+      descriptors.push({
+        family: spec.family,
+        subset: info.subset,
+        unicodeRange: info.unicodeRange,
+        filename: `${slug}-${info.subset}-wght-normal.woff2`,
+        weightCss: `${minW} ${maxW}`,
+        fontsourcePackage: pkg,
+        isCjk: Boolean(info.isCjk)
+      });
+    } else {
+      for (const w of weights) {
+        descriptors.push({
+          family: spec.family,
+          subset: info.subset,
+          unicodeRange: info.unicodeRange,
+          filename: `${slug}-${info.subset}-${w}-normal.woff2`,
+          weightCss: String(w),
+          fontsourcePackage: pkg,
+          isCjk: Boolean(info.isCjk)
+        });
+      }
+    }
+  }
+  return descriptors;
+}
 function fontSlug(family) {
   return family.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
@@ -302,29 +395,26 @@ function exportFontFaceCss(bundle, mode = "self-hosted") {
   }
   const lines = [];
   lines.push("/* Self-Hosted Font Loading (default \u2014 see ./fonts/FONT_LICENSES.txt) */");
+  let hasCjk = false;
   for (const { spec, weights } of fonts) {
-    const slug = fontSlug(spec.family);
-    if (spec.variable) {
-      const minW = weights[0] ?? 400;
-      const maxW = weights[weights.length - 1] ?? 700;
+    const assets = getExpectedFontAssets(spec, weights, bundle.requiredScripts);
+    for (const asset of assets) {
+      if (asset.isCjk) hasCjk = true;
+      lines.push(`/* ${asset.family} (${asset.subset}) */`);
       lines.push("@font-face {");
-      lines.push(`  font-family: "${spec.family}";`);
+      lines.push(`  font-family: "${asset.family}";`);
       lines.push("  font-style: normal;");
-      lines.push(`  font-weight: ${minW} ${maxW};`);
+      lines.push(`  font-weight: ${asset.weightCss};`);
       lines.push("  font-display: swap;");
-      lines.push(`  src: url("./fonts/${slug}-latin-wght-normal.woff2") format("woff2");`);
+      lines.push(`  src: url("./fonts/${asset.filename}") format("woff2");`);
+      lines.push(`  unicode-range: ${asset.unicodeRange};`);
       lines.push("}");
-    } else {
-      for (const w of weights) {
-        lines.push("@font-face {");
-        lines.push(`  font-family: "${spec.family}";`);
-        lines.push("  font-style: normal;");
-        lines.push(`  font-weight: ${w};`);
-        lines.push("  font-display: swap;");
-        lines.push(`  src: url("./fonts/${slug}-latin-${w}-normal.woff2") format("woff2");`);
-        lines.push("}");
-      }
     }
+  }
+  if (hasCjk) {
+    lines.push(
+      "/* CJK Note: Static @fontsource/<slug> packages provide the monolithic subset .woff2 files above. For smaller production transfers with a bundler, import @fontsource/<slug> directly to use Fontsource's ~120 unicode-range sliced chunks. */"
+    );
   }
   lines.push("");
   return lines.join("\n");
@@ -342,19 +432,20 @@ function exportFontLicenses(bundle) {
     return lines.join("\n") + "\n";
   }
   for (const { spec, weights } of fonts) {
-    const slug = fontSlug(spec.family);
-    const pkg = spec.variable ? `@fontsource-variable/${slug}` : `@fontsource/${slug}`;
+    const assets = getExpectedFontAssets(spec, weights, bundle.requiredScripts);
+    const pkgs = Array.from(new Set(assets.map((a) => a.fontsourcePackage)));
     lines.push(`Font Family: ${spec.family}`);
     lines.push(`  License:     ${spec.license} (${spec.licenseUrl})`);
     lines.push(`  Source:      ${spec.sourceUrl}`);
     lines.push(`  Scripts:     ${spec.scripts.join(", ")}`);
-    lines.push(`  Fontsource:  pnpm add ${pkg}`);
-    if (spec.variable) {
-      lines.push(`  Expected file: ./fonts/${slug}-latin-wght-normal.woff2`);
-    } else {
-      for (const w of weights) {
-        lines.push(`  Expected file: ./fonts/${slug}-latin-${w}-normal.woff2`);
-      }
+    lines.push(`  Fontsource:  pnpm add ${pkgs.join(" ")}`);
+    for (const asset of assets) {
+      lines.push(`  Expected file: ./fonts/${asset.filename} (subset: ${asset.subset}, from ${asset.fontsourcePackage}/files/${asset.filename})`);
+    }
+    if (assets.some((a) => a.isCjk)) {
+      lines.push(
+        '  CJK Bundler Tip: Fontsource CJK packages also ship ~120 unicode-range sliced chunks via `@import "@fontsource/<slug>"` for smaller incremental downloads.'
+      );
     }
     lines.push("");
   }

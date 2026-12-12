@@ -8,14 +8,14 @@ Font Family: Fraunces
   Source:      https://fonts.google.com/specimen/Fraunces
   Scripts:     latin, latin-ext, vietnamese
   Fontsource:  pnpm add @fontsource-variable/fraunces
-  Expected file: ./fonts/fraunces-latin-wght-normal.woff2
+  Expected file: ./fonts/fraunces-latin-wght-normal.woff2 (subset: latin, from @fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2)
 
 Font Family: Plus Jakarta Sans
   License:     OFL-1.1 (https://scripts.sil.org/OFL)
   Source:      https://fonts.google.com/specimen/Plus+Jakarta+Sans
   Scripts:     latin, latin-ext, vietnamese
   Fontsource:  pnpm add @fontsource-variable/plus-jakarta-sans
-  Expected file: ./fonts/plus-jakarta-sans-latin-wght-normal.woff2
+  Expected file: ./fonts/plus-jakarta-sans-latin-wght-normal.woff2 (subset: latin, from @fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2)
 
 License Texts:
 - SIL Open Font License 1.1 (OFL-1.1): https://scripts.sil.org/OFL
