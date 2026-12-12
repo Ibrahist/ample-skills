@@ -4,6 +4,10 @@
   "description": "Open-source collection of Agent Skills that helps front-end developers build websites that look deliberately designed, not AI-generated.",
   "type": "module",
   "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/ample-skills/ample-skills.git"
