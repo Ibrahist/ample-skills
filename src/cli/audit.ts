@@ -1,6 +1,21 @@
 #!/usr/bin/env node
+import { existsSync } from 'node:fs';
 import { scanTarget, type AuditReport } from '../audit/scanner.js';
 import { resolveUserPath } from '../utils/paths.js';
+import { CliError, handleCliError, requireOptionValue } from './args.js';
+
+const USAGE = `Usage: ample-audit [target] [options]
+
+Scan HTML, CSS, JSX, TSX, Vue, Svelte, Astro, and MDX files for generic AI UI patterns.
+
+Arguments:
+  target                  File or directory to scan (default: ".")
+
+Options:
+  --json                  Output machine-readable JSON report
+  --fail-on <severity>    Exit non-zero if findings meet severity: high | medium | low
+  -h, --help              Show this help message
+`;
 
 function formatTextReport(report: AuditReport): string {
   const lines: string[] = [];
@@ -31,25 +46,45 @@ function formatTextReport(report: AuditReport): string {
 function main(): void {
   const args = process.argv.slice(2);
   let target = '.';
+  let targetSet = false;
   let asJson = false;
   let failOn: 'high' | 'medium' | 'low' | null = null;
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
-    if (arg === '--json') {
+    if (arg === '-h' || arg === '--help') {
+      console.log(USAGE);
+      return;
+    } else if (arg === '--json') {
       asJson = true;
-    } else if (arg === '--fail-on' && args[i + 1]) {
-      const val = args[i + 1]!;
-      if (val === 'high' || val === 'medium' || val === 'low') {
-        failOn = val;
+    } else if (arg === '--fail-on') {
+      const val = requireOptionValue(args, i, '--fail-on');
+      if (val !== 'high' && val !== 'medium' && val !== 'low') {
+        throw new CliError(
+          `Invalid --fail-on value "${val}". Valid values: high, medium, low.`
+        );
       }
+      failOn = val;
       i++;
-    } else if (!arg.startsWith('-')) {
+    } else if (arg.startsWith('-')) {
+      throw new CliError(`Unknown option "${arg}". Run with --help for usage.`);
+    } else {
+      if (targetSet) {
+        throw new CliError(
+          `Unexpected extra positional argument "${arg}". Provide a single target path.`
+        );
+      }
       target = arg;
+      targetSet = true;
     }
   }
 
-  const report = scanTarget(resolveUserPath(target));
+  const resolvedTarget = resolveUserPath(target);
+  if (!existsSync(resolvedTarget)) {
+    throw new CliError(`Target path does not exist: ${resolvedTarget}`);
+  }
+
+  const report = scanTarget(resolvedTarget);
   if (asJson) {
     console.log(JSON.stringify(report, null, 2));
   } else {
@@ -63,4 +98,8 @@ function main(): void {
   if (failOn === 'low' && report.summary.total > 0) process.exit(1);
 }
 
-main();
+try {
+  main();
+} catch (error) {
+  handleCliError(error);
+}

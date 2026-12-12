@@ -12,6 +12,38 @@ import {
 } from '../system/exporters.js';
 import { selectSystemBundle } from '../system/selector.js';
 import { resolveUserPath } from '../utils/paths.js';
+import {
+  CliError,
+  handleCliError,
+  parseIndustry,
+  parseTones,
+  requireOptionValue
+} from './args.js';
+
+const USAGE = `Usage: ample-system [options]
+
+Generate accessible OKLCH design tokens, typography, button states, icon rules, and scales.
+
+Options:
+  --industry <tag>               Target industry tag (e.g. saas, fintech, restaurant, portfolio)
+  --tone <t1,t2>                 Comma-separated tone tags (repeatable)
+  --languages <l1,l2>            Comma-separated ISO-639-1 language codes (default: en)
+  --palette <id>                 Explicit palette ID from palettes.json
+  --font <id>                    Explicit font pairing ID from fonts.json
+  --button <id>                  Explicit button preset ID from buttons.json
+  --icon <id>                    Explicit icon set ID from icons.json
+  --scale <id>                   Explicit scale preset ID from scales.json
+  --exclude-palettes <id1,id2>   Palette IDs to avoid repeating
+  --exclude-fonts <id1,id2>      Font pairing IDs to avoid repeating
+  --brand-primary <color>        Designer primary color (oklch(...) or #RGB / #RRGGBB)
+  --brand-heading-font <family>  Designer-supplied heading font family
+  --brand-body-font <family>     Designer-supplied body font family
+  --format <fmt>                 Output format: css | tailwind | json | all (default: css)
+  --font-loading <mode>          Font loading: self-hosted | cdn | none (default: self-hosted)
+  --out <dir>                    Write token files into directory instead of stdout
+  --force                        Write files even if WCAG 2.2 AA contrast checks fail
+  -h, --help                     Show this help message
+`;
 
 function main(): void {
   const args = process.argv.slice(2);
@@ -35,61 +67,84 @@ function main(): void {
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
-    const next = args[i + 1];
-    if (arg === '--industry' && next) {
-      industry = next as IndustryTag;
+    if (arg === '-h' || arg === '--help') {
+      console.log(USAGE);
+      return;
+    } else if (arg === '--industry') {
+      industry = parseIndustry(requireOptionValue(args, i, '--industry'));
       i++;
-    } else if (arg === '--tone' && next) {
-      tones.push(...(next.split(',').map((t) => t.trim()) as ToneTag[]));
+    } else if (arg === '--tone') {
+      tones.push(...parseTones(requireOptionValue(args, i, '--tone')));
       i++;
-    } else if (arg === '--languages' && next) {
-      languages = next.split(',').map((l) => l.trim());
+    } else if (arg === '--languages') {
+      languages = requireOptionValue(args, i, '--languages')
+        .split(',')
+        .map((l) => l.trim())
+        .filter(Boolean);
       i++;
-    } else if (arg === '--palette' && next) {
-      paletteId = next;
+    } else if (arg === '--palette') {
+      paletteId = requireOptionValue(args, i, '--palette');
       i++;
-    } else if (arg === '--font' && next) {
-      fontId = next;
+    } else if (arg === '--font') {
+      fontId = requireOptionValue(args, i, '--font');
       i++;
-    } else if (arg === '--button' && next) {
-      buttonId = next;
+    } else if (arg === '--button') {
+      buttonId = requireOptionValue(args, i, '--button');
       i++;
-    } else if (arg === '--icon' && next) {
-      iconId = next;
+    } else if (arg === '--icon') {
+      iconId = requireOptionValue(args, i, '--icon');
       i++;
-    } else if (arg === '--scale' && next) {
-      scaleId = next;
+    } else if (arg === '--scale') {
+      scaleId = requireOptionValue(args, i, '--scale');
       i++;
-    } else if (arg === '--exclude-palettes' && next) {
-      excludePaletteIds = next.split(',').map((s) => s.trim());
+    } else if (arg === '--exclude-palettes') {
+      excludePaletteIds = requireOptionValue(args, i, '--exclude-palettes')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
       i++;
-    } else if (arg === '--exclude-fonts' && next) {
-      excludeFontIds = next.split(',').map((s) => s.trim());
+    } else if (arg === '--exclude-fonts') {
+      excludeFontIds = requireOptionValue(args, i, '--exclude-fonts')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
       i++;
-    } else if (arg === '--brand-primary' && next) {
-      primaryOklch = next;
+    } else if (arg === '--brand-primary') {
+      primaryOklch = requireOptionValue(args, i, '--brand-primary');
       i++;
-    } else if (arg === '--brand-heading-font' && next) {
-      headingFont = next;
+    } else if (arg === '--brand-heading-font') {
+      headingFont = requireOptionValue(args, i, '--brand-heading-font');
       i++;
-    } else if (arg === '--brand-body-font' && next) {
-      bodyFont = next;
+    } else if (arg === '--brand-body-font') {
+      bodyFont = requireOptionValue(args, i, '--brand-body-font');
       i++;
-    } else if (arg === '--format' && next) {
-      if (next === 'css' || next === 'tailwind' || next === 'json' || next === 'all') {
-        format = next;
+    } else if (arg === '--format') {
+      const val = requireOptionValue(args, i, '--format');
+      if (val !== 'css' && val !== 'tailwind' && val !== 'json' && val !== 'all') {
+        throw new CliError(
+          `Invalid --format "${val}". Valid values: css, tailwind, json, all.`
+        );
       }
+      format = val;
       i++;
-    } else if (arg === '--font-loading' && next) {
-      if (next === 'self-hosted' || next === 'cdn' || next === 'none') {
-        fontLoading = next;
+    } else if (arg === '--font-loading') {
+      const val = requireOptionValue(args, i, '--font-loading');
+      if (val !== 'self-hosted' && val !== 'cdn' && val !== 'none') {
+        throw new CliError(
+          `Invalid --font-loading "${val}". Valid values: self-hosted, cdn, none.`
+        );
       }
+      fontLoading = val;
       i++;
-    } else if (arg === '--out' && next) {
-      outDir = next;
+    } else if (arg === '--out') {
+      outDir = requireOptionValue(args, i, '--out');
       i++;
     } else if (arg === '--force') {
       force = true;
+    } else if (arg.startsWith('-')) {
+      throw new CliError(`Unknown option "${arg}". Run with --help for usage.`);
+    } else {
+      throw new CliError(`Unexpected positional argument "${arg}". Run with --help for usage.`);
     }
   }
 
@@ -170,4 +225,8 @@ function main(): void {
   }
 }
 
-main();
+try {
+  main();
+} catch (error) {
+  handleCliError(error);
+}

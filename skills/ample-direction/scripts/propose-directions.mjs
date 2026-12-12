@@ -4620,7 +4620,70 @@ function proposeDirections(brief) {
   return proposals;
 }
 
+// src/cli/args.ts
+var CliError = class extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "CliError";
+  }
+};
+function requireOptionValue(args, index, flag) {
+  const val = args[index + 1];
+  if (val === void 0 || val.startsWith("--")) {
+    throw new CliError(`Option ${flag} requires a value. Run with --help for usage.`);
+  }
+  return val;
+}
+function parseIndustry(value) {
+  const parsed = IndustryTagSchema.safeParse(value.trim());
+  if (!parsed.success) {
+    throw new CliError(
+      `Invalid --industry "${value}". Valid values: ${IndustryTagSchema.options.join(", ")}.`
+    );
+  }
+  return parsed.data;
+}
+function parseTones(raw) {
+  const parts = raw.split(",").map((t) => t.trim()).filter((t) => t.length > 0);
+  if (parts.length === 0) {
+    throw new CliError(
+      `Option --tone requires at least one tone. Valid values: ${ToneTagSchema.options.join(", ")}.`
+    );
+  }
+  const result = [];
+  for (const part of parts) {
+    const parsed = ToneTagSchema.safeParse(part);
+    if (!parsed.success) {
+      throw new CliError(
+        `Invalid --tone "${part}". Valid values: ${ToneTagSchema.options.join(", ")}.`
+      );
+    }
+    result.push(parsed.data);
+  }
+  return result;
+}
+function handleCliError(error) {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`Error: ${message}`);
+  process.exit(1);
+}
+
 // src/cli/direction.ts
+var USAGE = `Usage: ample-direction [options]
+
+Propose 3 clearly different visual design directions tailored to product and audience.
+
+Options:
+  --product <name>               Product or site name
+  --audience <desc>              Primary audience description
+  --industry <tag>               Industry tag (default: saas)
+  --tone <t1,t2>                 Comma-separated tone tags (default: precise)
+  --languages <l1,l2>            Comma-separated ISO-639-1 language codes (default: en)
+  --exclude-palettes <id1,id2>   Palette IDs to avoid repeating
+  --exclude-fonts <id1,id2>      Font pairing IDs to avoid repeating
+  --json                         Output machine-readable JSON
+  -h, --help                     Show this help message
+`;
 function main() {
   const args = process.argv.slice(2);
   let product = "this product";
@@ -4633,30 +4696,36 @@ function main() {
   let asJson = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
-    const next = args[i + 1];
-    if (arg === "--product" && next) {
-      product = next;
+    if (arg === "-h" || arg === "--help") {
+      console.log(USAGE);
+      return;
+    } else if (arg === "--product") {
+      product = requireOptionValue(args, i, "--product");
       i++;
-    } else if (arg === "--audience" && next) {
-      audience = next;
+    } else if (arg === "--audience") {
+      audience = requireOptionValue(args, i, "--audience");
       i++;
-    } else if (arg === "--industry" && next) {
-      industry = next;
+    } else if (arg === "--industry") {
+      industry = parseIndustry(requireOptionValue(args, i, "--industry"));
       i++;
-    } else if (arg === "--tone" && next) {
-      tones = next.split(",").map((t) => t.trim());
+    } else if (arg === "--tone") {
+      tones = parseTones(requireOptionValue(args, i, "--tone"));
       i++;
-    } else if (arg === "--languages" && next) {
-      languages = next.split(",").map((l) => l.trim());
+    } else if (arg === "--languages") {
+      languages = requireOptionValue(args, i, "--languages").split(",").map((l) => l.trim()).filter(Boolean);
       i++;
-    } else if (arg === "--exclude-palettes" && next) {
-      excludePaletteIds = next.split(",").map((s) => s.trim());
+    } else if (arg === "--exclude-palettes") {
+      excludePaletteIds = requireOptionValue(args, i, "--exclude-palettes").split(",").map((s) => s.trim()).filter(Boolean);
       i++;
-    } else if (arg === "--exclude-fonts" && next) {
-      excludeFontIds = next.split(",").map((s) => s.trim());
+    } else if (arg === "--exclude-fonts") {
+      excludeFontIds = requireOptionValue(args, i, "--exclude-fonts").split(",").map((s) => s.trim()).filter(Boolean);
       i++;
     } else if (arg === "--json") {
       asJson = true;
+    } else if (arg.startsWith("-")) {
+      throw new CliError(`Unknown option "${arg}". Run with --help for usage.`);
+    } else {
+      throw new CliError(`Unexpected positional argument "${arg}". Run with --help for usage.`);
     }
   }
   const proposals = proposeDirections({
@@ -4684,4 +4753,8 @@ function main() {
     console.log("");
   }
 }
-main();
+try {
+  main();
+} catch (error) {
+  handleCliError(error);
+}

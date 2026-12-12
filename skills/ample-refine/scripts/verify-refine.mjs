@@ -6,6 +6,9 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
+// src/cli/refine.ts
+import { existsSync as existsSync3 } from "node:fs";
+
 // src/refine/verify.ts
 import { readdirSync as readdirSync2, readFileSync as readFileSync4, statSync as statSync2 } from "node:fs";
 import { extname as extname2, join as join3, resolve as resolve3 } from "node:path";
@@ -4811,7 +4814,37 @@ function verifyRefinement(beforePath, afterPath) {
   };
 }
 
+// src/cli/args.ts
+var CliError = class extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "CliError";
+  }
+};
+function requireOptionValue(args, index, flag) {
+  const val = args[index + 1];
+  if (val === void 0 || val.startsWith("--")) {
+    throw new CliError(`Option ${flag} requires a value. Run with --help for usage.`);
+  }
+  return val;
+}
+function handleCliError(error) {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`Error: ${message}`);
+  process.exit(1);
+}
+
 // src/cli/refine.ts
+var USAGE = `Usage: ample-refine --before <path> --after <path> [options]
+
+Verify that refinement reduced audit findings while preserving links, forms, handlers, and structure.
+
+Options:
+  --before <path>   Path to original file or directory (required)
+  --after <path>    Path to refined file or directory (required)
+  --json            Output machine-readable JSON report
+  -h, --help        Show this help message
+`;
 function main() {
   const args = process.argv.slice(2);
   let beforePath = "";
@@ -4819,22 +4852,35 @@ function main() {
   let asJson = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
-    const next = args[i + 1];
-    if (arg === "--before" && next) {
-      beforePath = next;
+    if (arg === "-h" || arg === "--help") {
+      console.log(USAGE);
+      return;
+    } else if (arg === "--before") {
+      beforePath = requireOptionValue(args, i, "--before");
       i++;
-    } else if (arg === "--after" && next) {
-      afterPath = next;
+    } else if (arg === "--after") {
+      afterPath = requireOptionValue(args, i, "--after");
       i++;
     } else if (arg === "--json") {
       asJson = true;
+    } else if (arg.startsWith("-")) {
+      throw new CliError(`Unknown option "${arg}". Run with --help for usage.`);
+    } else {
+      throw new CliError(`Unexpected positional argument "${arg}". Run with --help for usage.`);
     }
   }
   if (!beforePath || !afterPath) {
-    console.error("Usage: ample-refine --before <path> --after <path> [--json]");
-    process.exit(1);
+    throw new CliError("Both --before <path> and --after <path> are required. Run with --help for usage.");
   }
-  const report = verifyRefinement(resolveUserPath(beforePath), resolveUserPath(afterPath));
+  const resolvedBefore = resolveUserPath(beforePath);
+  const resolvedAfter = resolveUserPath(afterPath);
+  if (!existsSync3(resolvedBefore)) {
+    throw new CliError(`--before path does not exist: ${resolvedBefore}`);
+  }
+  if (!existsSync3(resolvedAfter)) {
+    throw new CliError(`--after path does not exist: ${resolvedAfter}`);
+  }
+  const report = verifyRefinement(resolvedBefore, resolvedAfter);
   if (asJson) {
     console.log(JSON.stringify(report, null, 2));
   } else {
@@ -4859,4 +4905,8 @@ function main() {
   }
   if (!report.pass) process.exit(1);
 }
-main();
+try {
+  main();
+} catch (error) {
+  handleCliError(error);
+}

@@ -1,6 +1,29 @@
 #!/usr/bin/env node
 import type { IndustryTag, ToneTag } from '../schemas/common.js';
 import { proposeDirections } from '../direction/propose.js';
+import {
+  CliError,
+  handleCliError,
+  parseIndustry,
+  parseTones,
+  requireOptionValue
+} from './args.js';
+
+const USAGE = `Usage: ample-direction [options]
+
+Propose 3 clearly different visual design directions tailored to product and audience.
+
+Options:
+  --product <name>               Product or site name
+  --audience <desc>              Primary audience description
+  --industry <tag>               Industry tag (default: saas)
+  --tone <t1,t2>                 Comma-separated tone tags (default: precise)
+  --languages <l1,l2>            Comma-separated ISO-639-1 language codes (default: en)
+  --exclude-palettes <id1,id2>   Palette IDs to avoid repeating
+  --exclude-fonts <id1,id2>      Font pairing IDs to avoid repeating
+  --json                         Output machine-readable JSON
+  -h, --help                     Show this help message
+`;
 
 function main(): void {
   const args = process.argv.slice(2);
@@ -15,30 +38,45 @@ function main(): void {
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
-    const next = args[i + 1];
-    if (arg === '--product' && next) {
-      product = next;
+    if (arg === '-h' || arg === '--help') {
+      console.log(USAGE);
+      return;
+    } else if (arg === '--product') {
+      product = requireOptionValue(args, i, '--product');
       i++;
-    } else if (arg === '--audience' && next) {
-      audience = next;
+    } else if (arg === '--audience') {
+      audience = requireOptionValue(args, i, '--audience');
       i++;
-    } else if (arg === '--industry' && next) {
-      industry = next as IndustryTag;
+    } else if (arg === '--industry') {
+      industry = parseIndustry(requireOptionValue(args, i, '--industry'));
       i++;
-    } else if (arg === '--tone' && next) {
-      tones = next.split(',').map((t) => t.trim()) as ToneTag[];
+    } else if (arg === '--tone') {
+      tones = parseTones(requireOptionValue(args, i, '--tone'));
       i++;
-    } else if (arg === '--languages' && next) {
-      languages = next.split(',').map((l) => l.trim());
+    } else if (arg === '--languages') {
+      languages = requireOptionValue(args, i, '--languages')
+        .split(',')
+        .map((l) => l.trim())
+        .filter(Boolean);
       i++;
-    } else if (arg === '--exclude-palettes' && next) {
-      excludePaletteIds = next.split(',').map((s) => s.trim());
+    } else if (arg === '--exclude-palettes') {
+      excludePaletteIds = requireOptionValue(args, i, '--exclude-palettes')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
       i++;
-    } else if (arg === '--exclude-fonts' && next) {
-      excludeFontIds = next.split(',').map((s) => s.trim());
+    } else if (arg === '--exclude-fonts') {
+      excludeFontIds = requireOptionValue(args, i, '--exclude-fonts')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
       i++;
     } else if (arg === '--json') {
       asJson = true;
+    } else if (arg.startsWith('-')) {
+      throw new CliError(`Unknown option "${arg}". Run with --help for usage.`);
+    } else {
+      throw new CliError(`Unexpected positional argument "${arg}". Run with --help for usage.`);
     }
   }
 
@@ -69,4 +107,8 @@ function main(): void {
   }
 }
 
-main();
+try {
+  main();
+} catch (error) {
+  handleCliError(error);
+}
